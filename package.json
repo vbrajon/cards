@@ -1,0 +1,19 @@
+{
+  "name": "eryod-card-engine",
+  "version": "1.0.0",
+  "description": "Moteur universel de jeux de cartes en TypeScript/Bun pour tous les jeux Eryod Soft (Belote, Tarot, Coinche, Manille, Dame de Pique, Rami, Gin Rami, Président, 8 Américain, Solitaire)",
+  "type": "module",
+  "scripts": {
+    "cli": "bun run src/cli/index.ts",
+    "play": "bun run src/cli/index.ts play",
+    "watch": "bun run src/cli/index.ts watch",
+    "bench": "bun run src/cli/index.ts bench",
+    "build:ui": "bun build src/ui/browser-engine.ts --outfile src/ui/engine.js --minify --target=browser",
+    "web": "bun run build:ui && bun run src/ui/server.ts",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.7.0"
+  }
+}

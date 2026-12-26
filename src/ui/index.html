@@ -1,0 +1,3631 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d4f1c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tarot" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <title>Tarot Français — Moteur Live</title>
+  <script src="./engine.js"></script>
+  <script src="./cards.js"></script>
+  <style>
+    :root {
+      --felt-1: #187a2e;
+      --felt-2: #0f5c20;
+      --felt-3: #063511;
+      --gold: #e8c670;
+      --panel-w: 158px;
+      --rail-w: 11px;
+      --hand-band: clamp(98px, 29cqh, 140px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-x: max(var(--safe-left), var(--safe-right));
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --felt-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+      --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='360'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.14 0.011' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)' opacity='0.48'/%3E%3C/svg%3E");
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--felt-3);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      color: #f8fafc;
+      touch-action: manipulation;
+    }
+
+    /* ============================================================
+       STRICT PWA INSTALL GATE (shown exclusively when NOT installed)
+       ============================================================ */
+    body.needs-install .app,
+    body.needs-install .modal-backdrop {
+      display: none !important;
+    }
+
+    .install-gate {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 28%, #135423 0%, #072710 100%);
+      padding: 28px 22px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+    }
+    body.needs-install .install-gate { display: flex; }
+
+    .install-card {
+      width: min(400px, 100%);
+      background: rgba(12, 22, 16, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+    }
+    .install-icon { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); }
+    .install-card h1 { margin: 0; font-size: 21px; font-weight: 800; }
+    .install-card .lead { margin: -6px 0 0; font-size: 13.5px; color: rgba(255, 255, 255, 0.76); line-height: 1.45; }
+    .os-tabs { display: inline-flex; background: rgba(255, 255, 255, 0.08); border-radius: 999px; padding: 3px; gap: 3px; }
+    .os-tab { border: none; background: transparent; color: rgba(255, 255, 255, 0.68); padding: 6px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .os-tab.active { background: rgba(255, 255, 255, 0.92); color: #0d2a16; }
+    .install-steps { width: 100%; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+    .install-steps li { display: flex; align-items: flex-start; gap: 11px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 13px; padding: 10px 12px; font-size: 13.5px; line-height: 1.4; color: #e5e7eb; }
+    .step-num { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: rgba(232, 198, 112, 0.2); color: var(--gold); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .install-steps strong { color: #fff; }
+    .install-cta { width: 100%; border: none; background: linear-gradient(180deg, #f8d87c, #d49b2a); color: #231402; font-size: 14.5px; font-weight: 800; padding: 12px 16px; border-radius: 13px; cursor: pointer; display: none; }
+    .install-cta.visible { display: block; }
+    .install-note { margin: 0; font-size: 11.5px; color: rgba(255, 255, 255, 0.5); }
+
+    /* ============================================================
+       MAIN FULL-BLEED TAROT TABLE
+       ============================================================ */
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      container-type: size;
+      display: flex;
+      overflow: hidden;
+      padding-left: var(--safe-x);
+      background:
+        radial-gradient(ellipse 62% 58% at 48% 42%, var(--felt-1) 0%, var(--felt-2) 56%, var(--felt-3) 100%);
+    }
+    body.is-desktop {
+      --frame-w: min(980px, calc(100vw - 32px), calc((100dvh - 32px) * 852 / 393));
+      --frame-h: calc(var(--frame-w) * 393 / 852);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at 50% 35%, #161d19 0%, #090d0b 100%);
+    }
+    body.is-desktop .app {
+      width: var(--frame-w);
+      height: var(--frame-h);
+      border-radius: 30px;
+      flex-shrink: 0;
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.72),
+        0 0 0 6px #181b20,
+        0 0 0 8px rgba(255, 255, 255, 0.08);
+    }
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: var(--felt-noise);
+      background-size: 180px 180px;
+      mix-blend-mode: soft-light;
+      opacity: 0.36;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .app::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      box-shadow:
+        inset 0 0 64px rgba(0, 0, 0, 0.44),
+        inset 0 0 18px rgba(0, 0, 0, 0.24);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .app[data-felt="blue"] {
+      --felt-1: #1b669b;
+      --felt-2: #0e4570;
+      --felt-3: #06233b;
+    }
+    .app[data-felt="burgundy"] {
+      --felt-1: #8a2339;
+      --felt-2: #5d1323;
+      --felt-3: #2f0710;
+    }
+
+    .felt {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      min-width: 0;
+      margin-right: calc(var(--rail-w) + var(--safe-right));
+      overflow: hidden;
+      contain: layout style paint;
+      z-index: 1;
+    }
+
+    /* === Compass Seats: Nord / Ouest / Est / Sud (100% fixed zero-shift anchors) === */
+    .seat {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 12;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    .seat-nord  { top: 8cqh; left: 73%; transform: translateX(-50%); }
+    .seat-ouest { left: 10%; top: 28%; transform: translateX(-50%); }
+    .seat-est   { right: 10%; top: 28%; transform: translateX(50%); }
+    .seat-sud   { left: 16%; top: 52%; transform: translateX(-50%); }
+
+    .seat-row {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .seat-label {
+      font-size: clamp(18px, 5.4cqh, 24px);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+      white-space: nowrap;
+    }
+    .seat.active-turn .seat-label { color: var(--gold); }
+
+    /* Dealer chip & bid pill are positioned out-of-flow so seat labels NEVER move */
+    .dealer-chip {
+      position: absolute;
+      left: calc(100% + 8px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, #fff 55%, transparent 57%),
+        repeating-conic-gradient(#c62828 0deg 30deg, #fff 30deg 60deg);
+      color: #b71c1c;
+      font-size: 12.5px;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      border: 1.5px solid #991b1b;
+    }
+    .dealer-chip.visible { display: flex; }
+
+    .seat > [id^="pill-"] {
+      position: absolute;
+      top: calc(100% + 5px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      justify-content: center;
+    }
+
+    .bid-pill {
+      padding: 5px 15px;
+      border-radius: 999px;
+      font-size: clamp(14px, 3.9cqh, 17.5px);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.48);
+      color: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+      white-space: nowrap;
+      animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.84); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    @keyframes popInCenter {
+      from { transform: translate(-50%, -50%) scale(0.92); opacity: 0; }
+      to   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+    @keyframes popInX {
+      from { transform: translateX(-50%) scale(0.92); opacity: 0; }
+      to   { transform: translateX(-50%) scale(1); opacity: 1; }
+    }
+    .bid-pill.pass,
+    .bid-pill.contract {
+      background: rgba(0, 0, 0, 0.42);
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    /* === Central Trick Cards (Full hand size, reference cross alignment, Nord shifted right) === */
+    .trick-zone {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .trick-card {
+      position: absolute;
+      height: clamp(120px, 43cqh, 192px);
+      aspect-ratio: 1 / 1.77;
+      border-radius: 8px;
+      background: transparent;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.48);
+      overflow: hidden;
+      contain: layout style paint;
+    }
+    .trick-card.winner-card {
+      box-shadow: 0 0 0 2.5px #f8d87c, 0 10px 26px rgba(248, 216, 124, 0.52);
+    }
+    .trick-card img,
+    .trick-card .tarot-svg { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 7px; pointer-events: none; }
+
+    .trick-card.pos-nord  { left: 50%; top: 8cqh;  transform: translateX(-50%); }
+    .trick-card.pos-ouest { left: 50%; top: 16cqh; transform: translateX(calc(-50% - 78%)); }
+    .trick-card.pos-est   { left: 50%; top: 16cqh; transform: translateX(calc(-50% + 78%)); }
+    .trick-card.pos-sud   { left: 50%; top: 24cqh; transform: translateX(-50%); }
+
+    .trick-card.pos-nord.entering  { animation: cardDropN 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .trick-card.pos-ouest.entering { animation: cardDropW 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .trick-card.pos-est.entering   { animation: cardDropE 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .trick-card.pos-sud.entering   { animation: cardDropS 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    @keyframes cardDropS { from { transform: translate(-50%, 26px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    @keyframes cardDropN { from { transform: translate(-50%, -22px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    @keyframes cardDropW { from { transform: translateX(calc(-50% - 78% - 24px)); opacity: 0; } to { transform: translateX(calc(-50% - 78%)); opacity: 1; } }
+    @keyframes cardDropE { from { transform: translateX(calc(-50% + 78% + 24px)); opacity: 0; } to { transform: translateX(calc(-50% + 78%)); opacity: 1; } }
+
+    /* === Turn Prompt Pill (Unified dark translucent pill, hidden when waiting or AI acting) === */
+    .turn-pill {
+      position: absolute;
+      left: 50%;
+      bottom: calc(var(--hand-band) + 8px + var(--safe-bottom));
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.52);
+      color: rgba(255, 255, 255, 0.97);
+      font-size: clamp(15px, 4.1cqh, 18.5px);
+      font-weight: 800;
+      padding: 6.5px 18px;
+      border-radius: 999px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.32);
+      z-index: 26;
+      white-space: nowrap;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+    }
+    .turn-pill-action {
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 3.5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .turn-pill-action:active { transform: scale(0.96); }
+    .turn-pill.ai-turn,
+    .turn-pill.warn {
+      background: rgba(0, 0, 0, 0.42);
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    /* === Floating Bidding & Écart Dock (Exact Reference Bubble) === */
+    .bid-dock {
+      position: absolute;
+      left: 50%;
+      top: 47%;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 19, 16, 0.94);
+      border: 2px solid rgba(0, 0, 0, 0.55);
+      border-radius: 26px;
+      padding: 7px 8px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 35;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+      max-width: 92%;
+    }
+    .bid-dock::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -9px;
+      transform: translateX(-50%);
+      border-left: 9px solid transparent;
+      border-right: 9px solid transparent;
+      border-top: 9px solid rgba(15, 19, 16, 0.95);
+    }
+    .bid-dock.visible { display: flex; animation: popInCenter 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
+    .bid-dock-title {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .bid-dock-title:empty { display: none; }
+    .bid-pills-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(142px, 168px));
+      gap: 7px;
+    }
+    .bid-choice {
+      border: none;
+      background: linear-gradient(180deg, #eaedf0 0%, #dcdfe3 100%);
+      color: #191d1b;
+      font-size: clamp(15.5px, 4.3cqh, 18.5px);
+      font-weight: 700;
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.1s ease, filter 0.12s ease, opacity 0.16s ease;
+      white-space: nowrap;
+    }
+    .bid-choice:hover { filter: brightness(1.04); }
+    .bid-choice:active { transform: scale(0.97); filter: brightness(0.95); }
+    .bid-choice.disabled,
+    .bid-choice:disabled {
+      opacity: 0.34;
+      pointer-events: none;
+      cursor: default;
+    }
+
+    /* === Écart Floating Action Bubble ("Faites votre écart" -> "Chelem | OK") === */
+    .ecart-dock {
+      position: absolute;
+      left: 50%;
+      bottom: calc(var(--hand-band) + 22px + var(--safe-bottom));
+      transform: translateX(-50%);
+      background: rgba(15, 19, 16, 0.94);
+      border: 2px solid rgba(0, 0, 0, 0.55);
+      border-radius: 999px;
+      padding: 6px 7px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      z-index: 35;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+    .ecart-dock::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -9px;
+      transform: translateX(-50%);
+      border-left: 9px solid transparent;
+      border-right: 9px solid transparent;
+      border-top: 9px solid rgba(15, 19, 16, 0.95);
+    }
+    .ecart-dock.visible { display: flex; animation: popInX 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
+    .ecart-prompt-pill {
+      background: linear-gradient(180deg, #eaedf0 0%, #dcdfe3 100%);
+      color: #191d1b;
+      font-size: clamp(15.5px, 4.3cqh, 18.5px);
+      font-weight: 700;
+      padding: 7.5px 22px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .ecart-dock .bid-choice {
+      min-width: 124px;
+      padding: 6.5px 18px;
+    }
+
+    /* === Round End / Victory Overlay === */
+    .summary-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 14, 9, 0.68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 42;
+      padding: 12px;
+    }
+    .summary-overlay.visible { display: flex; animation: fadeIn 0.2s ease; }
+    .summary-card {
+      width: min(520px, 95%);
+      max-height: 94%;
+      overflow-y: auto;
+      background: linear-gradient(180deg, rgba(19, 32, 24, 0.97) 0%, rgba(11, 20, 15, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 3px solid var(--gold);
+      border-radius: 18px;
+      padding: 13px 16px 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .summary-card.tone-win   { border-top-color: #22c55e; }
+    .summary-card.tone-loss  { border-top-color: #ef4444; }
+    .summary-card.tone-final { border-top-color: #f8d87c; }
+
+    .summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .summary-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(232, 198, 112, 0.18);
+      color: var(--gold);
+      border: 1px solid rgba(232, 198, 112, 0.35);
+    }
+    .summary-status-pill svg { width: 12px; height: 12px; display: block; }
+    .summary-card.tone-win .summary-status-pill {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border-color: rgba(74, 222, 128, 0.4);
+    }
+    .summary-card.tone-loss .summary-status-pill {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.4);
+    }
+    .summary-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(226, 232, 240, 0.68);
+    }
+
+    .summary-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 13px;
+    }
+    .summary-hero-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      text-align: left;
+    }
+    .summary-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .summary-sub {
+      margin: 0;
+      font-size: 11.5px;
+      color: rgba(226, 232, 240, 0.76);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .summary-bonus-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(232, 198, 112, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(232, 198, 112, 0.32);
+    }
+    .summary-hero-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      flex-shrink: 0;
+      text-align: right;
+    }
+    .summary-metric-main {
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-metric-main small {
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(226, 232, 240, 0.64);
+    }
+    .summary-metric-sub {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: rgba(226, 232, 240, 0.72);
+    }
+    .summary-diff {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .summary-diff.pos { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .summary-diff.neg { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+
+    .summary-scores {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    .summary-score-box {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 11px;
+      padding: 7px 8px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+    }
+    .summary-score-box.is-taker {
+      background: rgba(232, 198, 112, 0.08);
+      border-color: rgba(232, 198, 112, 0.32);
+    }
+    .summary-score-box.is-winner {
+      background: linear-gradient(180deg, rgba(248, 216, 124, 0.18), rgba(212, 155, 42, 0.08));
+      border-color: rgba(248, 216, 124, 0.62);
+    }
+    .summary-score-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .summary-score-box .nm {
+      font-size: 11px;
+      color: #e2e8f0;
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .summary-tag {
+      font-size: 8.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 4.5px;
+      border-radius: 999px;
+      background: rgba(232, 198, 112, 0.22);
+      color: #fde68a;
+      flex-shrink: 0;
+    }
+    .summary-tag.rank { background: rgba(255, 255, 255, 0.12); color: #cbd5e1; }
+    .summary-score-box.is-winner .summary-tag.rank { background: #f8d87c; color: #231402; }
+    .summary-score-box .delta {
+      font-size: 15.5px;
+      font-weight: 900;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-score-box .delta.pos { color: #4ade80; }
+    .summary-score-box .delta.neg { color: #f87171; }
+    .summary-score-box .total-line {
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(203, 213, 225, 0.78);
+      display: flex;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-bar {
+      width: 100%;
+      height: 3.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin-top: 1px;
+    }
+    .summary-bar > span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4ade80, #f8d87c);
+      transition: width 0.35s ease;
+    }
+    .summary-duplicata {
+      display: none;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      background: rgba(232, 198, 112, 0.07);
+      border: 1px solid rgba(232, 198, 112, 0.28);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    .summary-duplicata.visible { display: grid; }
+    .dup-col { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .dup-col.right { align-items: flex-end; text-align: right; }
+    .dup-col-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(226, 232, 240, 0.65);
+    }
+    .dup-col-score {
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+    .dup-col-score.pos { color: #4ade80; }
+    .dup-col-score.neg { color: #f87171; }
+    .dup-col-score.neu { color: #e2e8f0; }
+    .dup-col-detail {
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(203, 213, 225, 0.78);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 155px;
+    }
+    .dup-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-align: center;
+    }
+    .dup-diff-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .dup-diff-badge.better { background: rgba(34, 197, 94, 0.22); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.45); }
+    .dup-diff-badge.equal  { background: rgba(232, 198, 112, 0.2); color: #fde68a; border: 1px solid rgba(232, 198, 112, 0.4); }
+    .dup-diff-badge.worse  { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.4); }
+    .dup-cumul {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: rgba(226, 232, 240, 0.72);
+      white-space: nowrap;
+    }
+
+    .summary-footer {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding-top: 1px;
+    }
+    .summary-btn {
+      border: none;
+      background: linear-gradient(180deg, #f8d87c, #d49b2a);
+      color: #231402;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(212, 155, 42, 0.32);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .summary-btn.secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: none;
+    }
+    .summary-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .summary-btn:active { transform: translateY(0); }
+
+    /* === South Hand (Reference-matched card proportions, tucked bottom edge) === */
+    .hand-container {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(-16cqh + var(--safe-bottom));
+      height: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 12px;
+      z-index: 30;
+    }
+    .hand-container.two-rows {
+      bottom: calc(-26cqh + var(--safe-bottom));
+    }
+    .hand-row { display: flex; align-items: flex-end; justify-content: center; }
+    .hand-row.row-top { margin-bottom: -32cqh; z-index: 1; }
+    .hand-row.row-bottom { z-index: 2; }
+
+    .hand-card {
+      position: relative;
+      height: clamp(120px, 43cqh, 192px);
+      aspect-ratio: 1 / 1.77;
+      margin-left: var(--card-overlap, -32px);
+      border-radius: 8px;
+      background: transparent;
+      box-shadow: -2px 4px 12px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      overflow: hidden;
+      contain: layout style paint;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate3d(0, 4px, 0);
+      flex-shrink: 0;
+    }
+    .hand-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 7px;
+      background: rgba(6, 16, 10, 0.34);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .hand-card:first-child { margin-left: 0; }
+    .hand-container.two-rows .hand-card:first-child { margin-left: 0; }
+
+    .hand-card img,
+    .hand-card .tarot-svg { width: 100%; height: 100%; border-radius: 7px; object-fit: cover; display: block; pointer-events: none; }
+    .hand-card.unplayable { transform: translate3d(0, 10px, 0); }
+    .hand-card.unplayable::after { opacity: 1; }
+    .hand-container.two-rows .hand-card.unplayable { transform: translate3d(0, 8px, 0); }
+    .hand-container.two-rows .hand-card.unplayable::after { opacity: 1; }
+    .hand-card.playable {
+      transform: translate3d(0, -4px, 0);
+      box-shadow: -2px 7px 16px rgba(0, 0, 0, 0.5), 0 0 0 1.5px rgba(255, 255, 255, 0.62);
+    }
+    .hand-container.two-rows .hand-card.playable {
+      transform: translate3d(0, -6px, 0);
+      box-shadow: -2px 6px 14px rgba(0, 0, 0, 0.5), 0 0 0 1.5px rgba(246, 211, 101, 0.72);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .hand-card.playable:hover { transform: translate3d(0, -10px, 0); }
+    }
+    .hand-card.ecart-idle { transform: translate3d(0, 4px, 0); }
+    .hand-card.ecart-idle::after { opacity: 0; }
+
+    /* === Revealed 6-Card Chien Display (Center of Felt, click to continue) === */
+    .chien-zone {
+      position: absolute;
+      left: 50%;
+      top: 45%;
+      transform: translate(-50%, -50%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      z-index: 34;
+      cursor: pointer;
+    }
+    .chien-zone.visible { display: flex; }
+    .chien-cards-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .chien-hint-pill {
+      padding: 4px 13px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.42);
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+      opacity: 0;
+      animation: chienPop 0.22s ease forwards;
+      animation-delay: 820ms;
+    }
+    .chien-card {
+      height: clamp(118px, 42cqh, 186px);
+      aspect-ratio: 1 / 1.77;
+      margin-left: -24px;
+      border-radius: 8px;
+      background: transparent;
+      box-shadow: -2px 6px 18px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      flex-shrink: 0;
+      opacity: 0;
+      animation: chienPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(var(--i, 0) * 130ms);
+    }
+    .chien-card:first-child { margin-left: 0; }
+    .chien-card .tarot-svg,
+    .chien-card img { width: 100%; height: 100%; display: block; border-radius: 7px; pointer-events: none; }
+    @keyframes chienPop {
+      from { opacity: 0; transform: translateY(-10px) scale(0.92); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .hand-card.selected-ecart {
+      transform: translate3d(0, -22px, 0) !important;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52);
+    }
+    .hand-card.selected-ecart::after { opacity: 0 !important; }
+
+    .hand-card.shake { animation: shakeCard 0.26s ease; }
+    @keyframes shakeCard {
+      0%, 100% { transform: translateY(14px) translateX(0); }
+      25% { transform: translateY(14px) translateX(-4px); }
+      75% { transform: translateY(14px) translateX(4px); }
+    }
+
+    /* === Wooden Right Overlay Panel (Slides OVER the felt, 2/3 width like reference) === */
+    .wood-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.44);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+      z-index: 44;
+    }
+    .wood-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .wood-drawer-wrap {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: calc(68% + var(--safe-right));
+      max-width: calc(100% - 64px);
+      transform: translateX(0);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 45;
+    }
+    .wood-drawer-wrap.collapsed {
+      transform: translateX(calc(100% - var(--rail-w) - var(--safe-right)));
+      cursor: pointer;
+    }
+    .wood-handle {
+      position: absolute;
+      left: -21px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 52px;
+      border-radius: 26px 0 0 26px;
+      border: 1px solid #351808;
+      border-right: none;
+      background-color: #96562b;
+      background-image:
+        var(--wood-grain),
+        linear-gradient(180deg, rgba(255, 214, 170, 0.22) 0%, rgba(160, 92, 44, 0.08) 46%, rgba(45, 18, 5, 0.42) 100%),
+        linear-gradient(90deg, #b97545 0%, #99582d 55%, #7d431e 100%);
+      background-size: 120px 200px, 100% 100%, 100% 100%;
+      background-blend-mode: soft-light, normal, normal;
+      color: #2f1506;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow:
+        -3px 2px 10px rgba(0, 0, 0, 0.45),
+        inset 1.5px 1px 0 rgba(255, 228, 192, 0.36),
+        inset 0 -1px 0 rgba(35, 14, 4, 0.45);
+      z-index: 50;
+      font-size: 11px;
+      font-weight: 900;
+      padding-left: 2px;
+    }
+    .wood-handle::before {
+      content: "";
+      position: absolute;
+      inset: -12px -12px -12px -14px;
+    }
+    .wood-panel-clip {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #824822;
+      background-image:
+        var(--wood-grain),
+        linear-gradient(90deg, rgba(255, 216, 175, 0.16) 0%, rgba(255, 216, 175, 0) 4%, rgba(0, 0, 0, 0.18) 100%),
+        linear-gradient(90deg, #a76437 0%, #8e5027 18%, #773f1c 56%, #5f2f13 88%, #4b230c 100%);
+      background-size: 220px 360px, 100% 100%, 100% 100%;
+      background-blend-mode: soft-light, normal, normal;
+      border-left: 1px solid #351808;
+      box-shadow:
+        inset 1.5px 0 0 rgba(255, 226, 188, 0.32),
+        -10px 0 28px rgba(0, 0, 0, 0.56);
+    }
+    .wood-panel {
+      width: 100%;
+      height: 100%;
+      padding: 14px calc(14px + var(--safe-right)) 14px 12px;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 0;
+      overflow: hidden;
+      transition: opacity 0.16s ease;
+    }
+    .wood-drawer-wrap.collapsed .wood-panel {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Left wooden sidebar tabs (exact Eryod Soft structure) */
+    .wood-nav {
+      width: 112px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 0 4px;
+      z-index: 2;
+    }
+    .wood-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .wood-tab {
+      border: none;
+      background: rgba(44, 18, 6, 0.56);
+      color: rgba(255, 240, 218, 0.92);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 10px 0 0 10px;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 180, 0.12), 0 2px 5px rgba(0, 0, 0, 0.25);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .wood-tab:hover { background: rgba(58, 25, 9, 0.72); }
+    .wood-tab.active {
+      background: #f6f5f1;
+      color: #2c1c12;
+      margin-right: -2px;
+      box-shadow: -3px 2px 8px rgba(0, 0, 0, 0.22);
+    }
+    .wood-continue {
+      border: none;
+      background: transparent;
+      color: #2b1306;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px;
+      cursor: pointer;
+      opacity: 0.88;
+    }
+    .wood-continue:hover { opacity: 1; }
+    .wood-continue svg { width: 18px; height: 18px; }
+
+    /* Right white rounded sheet inside wooden overlay */
+    .wood-sheet {
+      flex: 1;
+      min-width: 0;
+      background: #f6f5f1;
+      color: #1f2421;
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.34);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .wood-pane { display: none; flex-direction: column; gap: 10px; min-height: 100%; padding-bottom: 6px; }
+    .wood-pane.active { display: flex; }
+    .sheet-head {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 4px;
+    }
+    .sheet-head-left { display: flex; align-items: center; justify-content: flex-start; min-width: 0; }
+    .sheet-head-right { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #6b7280;
+      margin: 0;
+      text-align: center;
+    }
+    .sheet-subline {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #6b7280;
+      margin: -4px 0 0 2px;
+    }
+
+    /* Simple Partie / Duplicate IA toggle inside Résultat & Scores sheets */
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.07);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .mode-switch button.active {
+      background: #ffffff;
+      color: #111827;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+    }
+
+    .replay-pill-btn {
+      border: none;
+      background: #2f9e44;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(47, 158, 68, 0.28);
+      display: none;
+    }
+    .replay-pill-btn.visible { display: inline-flex; align-items: center; }
+    .replay-pill-btn:active { transform: scale(0.97); }
+
+    /* Clean Reference-style Résultat & Scores Tables (Eryod Soft simplicity) */
+    .ref-table-wrap {
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .ref-table-scroll {
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 12px;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+    }
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ref-table th,
+    .ref-table td {
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .ref-table thead th {
+      background: #fff;
+      color: #111827;
+      font-weight: 800;
+      font-size: 12.5px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    .ref-table tbody tr:nth-child(odd) { background: #f6f6f6; }
+    .ref-table tbody tr:nth-child(even) { background: #ffffff; }
+    .ref-table.kv td:first-child,
+    .ref-table.kv th:first-child {
+      text-align: left;
+      color: #6b7280;
+      font-weight: 600;
+      width: 38%;
+    }
+    .ref-table.kv td { color: #374151; font-weight: 600; }
+    .ref-table.scores-grid td { color: #4b5563; font-weight: 600; padding: 6.5px 6px; }
+    .ref-table.scores-grid th { padding: 8px 6px; }
+
+    .cell-pill {
+      display: inline-block;
+      min-width: 72px;
+      padding: 3.5px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12.5px;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .cell-pill.win  { background: #6cc24a; color: #fff; }
+    .cell-pill.loss { background: #cf3d32; color: #fff; }
+    .cell-pill.eq   { background: #e5e7eb; color: #374151; }
+
+    .scores-total-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 12px;
+      padding: 6px 6px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #4b5563;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .scores-total-bar.dup-3 {
+      grid-template-columns: 0.9fr 1fr 1fr 1.1fr;
+    }
+    .scores-empty {
+      padding: 20px 12px;
+      text-align: center;
+      font-size: 12px;
+      color: #9ca3af;
+      font-weight: 600;
+    }
+
+    .wood-card {
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .wood-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #6b7280;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; }
+    .score-col { background: #f3f4f6; border-radius: 8px; padding: 6px 4px; }
+    .score-team { font-size: 10.5px; font-weight: 700; color: #6b7280; }
+    .score-val  { font-size: 18px; font-weight: 900; color: #111827; line-height: 1.2; }
+    .score-sub  { font-size: 10px; color: #15803d; font-weight: 700; }
+
+    .player-scores-list {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .ps-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 10px;
+      padding: 8px 5px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #111827;
+      white-space: nowrap;
+      position: relative;
+    }
+    .ps-row.is-taker { border-color: #d97706; background: #fffbeb; }
+    .ps-row.is-winner { border-color: #16a34a; background: #f0fdf4; }
+    .ps-name-row { display: inline-flex; align-items: center; gap: 4px; }
+    .ps-tag {
+      font-size: 8.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 4px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .ps-row.is-winner .ps-tag { background: #dcfce7; color: #166534; }
+    .ps-delta {
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .ps-delta.pos { color: #15803d; }
+    .ps-delta.neg { color: #b91c1c; }
+    .ps-row .pos-pill {
+      display: inline-block;
+      min-width: 50px;
+      text-align: center;
+      padding: 3.5px 9px;
+      border-radius: 7px;
+      background: #65c247;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .ps-row .neg-pill {
+      display: inline-block;
+      min-width: 50px;
+      text-align: center;
+      padding: 3.5px 9px;
+      border-radius: 7px;
+      background: #cf3d32;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* End-of-round summary inside the Wooden Scores Sheet */
+    .wood-status-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+    }
+    .wood-status-pill svg { width: 11px; height: 11px; display: block; }
+    .wood-status-pill.visible { display: inline-flex; }
+    .wood-status-pill.tone-win   { background: #dcfce7; color: #166534; }
+    .wood-status-pill.tone-loss  { background: #fee2e2; color: #991b1b; }
+    .wood-status-pill.tone-final { background: #fef3c7; color: #92400e; }
+
+    .wood-round-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-left: 3.5px solid #248836;
+      border-radius: 10px;
+      padding: 8px 11px;
+    }
+    .wood-round-banner.visible { display: flex; }
+    .wood-round-banner.tone-loss  { border-left-color: #cf3d32; }
+    .wood-round-banner.tone-final { border-left-color: #d97706; }
+    .wood-rb-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .wood-rb-title { font-size: 13px; font-weight: 800; color: #111827; line-height: 1.2; }
+    .wood-rb-sub { font-size: 10.5px; color: #4b5563; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .wood-rb-chip {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .wood-rb-right { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; text-align: right; }
+    .wood-rb-pts { font-size: 14px; font-weight: 900; color: #111827; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .wood-rb-pts small { font-size: 10.5px; font-weight: 700; color: #6b7280; }
+    .wood-rb-meta { font-size: 10.5px; font-weight: 700; color: #6b7280; display: flex; align-items: center; gap: 5px; }
+    .wood-rb-diff { padding: 0.5px 5px; border-radius: 5px; font-size: 10px; font-weight: 800; }
+    .wood-rb-diff.pos { background: #dcfce7; color: #166534; }
+    .wood-rb-diff.neg { background: #fee2e2; color: #991b1b; }
+
+    .wood-dup-box {
+      display: none;
+      background: #fff;
+      border: 1px solid rgba(59, 130, 246, 0.24);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+    .wood-dup-box.visible { display: block; }
+    .wood-dup-prompt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #374151;
+    }
+    .wood-dup-compare-btn {
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .wood-dup-compare-btn:hover { filter: brightness(0.97); }
+    .wood-dup-compare-btn:disabled { opacity: 0.55; cursor: default; }
+    .wood-dup-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+    .wood-dup-col { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .wood-dup-col.right { text-align: right; align-items: flex-end; }
+    .wood-dup-lbl { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; }
+    .wood-dup-sc { font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .wood-dup-sc.pos { color: #15803d; }
+    .wood-dup-sc.neg { color: #b91c1c; }
+    .wood-dup-sc.neu { color: #374151; }
+    .wood-dup-det { font-size: 10px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .wood-dup-mid { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .wood-dup-badge {
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .wood-dup-badge.better { background: #dcfce7; color: #166534; }
+    .wood-dup-badge.worse  { background: #fee2e2; color: #991b1b; }
+    .wood-dup-badge.equal  { background: #e5e7eb; color: #374151; }
+    .wood-dup-cumul { font-size: 9.5px; font-weight: 700; color: #6b7280; white-space: nowrap; }
+
+    .wood-summary-actions {
+      display: none;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 2px;
+    }
+    .wood-summary-actions.visible { display: flex; }
+    .wood-btn.primary {
+      background: linear-gradient(180deg, #35a849 0%, #248836 100%);
+      color: #fff;
+      border-color: transparent;
+      padding: 8px 16px;
+    }
+
+    .contract-main { font-size: 14px; font-weight: 800; color: #111827; }
+    .contract-who { font-size: 11.5px; color: #6b7280; font-weight: 600; }
+
+    .wood-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .wood-seg {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.06);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .wood-seg.wood-seg-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .wood-seg button {
+      border: none;
+      background: transparent;
+      color: #4b5563;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .wood-seg button:hover { color: #111827; }
+    .wood-seg button.active {
+      background: linear-gradient(180deg, #35a849, #248836);
+      color: #fff;
+      box-shadow: 0 2px 5px rgba(36, 136, 54, 0.28);
+    }
+    .wood-btn {
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: linear-gradient(180deg, #ffffff 0%, #eceef0 100%);
+      color: #1f2937;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+      transition: filter 0.12s ease, transform 0.1s ease;
+    }
+    .wood-btn.active {
+      background: linear-gradient(180deg, #35a849, #248836);
+      color: #fff;
+      border-color: transparent;
+    }
+    .wood-btn:hover { filter: brightness(0.97); }
+    .wood-btn:active { transform: scale(0.98); }
+
+    .wood-btn svg, .wood-handle svg, .modal-close svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .wood-handle svg { width: 11px; height: 11px; transition: transform 0.22s ease; }
+    .wood-drawer-wrap.collapsed .wood-handle svg { transform: rotate(180deg); }
+    .modal-close { display: flex; align-items: center; justify-content: center; }
+
+    /* === Settings Modal (scoped inside .app so it rotates cleanly in forced-landscape portrait) === */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.16s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-sheet {
+      width: min(460px, 92cqw);
+      max-height: min(92cqh, 92dvh);
+      overflow-y: auto;
+      background: rgba(20, 24, 29, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; }
+    .modal-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
+    .modal-close { width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(255,255,255,0.1); color: #e5e7eb; font-size: 14px; cursor: pointer; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13.5px; color: #d1d5db; }
+    .setting-block { display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; color: #d1d5db; }
+    .seg { display: inline-flex; background: rgba(255,255,255,0.08); border-radius: 999px; padding: 2px; gap: 2px; }
+    .seg button { border: none; background: transparent; color: #9ca3af; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .seg button.active { background: #16a34a; color: #fff; }
+    .swatches { display: flex; gap: 8px; }
+    .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.22); cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease; }
+    .swatch.active { border-color: #fde68a; transform: scale(1.12); box-shadow: 0 0 0 2px rgba(253, 230, 138, 0.35); }
+    .swatch.s-green { background: #166a29; }
+    .swatch.s-blue  { background: #165585; }
+    .swatch.s-red   { background: #7a1f32; }
+
+    /* Card Deck Variant Picker (used in both Wood Options & Settings Modal) */
+    .deck-picker {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    .deck-opt {
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e5e7eb;
+      border-radius: 11px;
+      padding: 7px 4px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+    .deck-opt:hover { background: rgba(255, 255, 255, 0.1); }
+    .deck-opt:active { transform: scale(0.97); }
+    .deck-opt.active {
+      border-color: #fde68a;
+      background: rgba(232, 198, 112, 0.16);
+      box-shadow: 0 0 0 1px rgba(253, 230, 138, 0.35);
+    }
+    .deck-opt-name {
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .deck-opt-sub {
+      font-size: 8.5px;
+      font-weight: 500;
+      line-height: 1.05;
+      opacity: 0.68;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      margin-top: -2px;
+    }
+    .deck-thumb {
+      position: relative;
+      width: 46px;
+      height: 50px;
+      pointer-events: none;
+    }
+    .deck-thumb-c1,
+    .deck-thumb-c2 {
+      position: absolute;
+      width: 27px;
+      height: 48px;
+      border-radius: 4px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
+      overflow: hidden;
+      display: block;
+    }
+    .deck-thumb-c1 { left: 2px; top: 2px; transform: rotate(-7deg); z-index: 1; }
+    .deck-thumb-c2 { right: 2px; top: 1px; transform: rotate(7deg); z-index: 2; }
+    .deck-thumb svg,
+    .deck-thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+    /* Light-sheet styling inside the Wooden Options tab */
+    .wood-section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+    .wood-sheet .swatch { border-color: rgba(0, 0, 0, 0.18); width: 22px; height: 22px; }
+    .wood-sheet .swatch.active { border-color: #16a34a; box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.25); }
+    .wood-sheet .deck-opt {
+      border-color: rgba(0, 0, 0, 0.1);
+      background: #ffffff;
+      color: #1f2937;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+    .wood-sheet .deck-opt:hover { background: #f3f4f6; }
+    .wood-sheet .deck-opt.active {
+      border-color: #248836;
+      background: #eefaf0;
+      color: #14532d;
+      box-shadow: 0 0 0 1.5px rgba(36, 136, 54, 0.25);
+    }
+    .wood-join-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .wood-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid rgba(0, 0, 0, 0.16);
+      background: #ffffff;
+      color: #111827;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 9px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .wood-input:focus { border-color: #248836; box-shadow: 0 0 0 2px rgba(36, 136, 54, 0.18); }
+    .wood-join-btn { flex-shrink: 0; padding: 7px 12px; font-size: 12px; }
+    .modal-join-row { display: flex; gap: 6px; align-items: center; }
+    .modal-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f9fafb;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 9px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .modal-input::placeholder { color: rgba(255, 255, 255, 0.45); }
+    .modal-join-btn {
+      border: none;
+      background: #16a34a;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .modal-join-btn.leave { background: #dc2626; }
+    .wood-btn.leave {
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      color: #fff;
+      border-color: transparent;
+    }
+    .table-status-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0;
+      color: #16a34a;
+    }
+    .table-status-badge.warn { color: #b45309; }
+
+    /* Suppress CSS transitions/animations when disabled in Options or during phone rotation */
+    html.no-anim *,
+    html.no-anim *::before,
+    html.no-anim *::after,
+    .app[data-anim="0"] *,
+    .app[data-anim="0"] *::before,
+    .app[data-anim="0"] *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+    .app[data-anim="0"] .chien-card,
+    .app[data-anim="0"] .chien-hint-pill {
+      opacity: 1 !important;
+    }
+    .app[data-anim="0"] .summary-overlay,
+    .app[data-anim="0"] .modal-backdrop {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    /* === Force Landscape Orientation on Mobile Portrait (no blocking rotate message!) === */
+    @media (orientation: portrait) {
+      body:not(.is-desktop) {
+        overflow: hidden;
+      }
+      body:not(.is-desktop) .app {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: 100dvh;
+        height: 100dvw;
+        transform: translate(-50%, -50%) rotate(90deg);
+        transform-origin: center center;
+        transition: none !important;
+        --safe-right: env(safe-area-inset-top, 0px);
+        --safe-left: env(safe-area-inset-bottom, 0px);
+        --safe-x: max(var(--safe-left), var(--safe-right));
+        --safe-bottom: 0px;
+      }
+    }
+  </style>
+</head>
+<body class="needs-install">
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var isAnd = /Android/i.test(navigator.userAgent);
+      var isMob = (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) || isAnd;
+      var isStandalone = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || navigator.standalone === true;
+      if (!isMob) document.body.classList.add("is-desktop");
+      if (isStandalone || p.get("preview") === "1" || !isMob || (isAnd && !window.isSecureContext)) document.body.classList.remove("needs-install");
+    })();
+  </script>
+  <!-- 1. STRICT PWA INSTALL GATE -->
+  <main class="install-gate" id="install-gate">
+    <div class="install-card">
+      <img class="install-icon" src="./icons/icon-192.png" alt="Tarot" />
+      <h1>Installer Tarot</h1>
+      <p class="lead">Ajoutez <strong>Tarot</strong> sur votre écran d'accueil pour jouer en plein écran paysage.</p>
+      <button class="install-cta" id="btn-native-install">Installer maintenant</button>
+      <div class="os-tabs" id="os-tabs">
+        <button class="os-tab active" data-os="ios">iPhone / iPad</button>
+        <button class="os-tab" data-os="android">Android</button>
+      </div>
+      <ol class="install-steps" id="steps-ios">
+        <li><span class="step-num">1</span><span>Ouvrez cette page dans <strong>Safari</strong> puis appuyez sur le bouton <strong>Partager</strong>.</span></li>
+        <li><span class="step-num">2</span><span>Touchez <strong>« Sur l'écran d'accueil »</strong> puis <strong>Ajouter</strong>.</span></li>
+        <li><span class="step-num">3</span><span>Lancez l'icône <strong>Tarot</strong> en mode paysage.</span></li>
+      </ol>
+      <ol class="install-steps" id="steps-android" style="display:none">
+        <li><span class="step-num">1</span><span>Ouvrez cette page dans <strong>Chrome</strong> puis touchez le menu en haut à droite.</span></li>
+        <li><span class="step-num">2</span><span>Sélectionnez <strong>« Installer l'application »</strong>.</span></li>
+        <li><span class="step-num">3</span><span>Lancez l'icône <strong>Tarot</strong> en mode paysage.</span></li>
+      </ol>
+      <p class="install-note">Mode aperçu bureau : ajoutez <code>?preview=1</code> à l'URL.</p>
+    </div>
+  </main>
+
+  <!-- 2. FULL-BLEED LIVE TAROT TABLE -->
+  <div class="app" id="app" data-mode="tarot_play" data-deck="tarot" data-felt="green">
+    <div class="felt">
+      <!-- Compass Seats -->
+      <div class="seat seat-nord" id="seat-nord">
+        <div class="seat-row">
+          <div class="seat-label" id="label-nord">Nord</div>
+          <div class="dealer-chip" id="dealer-nord">D</div>
+        </div>
+        <div id="pill-nord"></div>
+      </div>
+
+      <div class="seat seat-ouest" id="seat-ouest">
+        <div class="seat-row">
+          <div class="seat-label" id="label-ouest">Ouest</div>
+          <div class="dealer-chip" id="dealer-ouest">D</div>
+        </div>
+        <div id="pill-ouest"></div>
+      </div>
+
+      <div class="seat seat-est" id="seat-est">
+        <div class="seat-row">
+          <div class="seat-label" id="label-est">Est</div>
+          <div class="dealer-chip" id="dealer-est">D</div>
+        </div>
+        <div id="pill-est"></div>
+      </div>
+
+      <div class="seat seat-sud" id="seat-sud">
+        <div class="seat-row">
+          <div class="seat-label" id="label-sud">Sud</div>
+          <div class="dealer-chip" id="dealer-sud">D</div>
+        </div>
+        <div id="pill-sud"></div>
+      </div>
+
+      <!-- Central Trick -->
+      <div class="trick-zone" id="trick-zone"></div>
+
+      <!-- Revealed Chien (6 cards staggered in center after Petite / Garde) -->
+      <div class="chien-zone" id="chien-zone" title="Chien (cliquer pour continuer)"></div>
+
+      <!-- Floating Bidding Dock -->
+      <div class="bid-dock" id="bid-dock">
+        <div class="bid-dock-title" id="bid-dock-title"></div>
+        <div class="bid-pills-row" id="bid-choices"></div>
+      </div>
+
+      <!-- Floating Écart Dock ("Faites votre écart" -> "Chelem | OK") -->
+      <div class="ecart-dock" id="ecart-dock"></div>
+
+      <!-- Turn Prompt (only shown after 30s inactivity or warn) -->
+      <div class="turn-pill" id="turn-pill" style="display:none"></div>
+
+      <!-- South Hand -->
+      <div class="hand-container" id="hand"></div>
+    </div>
+
+    <!-- Dimming backdrop behind open 2/3 wooden drawer -->
+    <div class="wood-backdrop" id="wood-backdrop"></div>
+
+    <!-- Retractable Wooden Right Overlay Panel (2/3 width, slides over felt, collapsed by default) -->
+    <div class="wood-drawer-wrap collapsed" id="wood-drawer">
+      <button class="wood-handle" id="wood-toggle" title="Panneau Scores" aria-label="Panneau Scores">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.5 3.5 11 8l-5.5 4.5z"/></svg>
+      </button>
+      <div class="wood-panel-clip" id="wood-panel-clip">
+        <div class="wood-panel">
+          <div class="wood-nav">
+            <div class="wood-tabs" id="wood-tabs">
+              <button class="wood-tab active" data-tab="donne">Résultat</button>
+              <button class="wood-tab" data-tab="scores">Scores</button>
+              <button class="wood-tab" data-tab="options">Options</button>
+            </div>
+            <button class="wood-continue" id="wood-close-btn">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3.2 12.2 8 5 12.8z"/></svg>
+              <span>Continuer</span>
+            </button>
+          </div>
+
+          <div class="wood-sheet">
+            <!-- Tab 1: Résultat / Donne (Eryod Soft simple table + Partie | Duplicate IA toggle) -->
+            <div class="wood-pane active" data-pane="donne">
+              <div class="sheet-head">
+                <div class="sheet-head-left">
+                  <div class="mode-switch" role="tablist" aria-label="Vue">
+                    <button type="button" class="mode-switch-btn active" data-view="real">Partie</button>
+                    <button type="button" class="mode-switch-btn" data-view="duplicate">Duplicate IA</button>
+                  </div>
+                </div>
+                <h3 class="sheet-title" id="result-sheet-title">Résultat</h3>
+                <div class="sheet-head-right">
+                  <button type="button" class="replay-pill-btn" id="summary-replay-btn">Rejouer la donne</button>
+                </div>
+              </div>
+              <div class="ref-table-wrap" id="result-table-wrap"></div>
+            </div>
+
+            <!-- Tab 2: Scores (Eryod Soft multi-round table + bottom Total bar + Partie | Duplicate IA toggle) -->
+            <div class="wood-pane" data-pane="scores">
+              <div class="sheet-head">
+                <div class="sheet-head-left">
+                  <div class="mode-switch" role="tablist" aria-label="Vue">
+                    <button type="button" class="mode-switch-btn active" data-view="real">Partie</button>
+                    <button type="button" class="mode-switch-btn" data-view="duplicate">Duplicate IA</button>
+                  </div>
+                </div>
+                <h3 class="sheet-title">Scores</h3>
+                <div class="sheet-head-right"></div>
+              </div>
+              <div class="sheet-subline" id="scores-subline">Donne #1 · Objectif 1000</div>
+              <div class="ref-table-scroll" id="scores-table-wrap"></div>
+              <div class="scores-total-bar" id="scores-total-bar"></div>
+            </div>
+
+            <!-- Tab 3: Options -->
+            <div class="wood-pane" data-pane="options">
+              <div class="sheet-head">
+                <div class="sheet-head-left"></div>
+                <h3 class="sheet-title">Options</h3>
+                <div class="sheet-head-right"></div>
+              </div>
+              <div class="wood-row-2">
+                <button class="wood-btn" id="btn-autoplay">Auto IA</button>
+                <button class="wood-btn" id="btn-new">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.7"/><path d="M13.5 3v3h-3"/></svg>
+                  <span>Nouvelle donne</span>
+                </button>
+              </div>
+              <div class="wood-row-2">
+                <button class="wood-btn" id="btn-open-settings">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.5"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>
+                  <span>Tapis &amp; Aide</span>
+                </button>
+                <button class="wood-btn" id="btn-replay-options">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.4-3.5L3 6"/><path d="M3 2.8V6h3.2"/></svg>
+                  <span>Rejouer donne</span>
+                </button>
+              </div>
+              <div class="wood-section-label">
+                <span>Table multijoueur</span>
+                <span class="table-status-badge" id="wood-table-status">Solo local</span>
+              </div>
+              <div class="wood-join-row">
+                <input type="text" class="wood-input" id="wood-table-name" placeholder="Nom de table (ex: salon)" autocomplete="off" />
+                <button type="button" class="wood-btn wood-join-btn" id="btn-join-table">Rejoindre</button>
+              </div>
+              <div class="wood-section-label">
+                <span>Niveau IA</span>
+              </div>
+              <div class="wood-seg" id="wood-difficulty">
+                <button type="button" data-diff="novice">Débutant</button>
+                <button type="button" data-diff="normal" class="active">Club</button>
+                <button type="button" data-diff="expert">Expert</button>
+                <button type="button" data-diff="master">Maître</button>
+              </div>
+              <div class="wood-section-label">
+                <span>Animations</span>
+              </div>
+              <div class="wood-seg wood-seg-2" id="wood-animations">
+                <button type="button" data-anim-opt="1" class="active">Activées</button>
+                <button type="button" data-anim-opt="0">Désactivées</button>
+              </div>
+              <div class="wood-section-label">
+                <span>Style des cartes</span>
+                <div class="swatches" title="Couleur du tapis">
+                  <button class="swatch s-green active" data-felt="green" title="Tapis Vert"></button>
+                  <button class="swatch s-blue" data-felt="blue" title="Tapis Bleu"></button>
+                  <button class="swatch s-red" data-felt="burgundy" title="Tapis Bordeaux"></button>
+                </div>
+              </div>
+              <div class="deck-picker" id="wood-deck-picker"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal (inside .app so it rotates with forced landscape on mobile) -->
+    <div class="modal-backdrop" id="settings-modal">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2>Réglages Tarot</h2>
+          <button class="modal-close" id="btn-close-settings" aria-label="Fermer">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+          </button>
+        </div>
+        <div class="setting-row">
+          <span>Niveau IA</span>
+          <div class="seg" id="seg-difficulty">
+            <button data-diff="novice">Débutant</button>
+            <button data-diff="normal" class="active">Club</button>
+            <button data-diff="expert">Expert</button>
+            <button data-diff="master">Maître</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Couleur du tapis</span>
+          <div class="swatches">
+            <button class="swatch s-green active" data-felt="green" title="Vert"></button>
+            <button class="swatch s-blue" data-felt="blue" title="Bleu"></button>
+            <button class="swatch s-red" data-felt="burgundy" title="Bordeaux"></button>
+          </div>
+        </div>
+        <div class="setting-block">
+          <span>Design des cartes</span>
+          <div class="deck-picker" id="modal-deck-picker"></div>
+        </div>
+        <div class="setting-row">
+          <span>Surélever les cartes jouables</span>
+          <div class="seg">
+            <button id="seg-hint-on" class="active">Oui</button>
+            <button id="seg-hint-off">Non</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Animations</span>
+          <div class="seg" id="seg-animations">
+            <button type="button" data-anim-opt="1" class="active">Oui</button>
+            <button type="button" data-anim-opt="0">Non</button>
+          </div>
+        </div>
+        <div class="setting-block">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Table multijoueur</span>
+            <span class="table-status-badge" id="modal-table-status">Solo local</span>
+          </div>
+          <div class="modal-join-row">
+            <input type="text" class="modal-input" id="modal-table-name" placeholder="Nom de table (ex: salon)" autocomplete="off" />
+            <button type="button" class="modal-join-btn" id="btn-modal-join">Rejoindre</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    // 1. PWA INSTALL GATE & URL PARAMS
+    // ============================================================
+    const params = new URLSearchParams(window.location.search);
+    const isPreviewBypass = params.get("preview") === "1";
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches
+      || window.matchMedia("(display-mode: fullscreen)").matches
+      || window.navigator.standalone === true;
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    const isMobile = isIOS || isAndroid;
+
+    if (!isMobile) {
+      document.body.classList.add("is-desktop");
+    }
+
+    if (isStandalone || isPreviewBypass || !isMobile || (isAndroid && !window.isSecureContext)) {
+      document.body.classList.remove("needs-install");
+    }
+    const osTabs = document.querySelectorAll(".os-tab");
+    const stepsIos = document.getElementById("steps-ios");
+    const stepsAndroid = document.getElementById("steps-android");
+    function showOs(os) {
+      osTabs.forEach(t => t.classList.toggle("active", t.dataset.os === os));
+      stepsIos.style.display = os === "ios" ? "flex" : "none";
+      stepsAndroid.style.display = os === "android" ? "flex" : "none";
+    }
+    osTabs.forEach(t => t.onclick = () => showOs(t.dataset.os));
+    showOs(isAndroid ? "android" : "ios");
+    if (isIOS || isAndroid) document.getElementById("os-tabs").style.display = "none";
+
+    let deferredPrompt = null;
+    const nativeBtn = document.getElementById("btn-native-install");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      nativeBtn.classList.add("visible");
+    });
+    nativeBtn.onclick = async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+    };
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+
+    // Suppress CSS layout/card transitions during physical phone rotation so it snaps cleanly
+    if (isMobile) {
+      let rotFreezeTimer = null;
+      const freezeDuringRotate = () => {
+        document.documentElement.classList.add("no-anim");
+        clearTimeout(rotFreezeTimer);
+        rotFreezeTimer = setTimeout(() => {
+          document.documentElement.classList.remove("no-anim");
+        }, 280);
+      };
+      window.addEventListener("orientationchange", freezeDuringRotate, { passive: true });
+      try {
+        const mql = window.matchMedia("(orientation: portrait)");
+        if (mql.addEventListener) mql.addEventListener("change", freezeDuringRotate);
+      } catch (_) {}
+
+      const tryLockLandscape = () => {
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock("landscape").catch(() => {});
+          }
+        } catch (_) {}
+      };
+      tryLockLandscape();
+      window.addEventListener("pointerdown", tryLockLandscape, { once: true, passive: true });
+    }
+
+    // ============================================================
+    // 2. LIVE TAROT ENGINE CLIENT (SHARED TABLE WS + SOLO FALLBACK)
+    // ============================================================
+    const SEATS = ["sud", "ouest", "nord", "est"];
+    const FIXED_BID_OPTIONS = [
+      { bid: "prise", label: "Petite" },
+      { bid: "garde", label: "Garde" },
+      { bid: "garde_sans", label: "Garde sans" },
+      { bid: "garde_contre", label: "Garde contre" },
+      { bid: "pass", label: "Passer" },
+      { bid: "chelem", label: "Chelem" },
+    ];
+
+    const speedParam = params.get("speed") || "normal";
+    const SPEEDS = {
+      slow:   { step: 650, ecart: 420, trickHold: 1100, chienHold: 3000, summaryHold: 2600 },
+      normal: { step: 340, ecart: 260, trickHold: 720,  chienHold: 2600, summaryHold: 1900 },
+      fast:   { step: 140, ecart: 140, trickHold: 380,  chienHold: 1400, summaryHold: 1300 },
+      turbo:  { step: 38,  ecart: 35,  trickHold: 120,  chienHold: 220,  summaryHold: 1050 },
+      x100:   { step: 0,   ecart: 0,   trickHold: 16,   chienHold: 16,   summaryHold: 16   },
+    };
+    const timing = SPEEDS[speedParam] || SPEEDS.normal;
+
+    const urlTableParam = (params.get("table") || "").trim();
+    const savedTableName = (() => { try { return localStorage.getItem("tarot_table_name") || ""; } catch { return ""; } })();
+    const playerNameParam = params.get("name") || "";
+    const urlSeed = params.get("seed") ? Number(params.get("seed")) : null;
+    const urlTarget = params.get("target") ? Number(params.get("target")) : 1000;
+    const stopAfterRound = params.get("stopAfterRound") ? Number(params.get("stopAfterRound")) : 0;
+    const initialFelt = params.get("felt") || (() => { try { return localStorage.getItem("tarot_felt"); } catch { return null; } })() || "green";
+    const defaultDeck = window.TarotCards?.DEFAULT_THEME || "classique";
+    const initialDeck = params.get("deck") || (() => { try { return localStorage.getItem("tarot_deck"); } catch { return null; } })() || defaultDeck;
+    const initialDifficulty = params.get("difficulty") || params.get("level") || (() => { try { return localStorage.getItem("tarot_difficulty"); } catch { return null; } })() || "normal";
+    const initialAnimations = (() => {
+      if (params.get("anim") === "0" || params.get("noanim") === "1") return false;
+      if (params.get("anim") === "1") return true;
+      try { return localStorage.getItem("tarot_anim") !== "0"; } catch { return true; }
+    })();
+    const INACTIVITY_PROMPT_MS = params.get("idleMs") ? Math.max(200, Number(params.get("idleMs"))) : 30000;
+
+    function getClientId() {
+      try {
+        let id = sessionStorage.getItem("tarot_client_id");
+        if (!id) {
+          id = "p_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+          sessionStorage.setItem("tarot_client_id", id);
+        }
+        return id;
+      } catch {
+        return "p_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+      }
+    }
+    const clientId = getClientId();
+
+    let ui = {
+      // Never auto-join multiplayer unless explicitly requested via ?table=<name> or Options UI!
+      mode: urlTableParam ? "shared" : "solo",
+      tableId: urlTableParam || "",
+      wsConnectedOnce: false,
+      viewMode: "real", // "real" | "duplicate" (always available toggle!)
+      ws: null,
+      reconnectTimer: null,
+      sessionId: null,
+      snap: null,
+      autoPlay: params.get("autoplay") === "1",
+      showHints: true,
+      busy: false,
+      showingTrickHold: null,
+      showingChien: null,
+      chienDismissResolve: null,
+      showingSummary: null,
+      recordingFinished: false,
+      timer: null,
+      selectedEcartIds: [],
+      cardTheme: initialDeck,
+      difficulty: initialDifficulty,
+      animations: initialAnimations,
+    };
+
+    const appEl = document.getElementById("app");
+    const handEl = document.getElementById("hand");
+    const trickEl = document.getElementById("trick-zone");
+    const chienEl = document.getElementById("chien-zone");
+    const turnPill = document.getElementById("turn-pill");
+    const bidDock = document.getElementById("bid-dock");
+    const bidChoices = document.getElementById("bid-choices");
+    const ecartDock = document.getElementById("ecart-dock");
+    const btnAutoplay = document.getElementById("btn-autoplay");
+    const woodDrawer = document.getElementById("wood-drawer");
+    const woodToggle = document.getElementById("wood-toggle");
+    const woodBackdrop = document.getElementById("wood-backdrop");
+    let woodDirty = true;
+    let activeWoodTab = "donne";
+    const setWoodOpen = (open) => {
+      woodDrawer.classList.toggle("collapsed", !open);
+      woodBackdrop.classList.toggle("open", open);
+      if (open) {
+        if (activeWoodTab === "options") ensureDeckPicker("wood-deck-picker");
+        if (woodDirty && ui.snap) {
+          const mySeat = getMySeat(ui.snap);
+          const perspective = typeof ui.snap.perspectiveSeat === "number" ? ui.snap.perspectiveSeat : (mySeat ?? 0);
+          const activeSummary = ui.mode === "shared" ? ui.snap.roundSummary : ui.showingSummary;
+          woodDirty = false;
+          renderWoodResultTable(ui.snap, activeSummary, perspective);
+          renderWoodScoresTable(ui.snap, activeSummary, perspective);
+        }
+      }
+    };
+    const setWoodTab = (key) => {
+      activeWoodTab = key;
+      document.querySelectorAll(".wood-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === key));
+      document.querySelectorAll(".wood-pane").forEach(p => p.classList.toggle("active", p.dataset.pane === key));
+      if (key === "options") ensureDeckPicker("wood-deck-picker");
+    };
+    let lastHadSummary = false;
+    let idlePromptTimer = null;
+    let idlePromptShown = false;
+    let idleEligible = false;
+    let lastIdleTurnKey = "";
+
+    // Persistent DOM caches to eliminate flicker and animation replays across renders
+    const trickCardNodes = new Map();
+    const handCardNodes = new Map();
+    const ecartSlotNodes = [];
+    const scoreRowNodes = [];
+    let handLayoutMode = null; // "one" | "two"
+    let handRowTopEl = null;
+    let handRowBottomEl = null;
+    let lastAutoPlayIconState = null;
+    let lastBidKey = "";
+    let lastSummaryKey = "";
+
+    function applyFelt(felt) {
+      appEl.dataset.felt = felt;
+      document.querySelectorAll(".swatch").forEach(s => s.classList.toggle("active", s.dataset.felt === felt));
+      try { localStorage.setItem("tarot_felt", felt); } catch {}
+    }
+
+    function renderCardFaceHtml(card) {
+      return window.TarotCards ? window.TarotCards.renderCardSvg(card, ui.cardTheme) : "";
+    }
+
+    function applyCardTheme(themeId) {
+      const fallback = window.TarotCards?.DEFAULT_THEME || "classique";
+      const valid = window.TarotCards?.THEMES.some(t => t.id === themeId) ? themeId : fallback;
+      ui.cardTheme = valid;
+      appEl.dataset.deck = valid;
+      try { localStorage.setItem("tarot_deck", valid); } catch {}
+      document.querySelectorAll(".deck-opt").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.deck === valid);
+      });
+      // Re-render live hand & trick cards immediately without remounting nodes
+      for (const entry of handCardNodes.values()) {
+        if (entry.el.dataset.deckTheme !== valid) {
+          entry.el.innerHTML = renderCardFaceHtml(entry.card);
+          entry.el.dataset.deckTheme = valid;
+        }
+      }
+      for (const node of trickCardNodes.values()) {
+        if (node._card && node.dataset.deckTheme !== valid) {
+          node.innerHTML = renderCardFaceHtml(node._card);
+          node.dataset.deckTheme = valid;
+        }
+      }
+      for (const slot of ecartSlotNodes) {
+        if (slot._card && slot.dataset.deckTheme !== valid) {
+          slot.innerHTML = renderCardFaceHtml(slot._card);
+          slot.dataset.deckTheme = valid;
+        }
+      }
+      if (ui.showingChien) {
+        renderChien(ui.showingChien.cards, ui.showingChien.showHint);
+      }
+    }
+
+    let cachedFeltW = handEl.parentElement?.clientWidth || window.innerWidth;
+    let cachedFeltH = handEl.parentElement?.clientHeight || window.innerHeight;
+    let lastCardOverlap = "";
+
+    function applyAnimations(enabled) {
+      ui.animations = Boolean(enabled);
+      appEl.dataset.anim = ui.animations ? "1" : "0";
+      document.querySelectorAll("[data-anim-opt]").forEach(btn => {
+        btn.classList.toggle("active", (btn.dataset.animOpt === "1") === ui.animations);
+      });
+      try { localStorage.setItem("tarot_anim", ui.animations ? "1" : "0"); } catch {}
+    }
+
+    function ensureDeckPicker(containerId) {
+      if (!window.TarotCards) return;
+      const box = document.getElementById(containerId);
+      if (!box || box.dataset.ready === "1") return;
+      box.dataset.ready = "1";
+      const frag = document.createDocumentFragment();
+      for (const theme of window.TarotCards.THEMES) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "deck-opt" + (theme.id === ui.cardTheme ? " active" : "");
+        btn.dataset.deck = theme.id;
+        btn.title = `${theme.label} — ${theme.sub}`;
+        btn.innerHTML = `${window.TarotCards.renderThemePreviewHtml(theme.id)}<span class="deck-opt-name">${theme.label}</span><span class="deck-opt-sub">${theme.sub}</span>`;
+        btn.onclick = () => applyCardTheme(theme.id);
+        frag.appendChild(btn);
+      }
+      box.appendChild(frag);
+    }
+
+    applyFelt(initialFelt);
+    applyCardTheme(ui.cardTheme);
+    applyAnimations(ui.animations);
+
+    function sleep(ms) {
+      return new Promise(r => setTimeout(r, ms));
+    }
+
+    function getMySeat(s) {
+      if (!s) return null;
+      return typeof s.mySeat === "number" ? s.mySeat : (s.mySeat === null ? null : 0);
+    }
+
+    function syncDebugHook() {
+      window.__TAROT_UI__ = {
+        mode: ui.mode,
+        sessionId: ui.sessionId,
+        tableId: ui.snap?.tableId ?? null,
+        mySeat: getMySeat(ui.snap),
+        humanSeats: ui.snap?.humanSeats ?? null,
+        humanCount: ui.snap?.humanCount ?? 1,
+        phase: ui.snap?.phase ?? null,
+        roundNumber: ui.snap?.roundNumber ?? 0,
+        tricksPlayed: ui.snap?.tricksPlayed ?? 0,
+        isGameOver: ui.snap?.isGameOver ?? false,
+        scores: ui.snap?.scores ?? [],
+        stepCount: ui.snap?.stepCount ?? 0,
+        recordingFinished: ui.recordingFinished,
+      };
+    }
+
+    const ICON_PLAY = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 3.2 12.8 8l-8.3 4.8z"/></svg>';
+    const ICON_PAUSE = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3" width="3.2" height="10" rx="0.8"/><rect x="9.3" y="3" width="3.2" height="10" rx="0.8"/></svg>';
+
+    function reconcileChildren(parent, desiredNodes) {
+      const desiredSet = new Set(desiredNodes);
+      for (let i = parent.children.length - 1; i >= 0; i--) {
+        const child = parent.children[i];
+        if (!desiredSet.has(child)) {
+          parent.removeChild(child);
+        }
+      }
+      for (let i = 0; i < desiredNodes.length; i++) {
+        const node = desiredNodes[i];
+        if (parent.children[i] !== node) {
+          parent.insertBefore(node, parent.children[i] || null);
+        }
+      }
+    }
+
+    function setText(el, text) {
+      if (el && el.textContent !== text) el.textContent = text;
+    }
+
+    function renderPill(seatKey, text) {
+      const el = document.getElementById("pill-" + seatKey);
+      const nextKey = text || "";
+      if (el.dataset.pillKey === nextKey) return;
+      el.dataset.pillKey = nextKey;
+      el.innerHTML = "";
+      if (!text) return;
+      const d = document.createElement("div");
+      d.className = "bid-pill " + (text === "Passe" ? "pass" : "contract");
+      d.textContent = text;
+      el.appendChild(d);
+    }
+
+    function renderTrick(cards, winnerId) {
+      const activeKeys = new Set();
+      cards.forEach((tc, idx) => {
+        const key = `${tc.playerId}:${tc.card.id}`;
+        activeKeys.add(key);
+        let div = trickCardNodes.get(key);
+        if (!div) {
+          div = document.createElement("div");
+          div.className = ui.animations
+            ? `trick-card pos-${tc.seat} entering`
+            : `trick-card pos-${tc.seat}`;
+          if (ui.animations) {
+            div.addEventListener("animationend", () => div.classList.remove("entering"), { once: true });
+          }
+          div._card = tc.card;
+          div.innerHTML = renderCardFaceHtml(tc.card);
+          div.dataset.deckTheme = ui.cardTheme;
+          trickCardNodes.set(key, div);
+          trickEl.appendChild(div);
+        } else {
+          if (div.dataset.deckTheme !== ui.cardTheme) {
+            div._card = tc.card;
+            div.innerHTML = renderCardFaceHtml(tc.card);
+            div.dataset.deckTheme = ui.cardTheme;
+          }
+          for (const s of SEATS) {
+            div.classList.toggle("pos-" + s, s === tc.seat);
+          }
+        }
+        div.style.zIndex = String(idx + 1);
+        div.classList.toggle("winner-card", winnerId === tc.playerId);
+      });
+      for (const [key, node] of trickCardNodes.entries()) {
+        if (!activeKeys.has(key)) {
+          node.remove();
+          trickCardNodes.delete(key);
+        }
+      }
+    }
+
+    let warnPillTimer = null;
+    function showWarnPill(message) {
+      clearTimeout(warnPillTimer);
+      turnPill.style.display = "block";
+      turnPill.className = "turn-pill warn";
+      setText(turnPill, message);
+      warnPillTimer = setTimeout(() => {
+        warnPillTimer = null;
+        render();
+      }, 1500);
+    }
+
+    const ICON_CROWN = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 12.2 1.2 4.8l3.5 2.7L8 3l3.3 4.5 3.5-2.7-.8 7.4z"/><rect x="2" y="13" width="12" height="1.4" rx="0.6"/></svg>';
+    const ICON_CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4 6.5 11.6 12.8 4.8"/></svg>';
+    const ICON_CROSS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4.2 4.2 11.8 11.8M11.8 4.2 4.2 11.8"/></svg>';
+
+    function formatPts(n) {
+      return Number.isInteger(n) ? String(n) : n.toFixed(1);
+    }
+
+    function getCardWidthPx() {
+      const feltH = cachedFeltH || window.innerHeight;
+      const cardH = Math.min(192, Math.max(120, feltH * 0.43));
+      return cardH / 1.77;
+    }
+
+    function shouldUseTwoRows(cardCount) {
+      if (cardCount <= 9) return false;
+      const feltW = cachedFeltW || window.innerWidth;
+      const availableW = Math.max(260, feltW - 28);
+      const cardW = getCardWidthPx();
+      const exposedStep = (availableW - cardW) / Math.max(1, cardCount - 1);
+      // Hysteresis prevents flip-flopping between 1 and 2 rows
+      if (ui.lastTwoRows) return exposedStep < cardW * 0.66;
+      return exposedStep < cardW * 0.60;
+    }
+
+    function getOrCreateHandCardEl(card, isEcartMode, showHintState, isPlayable, isSelectedEcart, onTap) {
+      let entry = handCardNodes.get(card.id);
+      if (!entry) {
+        const div = document.createElement("div");
+        div.className = "hand-card";
+        div.innerHTML = renderCardFaceHtml(card);
+        div.dataset.deckTheme = ui.cardTheme;
+        entry = { el: div, card, onTap };
+        div.onclick = () => entry.onTap(div, entry.card);
+        handCardNodes.set(card.id, entry);
+      } else {
+        entry.card = card;
+        entry.onTap = onTap;
+        if (entry.el.dataset.deckTheme !== ui.cardTheme) {
+          entry.el.innerHTML = renderCardFaceHtml(card);
+          entry.el.dataset.deckTheme = ui.cardTheme;
+        }
+      }
+      if (isEcartMode) {
+        entry.el.classList.remove("playable");
+        entry.el.classList.toggle("selected-ecart", isSelectedEcart);
+        entry.el.classList.toggle("ecart-idle", isPlayable && !isSelectedEcart);
+        entry.el.classList.toggle("unplayable", !isPlayable);
+      } else {
+        entry.el.classList.remove("selected-ecart", "ecart-idle");
+        entry.el.classList.toggle("playable", showHintState && isPlayable);
+        entry.el.classList.toggle("unplayable", showHintState && !isPlayable);
+      }
+      return entry.el;
+    }
+
+    function reconcileHand(cards, useTwoRows, isEcartMode, showHintState, isPlayableFn, onTap, selectedSet = null) {
+      const keepIds = new Set(cards.map(c => c.id));
+      for (const [id, entry] of handCardNodes.entries()) {
+        if (!keepIds.has(id)) {
+          entry.el.remove();
+          handCardNodes.delete(id);
+        }
+      }
+
+      if (!handRowTopEl) {
+        handRowTopEl = document.createElement("div");
+        handRowTopEl.className = "hand-row row-top";
+      }
+      if (!handRowBottomEl) {
+        handRowBottomEl = document.createElement("div");
+        handRowBottomEl.className = "hand-row row-bottom";
+      }
+
+      handEl.classList.toggle("two-rows", useTwoRows);
+
+      const feltW = cachedFeltW || window.innerWidth;
+      const cardW = getCardWidthPx();
+      const perRow = useTwoRows ? Math.ceil(cards.length / 2) : cards.length;
+      // Target reference-matched fan width (~68% of felt max, capped to feltW - 24)
+      const maxRowW = Math.min(feltW - 24, Math.max(feltW * 0.68, 520));
+      const desiredOverlap = perRow <= 1
+        ? 0
+        : Math.min(-cardW * 0.24, (maxRowW - cardW) / (perRow - 1) - cardW);
+      const nextOverlap = `${Math.round(desiredOverlap)}px`;
+      if (nextOverlap !== lastCardOverlap) {
+        lastCardOverlap = nextOverlap;
+        handEl.style.setProperty("--card-overlap", nextOverlap);
+      }
+
+      if (useTwoRows) {
+        handLayoutMode = "two";
+        const split = Math.ceil(cards.length / 2);
+        const topNodes = cards.slice(0, split).map(c => getOrCreateHandCardEl(c, isEcartMode, showHintState, isPlayableFn(c), Boolean(selectedSet && selectedSet.has(c.id)), onTap));
+        const bottomNodes = cards.slice(split).map(c => getOrCreateHandCardEl(c, isEcartMode, showHintState, isPlayableFn(c), Boolean(selectedSet && selectedSet.has(c.id)), onTap));
+        reconcileChildren(handRowTopEl, topNodes);
+        reconcileChildren(handRowBottomEl, bottomNodes);
+        reconcileChildren(handEl, [handRowTopEl, handRowBottomEl]);
+      } else {
+        handLayoutMode = "one";
+        const nodes = cards.map(c => getOrCreateHandCardEl(c, isEcartMode, showHintState, isPlayableFn(c), Boolean(selectedSet && selectedSet.has(c.id)), onTap));
+        reconcileChildren(handRowBottomEl, nodes);
+        reconcileChildren(handEl, [handRowBottomEl]);
+      }
+    }
+
+    const COMPASS_LABELS = ["Sud", "Ouest", "Nord", "Est"];
+    const DEFAULT_COMPASS_SET = new Set(COMPASS_LABELS);
+    function displaySeatName(s, seatIdx, perspective) {
+      const raw = s.playerNames?.[seatIdx] || "";
+      if (!raw || DEFAULT_COMPASS_SET.has(raw)) {
+        return COMPASS_LABELS[(seatIdx - perspective + 4) % 4];
+      }
+      return raw;
+    }
+
+    function setSummaryViewMode(mode) {
+      ui.viewMode = mode === "duplicate" ? "duplicate" : "real";
+      document.querySelectorAll(".mode-switch-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === ui.viewMode);
+      });
+      lastSummaryKey = "";
+      render();
+    }
+
+    function renderWoodResultTable(s, sum, perspective) {
+      const wrap = document.getElementById("result-table-wrap");
+      const titleEl = document.getElementById("result-sheet-title");
+      const replayBtn = document.getElementById("summary-replay-btn");
+      if (!wrap) return;
+
+      const isDupView = ui.viewMode === "duplicate";
+      const myAutoPlay = ui.mode === "shared" ? Boolean(s.myAutoPlay) : ui.autoPlay;
+
+      if (replayBtn) {
+        const showReplay = Boolean(sum && !s.isGameOver && !myAutoPlay);
+        replayBtn.classList.toggle("visible", showReplay);
+      }
+
+      if (!sum) {
+        // Live Donne table during active play
+        setText(titleEl, `Donne #${s.roundNumber}`);
+        const takerLabel = s.taker !== null ? displaySeatName(s, s.taker, perspective) : "Attaque";
+        const bidShort = s.highestBidLabel ? s.highestBidLabel.replace(/ \(.*\)/, "") : "Enchères";
+        const dup = s.duplicate;
+        if (isDupView) {
+          const played = dup?.roundsPlayed ?? 0;
+          const diff = dup?.diffTotal ?? 0;
+          const pillCls = diff > 0 ? "win" : diff < 0 ? "loss" : "eq";
+          const pillTxt = played === 0 ? "En cours" : (diff > 0 ? `+${diff}` : diff < 0 ? `${diff}` : "Égalité");
+          wrap.innerHTML = `
+            <table class="ref-table kv">
+              <thead><tr><th></th><th>Vous</th><th>IA Réf.</th></tr></thead>
+              <tbody>
+                <tr><td>Donnes comparées</td><td colspan="2">${played}</td></tr>
+                <tr><td>Score cumulé</td><td>${dup?.humanTotal ?? 0}</td><td>${dup?.aiTotal ?? 0}</td></tr>
+                <tr><td>Bilan vs IA</td><td colspan="2"><span class="cell-pill ${pillCls}">${pillTxt}</span></td></tr>
+              </tbody>
+            </table>`;
+          return;
+        }
+        wrap.innerHTML = `
+          <table class="ref-table kv">
+            <thead><tr><th></th><th>${takerLabel}</th><th>Défense</th></tr></thead>
+            <tbody>
+              <tr><td>Contrat</td><td>${bidShort}</td><td></td></tr>
+              <tr><td>Points faits</td><td>${formatPts(s.attackPoints)} (${s.contractThreshold})</td><td>${formatPts(s.defensePoints)}</td></tr>
+              <tr><td>Bouts</td><td>${s.attackOudlers}</td><td>${s.defenseOudlers}</td></tr>
+              <tr><td>Pli</td><td colspan="2">${s.tricksPlayed} / ${s.totalTricksPerRound}</td></tr>
+            </tbody>
+          </table>`;
+        return;
+      }
+
+      // End-of-donne (or Game Over) — exact Eryod Soft Résultat table!
+      setText(titleEl, s.isGameOver ? "Fin de partie" : "Résultat");
+
+      if (isDupView && sum.duplicate) {
+        const d = sum.duplicate;
+        const ai = sum.aiRound;
+        const pillCls = d.diff > 0 ? "win" : d.diff < 0 ? "loss" : "eq";
+        const pillTxt = d.diff > 0 ? `+${d.diff} vs IA` : d.diff < 0 ? `${d.diff} vs IA` : "Égalité";
+        const realBid = sum.bidLabel.replace(/ \(.*\)/, "");
+        const aiBid = ai ? (ai.passedOut ? "Passe" : ai.bidLabel.replace(/ \(.*\)/, "")) : "—";
+        const realPts = `${formatPts(sum.attackPoints)} (${sum.threshold})`;
+        const aiPts = ai && !ai.passedOut ? `${formatPts(ai.attackPoints)} (${ai.threshold})` : "—";
+        wrap.innerHTML = `
+          <table class="ref-table kv">
+            <thead><tr><th></th><th>Vous (Sud)</th><th>IA Réf.</th></tr></thead>
+            <tbody>
+              <tr><td>Rôle</td><td>${d.humanSummary}</td><td>${d.aiSummary}</td></tr>
+              <tr><td>Contrat</td><td>${realBid}</td><td>${aiBid}</td></tr>
+              <tr><td>Points faits</td><td>${realPts}</td><td>${aiPts}</td></tr>
+              <tr><td>Score donne</td><td>${d.humanDelta >= 0 ? "+" : ""}${d.humanDelta}</td><td>${d.aiDelta >= 0 ? "+" : ""}${d.aiDelta}</td></tr>
+              <tr><td>Écart</td><td colspan="2"><span class="cell-pill ${pillCls}">${pillTxt}</span></td></tr>
+            </tbody>
+          </table>`;
+        return;
+      }
+
+      const takerCol = displaySeatName(s, sum.taker, perspective);
+      const bidShort = (sum.bidLabel || "").replace(/ \(.*\)/, "");
+      const resPill = sum.won
+        ? '<span class="cell-pill win">Réussi</span>'
+        : '<span class="cell-pill loss">Chuté</span>';
+      const pabAtt = sum.petitAuBoutSide === "attack" ? 10 * (sum.multiplier || 1) : 0;
+      const pabDef = sum.petitAuBoutSide === "defense" ? 10 * (sum.multiplier || 1) : 0;
+      const primes = (sum.poigneeBonus || 0) + (sum.chelemBonus || 0);
+      const primesRow = primes > 0
+        ? `<tr><td>Primes</td><td>${primes}</td><td>0</td></tr>`
+        : "";
+
+      wrap.innerHTML = `
+        <table class="ref-table kv">
+          <thead><tr><th></th><th>${takerCol}</th><th>Défense</th></tr></thead>
+          <tbody>
+            <tr><td>Contrat</td><td>${bidShort}</td><td></td></tr>
+            <tr><td>Points faits</td><td>${formatPts(sum.attackPoints)} (${sum.threshold})</td><td>${formatPts(sum.defensePoints)}</td></tr>
+            <tr><td>Résultat</td><td>${resPill}</td><td></td></tr>
+            <tr><td>Points</td><td>${Math.abs(sum.unitScore)}</td><td></td></tr>
+            <tr><td>Petit au bout</td><td>${pabAtt}</td><td>${pabDef}</td></tr>
+            ${primesRow}
+          </tbody>
+        </table>`;
+    }
+
+    function renderWoodScoresTable(s, sum, perspective) {
+      const wrap = document.getElementById("scores-table-wrap");
+      const totalBar = document.getElementById("scores-total-bar");
+      const subline = document.getElementById("scores-subline");
+      if (!wrap || !totalBar) return;
+
+      const history = Array.isArray(s.roundHistory) ? s.roundHistory : [];
+      const isDupView = ui.viewMode === "duplicate";
+
+      if (isDupView) {
+        const dup = s.duplicate;
+        const diffTot = dup?.diffTotal ?? 0;
+        setText(
+          subline,
+          history.length > 0
+            ? `Cumul vs IA : ${diffTot >= 0 ? "+" : ""}${diffTot} (${dup?.roundsBetter ?? 0}V · ${dup?.roundsEqual ?? 0}N · ${dup?.roundsWorse ?? 0}D)`
+            : "Comparaison Duplicate IA automatique à chaque donne"
+        );
+        const rowsHtml = history.length === 0
+          ? `<tr><td colspan="4" class="scores-empty">Aucune donne terminée</td></tr>`
+          : history.map((h) => {
+              const hD = h.deltas?.[perspective] ?? 0;
+              const aD = h.ai?.deltas?.[perspective] ?? 0;
+              const diff = hD - aD;
+              const cls = diff > 0 ? "win" : diff < 0 ? "loss" : "eq";
+              const diffStr = diff > 0 ? `+${diff}` : String(diff);
+              return `<tr>
+                <td>#${h.roundNumber}</td>
+                <td>${hD >= 0 ? "+" : ""}${hD}</td>
+                <td>${aD >= 0 ? "+" : ""}${aD}</td>
+                <td><span class="cell-pill ${cls}" style="min-width:56px">${diffStr}</span></td>
+              </tr>`;
+            }).join("");
+
+        wrap.innerHTML = `
+          <table class="ref-table scores-grid">
+            <thead><tr><th>Donne</th><th>Vous</th><th>IA Réf.</th><th>Écart</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>`;
+
+        totalBar.className = "scores-total-bar dup-3";
+        const totCls = diffTot > 0 ? "win" : diffTot < 0 ? "loss" : "eq";
+        totalBar.innerHTML = `
+          <span>Total</span>
+          <span>${dup?.humanTotal ?? 0}</span>
+          <span>${dup?.aiTotal ?? 0}</span>
+          <span><span class="cell-pill ${totCls}" style="min-width:56px">${diffTot > 0 ? "+" : ""}${diffTot}</span></span>`;
+        return;
+      }
+
+      // Exact Eryod Soft multi-round Scores table (Sud | Est | Nord | Ouest from viewer's perspective!)
+      const colOffsets = [0, 3, 2, 1]; // Sud, Est, Nord, Ouest (exact w_04.jpg column order)
+      const colSeats = colOffsets.map((off) => (perspective + off) % 4);
+      const colNames = colSeats.map((idx) => displaySeatName(s, idx, perspective));
+      const curScores = sum ? (sum.scores || s.scores) : s.scores;
+
+      setText(
+        subline,
+        s.isGameOver
+          ? `Partie terminée · Objectif ${s.targetScore}`
+          : `Donne #${sum ? sum.roundNumber : s.roundNumber} · Objectif ${s.targetScore}`
+      );
+
+      const rowsHtml = history.length === 0
+        ? `<tr><td colspan="4" class="scores-empty">En cours — 1re donne</td></tr>`
+        : history.map((h) => {
+            const cells = colSeats.map((seatIdx) => {
+              const d = h.deltas?.[seatIdx] ?? 0;
+              if (seatIdx === h.taker) {
+                const cls = h.won ? "win" : "loss";
+                return `<td><span class="cell-pill ${cls}" style="min-width:54px">${d}</span></td>`;
+              }
+              return `<td>${d}</td>`;
+            }).join("");
+            return `<tr>${cells}</tr>`;
+          }).join("");
+
+      wrap.innerHTML = `
+        <table class="ref-table scores-grid">
+          <thead><tr>${colNames.map((n) => `<th>${n}</th>`).join("")}</tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>`;
+
+      const maxScore = Math.max(...colSeats.map((idx) => curScores[idx] ?? 0));
+      const hasAnyScore = history.length > 0;
+      totalBar.className = "scores-total-bar";
+      totalBar.innerHTML = colSeats.map((seatIdx) => {
+        const sc = curScores[seatIdx] ?? 0;
+        if (hasAnyScore && sc === maxScore && sc > 0) {
+          return `<span><span class="cell-pill win" style="min-width:54px">${sc}</span></span>`;
+        }
+        return `<span>${sc}</span>`;
+      }).join("");
+    }
+
+    function armIdlePromptTimer() {
+      clearTimeout(idlePromptTimer);
+      idlePromptTimer = null;
+      if (!idleEligible) return;
+      idlePromptTimer = setTimeout(() => {
+        idlePromptTimer = null;
+        if (!idleEligible || warnPillTimer) return;
+        idlePromptShown = true;
+        turnPill.style.display = "inline-flex";
+        if (turnPill.className !== "turn-pill") turnPill.className = "turn-pill";
+        setText(turnPill, "À vous de jouer");
+      }, INACTIVITY_PROMPT_MS);
+    }
+
+    function resetIdleActivity() {
+      if (!idleEligible) return;
+      if (idlePromptShown) {
+        idlePromptShown = false;
+        if (!warnPillTimer) turnPill.style.display = "none";
+      }
+      armIdlePromptTimer();
+    }
+    window.addEventListener("pointerdown", resetIdleActivity, { passive: true });
+    window.addEventListener("keydown", resetIdleActivity, { passive: true });
+
+    function dismissChienEarly() {
+      if (ui.mode === "shared") {
+        sendWs({ type: "dismiss_chien" });
+        return;
+      }
+      if (ui.chienDismissResolve) {
+        const fn = ui.chienDismissResolve;
+        ui.chienDismissResolve = null;
+        fn();
+      }
+    }
+    chienEl.onclick = dismissChienEarly;
+
+    let lastChienRenderKey = "";
+    function renderChien(cards, showClickHint) {
+      if (!cards || cards.length === 0) {
+        if (lastChienRenderKey !== "") {
+          lastChienRenderKey = "";
+          chienEl.classList.remove("visible");
+          chienEl.innerHTML = "";
+        }
+        return;
+      }
+      const key = `${ui.cardTheme}:${showClickHint ? 1 : 0}:${cards.map(c => c.id).join(",")}`;
+      chienEl.classList.add("visible");
+      if (lastChienRenderKey === key) return;
+      lastChienRenderKey = key;
+      chienEl.innerHTML = "";
+      const row = document.createElement("div");
+      row.className = "chien-cards-row";
+      cards.forEach((c, idx) => {
+        const div = document.createElement("div");
+        div.className = "chien-card";
+        div.style.setProperty("--i", String(idx));
+        div.innerHTML = renderCardFaceHtml(c);
+        row.appendChild(div);
+      });
+      chienEl.appendChild(row);
+      if (showClickHint) {
+        const hint = document.createElement("div");
+        hint.className = "chien-hint-pill";
+        hint.textContent = "Cliquer pour continuer";
+        chienEl.appendChild(hint);
+      }
+    }
+
+    function render() {
+      const s = ui.snap;
+      if (!s) return;
+
+      const mySeat = getMySeat(s);
+      const perspective = typeof s.perspectiveSeat === "number" ? s.perspectiveSeat : (mySeat ?? 0);
+      const isMyTurn = mySeat !== null && s.currentPlayer === mySeat;
+      const activeTrickHold = ui.mode === "shared" ? s.justCompletedTrick : ui.showingTrickHold;
+      const activeChien = ui.mode === "shared" ? s.revealedChien : ui.showingChien;
+      const isChienShown = Array.isArray(activeChien) && activeChien.length > 0;
+      const activeSummary = ui.mode === "shared" ? s.roundSummary : ui.showingSummary;
+      const myAutoPlay = ui.mode === "shared" ? Boolean(s.myAutoPlay) : ui.autoPlay;
+
+      renderChien(isChienShown ? activeChien : null, !myAutoPlay);
+
+      const isMyEcart = s.phase === "discard" && isMyTurn && !activeSummary && !isChienShown;
+      appEl.dataset.mode = isMyEcart ? "tarot_ecart" : "tarot_play";
+      btnAutoplay.classList.toggle("active", myAutoPlay);
+      if (lastAutoPlayIconState !== myAutoPlay) {
+        lastAutoPlayIconState = myAutoPlay;
+        btnAutoplay.innerHTML = `${myAutoPlay ? ICON_PAUSE : ICON_PLAY}<span>Auto IA</span>`;
+      }
+      btnAutoplay.disabled = mySeat === null;
+
+      if (activeSummary) {
+        if (!lastHadSummary) {
+          lastHadSummary = true;
+          setWoodTab("donne");
+          setWoodOpen(true);
+        }
+      } else if (lastHadSummary) {
+        lastHadSummary = false;
+        setWoodOpen(false);
+      }
+
+      // Wooden right panel: only rebuild tables when drawer is open (avoids innerHTML thrashing on every card played!)
+      const histLen = Array.isArray(s.roundHistory) ? s.roundHistory.length : 0;
+      const woodKey = `${ui.viewMode}:${s.roundNumber}:${s.tricksPlayed}:${s.phase}:${s.attackPoints}:${s.defensePoints}:${s.highestBidLabel}:${histLen}:${activeSummary ? activeSummary.roundNumber : "live"}:${s.isGameOver}:${myAutoPlay}:${perspective}`;
+      if (lastSummaryKey !== woodKey) {
+        lastSummaryKey = woodKey;
+        if (!woodDrawer.classList.contains("collapsed")) {
+          woodDirty = false;
+          renderWoodResultTable(s, activeSummary, perspective);
+          renderWoodScoresTable(s, activeSummary, perspective);
+        } else {
+          woodDirty = true;
+        }
+      }
+
+      // Seats rotated relative to viewer's seat so viewer is ALWAYS "Sud" at bottom!
+      const isHoldLastTrick = activeTrickHold && activeTrickHold.trickNumber === s.totalTricksPerRound;
+
+      SEATS.forEach((seatKey, offset) => {
+        const idx = (perspective + offset) % 4;
+        const seatEl = document.getElementById("seat-" + seatKey);
+        seatEl.classList.toggle("active-turn", s.currentPlayer === idx && !s.isGameOver && !activeSummary);
+        document.getElementById("dealer-" + seatKey).classList.toggle("visible", s.dealer === idx);
+        setText(document.getElementById("label-" + seatKey), displaySeatName(s, idx, perspective));
+
+        const bidText = s.playerBids[idx];
+        const showBid = s.phase === "bidding" || (idx === s.taker && bidText && bidText !== "Passe");
+        renderPill(seatKey, showBid ? bidText : null);
+      });
+
+      // === MODE 1: MY ÉCART (lift selected cards + "Faites votre écart" -> "Chelem | OK") ===
+      if (isMyEcart) {
+        bidDock.classList.remove("visible");
+        lastBidKey = "";
+        renderTrick([], null);
+        appEl.dataset.twoRows = "1";
+        ui.lastTwoRows = true;
+
+        // Keep only card IDs still present & écartable in hand
+        const handMap = new Map(s.southHand.map(c => [c.id, c]));
+        ui.selectedEcartIds = ui.selectedEcartIds.filter(id => {
+          const c = handMap.get(id);
+          return c && c.playable;
+        });
+        const needed = Math.max(0, s.chienSize - (s.ecartCount ?? s.ecartCards.length));
+        if (ui.selectedEcartIds.length > needed) {
+          ui.selectedEcartIds = ui.selectedEcartIds.slice(0, needed);
+        }
+        const selectedSet = new Set(ui.selectedEcartIds);
+
+        turnPill.style.display = "none";
+
+        if (!myAutoPlay) {
+          ecartDock.classList.add("visible");
+          const isReady = ui.selectedEcartIds.length === needed && needed > 0;
+          const ecartDockKey = isReady ? "ready" : "prompt";
+          if (ecartDock.dataset.modeKey !== ecartDockKey) {
+            ecartDock.dataset.modeKey = ecartDockKey;
+            ecartDock.innerHTML = "";
+            if (isReady) {
+              const submitEcart = () => {
+                if (ui.busy || ui.selectedEcartIds.length !== needed) return;
+                const actions = ui.selectedEcartIds.map(cardId => ({ type: "discard_card", cardId }));
+                ui.selectedEcartIds = [];
+                sendHumanActions(actions);
+              };
+              const btnChelem = document.createElement("button");
+              btnChelem.className = "bid-choice";
+              btnChelem.textContent = "Chelem";
+              btnChelem.onclick = submitEcart;
+
+              const btnOk = document.createElement("button");
+              btnOk.className = "bid-choice";
+              btnOk.textContent = "OK";
+              btnOk.onclick = submitEcart;
+
+              ecartDock.appendChild(btnChelem);
+              ecartDock.appendChild(btnOk);
+            } else {
+              const prompt = document.createElement("div");
+              prompt.className = "ecart-prompt-pill";
+              prompt.textContent = "Faites votre écart";
+              ecartDock.appendChild(prompt);
+            }
+          }
+        } else {
+          ecartDock.classList.remove("visible");
+          ecartDock.dataset.modeKey = "";
+        }
+
+        const onEcartTap = (cardEl, c) => {
+          if (myAutoPlay || ui.busy) return;
+          if (!c.playable) {
+            cardEl.classList.remove("shake");
+            void cardEl.offsetWidth;
+            cardEl.classList.add("shake");
+            showWarnPill(c.reason || "Carte non écartable");
+            return;
+          }
+          clearTimeout(warnPillTimer);
+          warnPillTimer = null;
+          if (selectedSet.has(c.id)) {
+            ui.selectedEcartIds = ui.selectedEcartIds.filter(id => id !== c.id);
+          } else if (ui.selectedEcartIds.length < needed) {
+            ui.selectedEcartIds = [...ui.selectedEcartIds, c.id];
+          }
+          render();
+        };
+
+        reconcileHand(s.southHand, true, true, ui.showHints, (c) => c.playable, onEcartTap, selectedSet);
+        syncDebugHook();
+        return;
+      }
+
+      // Not in my écart -> clear selection & hide écart dock
+      ui.selectedEcartIds = [];
+      ecartDock.classList.remove("visible");
+      ecartDock.dataset.modeKey = "";
+
+      // === MODE 2: BIDDING & PLAY ===
+      if (isChienShown) {
+        renderTrick([], null);
+      } else if (activeTrickHold) {
+        renderTrick(activeTrickHold.cards, activeTrickHold.winnerId);
+      } else {
+        renderTrick(s.currentTrick, null);
+      }
+
+      // Bidding dock when it is my turn to bid (exact 2x3 reference grid; fade non-selectable options)
+      const showBidDock = s.phase === "bidding" && isMyTurn && !activeSummary && !isChienShown;
+      bidDock.classList.toggle("visible", showBidDock);
+      // If waiting for ANOTHER connected human (e.g. an idle PC tab while on mobile), show clear pill + 1-tap IA handover
+      const waitingOtherHuman =
+        ui.mode === "shared" &&
+        !activeSummary &&
+        !activeTrickHold &&
+        !isMyTurn &&
+        !s.isGameOver &&
+        Boolean(s.humanSeats?.[s.currentPlayer]) &&
+        !s.autoPlaySeats?.[s.currentPlayer];
+
+      // "À vous de jouer" ONLY after 30s of inactivity on the human's play turn
+      const nextIdleEligible =
+        !showBidDock &&
+        !activeSummary &&
+        !activeTrickHold &&
+        s.phase === "play" &&
+        isMyTurn &&
+        !myAutoPlay;
+      const nextIdleTurnKey = nextIdleEligible
+        ? `${s.roundNumber}:${s.tricksPlayed}:${s.currentTrick.length}:${mySeat}:${s.southHand.length}`
+        : "";
+      idleEligible = nextIdleEligible;
+
+      if (waitingOtherHuman && !warnPillTimer) {
+        clearTimeout(idlePromptTimer);
+        idlePromptTimer = null;
+        idlePromptShown = false;
+        lastIdleTurnKey = "";
+        const waitKey = `wait:${s.currentPlayer}`;
+        if (turnPill.dataset.waitKey !== waitKey) {
+          turnPill.dataset.waitKey = waitKey;
+          const otherName = displaySeatName(s, s.currentPlayer, perspective);
+          turnPill.innerHTML = `<span>En attente de ${otherName}</span><button type="button" class="turn-pill-action" id="btn-yield-other-ai">Passer en IA</button>`;
+          const yBtn = document.getElementById("btn-yield-other-ai");
+          if (yBtn) {
+            const seatToYield = s.currentPlayer;
+            yBtn.onclick = () => sendWs({ type: "set_seat_ai", seat: seatToYield });
+          }
+        }
+        turnPill.style.display = "inline-flex";
+      } else if (!nextIdleEligible) {
+        clearTimeout(idlePromptTimer);
+        idlePromptTimer = null;
+        idlePromptShown = false;
+        lastIdleTurnKey = "";
+        turnPill.dataset.waitKey = "";
+        if (!warnPillTimer) turnPill.style.display = "none";
+      } else if (nextIdleTurnKey !== lastIdleTurnKey) {
+        lastIdleTurnKey = nextIdleTurnKey;
+        idlePromptShown = false;
+        turnPill.dataset.waitKey = "";
+        if (!warnPillTimer) turnPill.style.display = "none";
+        armIdlePromptTimer();
+      } else if (!warnPillTimer) {
+        turnPill.dataset.waitKey = "";
+        turnPill.style.display = idlePromptShown ? "inline-flex" : "none";
+        if (idlePromptShown) {
+          if (turnPill.className !== "turn-pill") turnPill.className = "turn-pill";
+          setText(turnPill, "À vous de jouer");
+        }
+      }
+
+      if (showBidDock) {
+        setText(
+          document.getElementById("bid-dock-title"),
+          myAutoPlay ? `Enchère de ${s.playerNames[mySeat]} (IA)...` : ""
+        );
+        const legalBidMap = new Map(
+          s.legalActions.filter(a => a.type === "bid").map(a => [a.bid, a])
+        );
+        const nextBidKey = `${s.roundNumber}:${mySeat}:${myAutoPlay}:${[...legalBidMap.keys()].join(",")}`;
+        if (lastBidKey !== nextBidKey) {
+          lastBidKey = nextBidKey;
+          bidChoices.innerHTML = "";
+          for (const opt of FIXED_BID_OPTIONS) {
+            const action = legalBidMap.get(opt.bid) || null;
+            const btn = document.createElement("button");
+            btn.className = "bid-choice" + (action ? "" : " disabled");
+            btn.disabled = !action;
+            btn.textContent = opt.label;
+            if (action) {
+              btn.onclick = () => {
+                if (myAutoPlay || ui.busy) return;
+                sendHumanAction(action);
+              };
+            }
+            bidChoices.appendChild(btn);
+          }
+        }
+      } else {
+        lastBidKey = "";
+      }
+
+      // Player's own hand (auto 2 rows when card count would cause misstaps, 1 row otherwise)
+      const chienIdSet = isChienShown ? new Set(activeChien.map(c => c.id)) : null;
+      const myCards = isHoldLastTrick
+        ? []
+        : chienIdSet
+          ? s.southHand.filter(c => !chienIdSet.has(c.id))
+          : s.southHand;
+      const useTwoRows = shouldUseTwoRows(myCards.length);
+      appEl.dataset.twoRows = useTwoRows ? "1" : "0";
+      ui.lastTwoRows = useTwoRows;
+
+      const onPlayTap = (cardEl, c) => {
+        if (myAutoPlay || ui.busy || s.phase !== "play" || !isMyTurn || activeTrickHold || isChienShown) return;
+        if (!c.playable) {
+          cardEl.classList.remove("shake");
+          void cardEl.offsetWidth;
+          cardEl.classList.add("shake");
+          showWarnPill(c.reason || "Coup non autorisé");
+          return;
+        }
+        clearTimeout(warnPillTimer);
+        warnPillTimer = null;
+        sendHumanAction({ type: "play_card", cardId: c.id });
+      };
+
+      const showPlayHints = ui.showHints && s.phase !== "bidding" && !isChienShown;
+      const canPlayNow = s.phase === "play" && isMyTurn && !myAutoPlay && !activeTrickHold && !isChienShown;
+      reconcileHand(
+        myCards,
+        useTwoRows,
+        false,
+        showPlayHints,
+        (c) => canPlayNow && c.playable,
+        onPlayTap
+      );
+
+      syncDebugHook();
+    }
+
+    // === SHARED MULTIPLAYER WEBSOCKET TRANSPORT (MANUAL JOIN VIA OPTIONS) ===
+    const joinInputs = [
+      document.getElementById("wood-table-name"),
+      document.getElementById("modal-table-name"),
+    ].filter(Boolean);
+    const joinButtons = [
+      document.getElementById("btn-join-table"),
+      document.getElementById("btn-modal-join"),
+    ].filter(Boolean);
+    const tableStatusEls = [
+      document.getElementById("wood-table-status"),
+      document.getElementById("modal-table-status"),
+    ].filter(Boolean);
+
+    function syncTableJoinUi(statusText, isWarn = false) {
+      const joined = ui.mode === "shared" && ui.tableId;
+      for (const inp of joinInputs) {
+        if (joined && inp.value !== ui.tableId) inp.value = ui.tableId;
+        inp.disabled = Boolean(joined);
+      }
+      for (const btn of joinButtons) {
+        btn.textContent = joined ? "Quitter" : "Rejoindre";
+        btn.classList.toggle("leave", Boolean(joined));
+      }
+      const label = statusText ?? (
+        joined
+          ? `Table « ${ui.tableId} » · ${ui.snap?.humanCount ?? 1}/4`
+          : "Solo local"
+      );
+      for (const el of tableStatusEls) {
+        el.textContent = label;
+        el.classList.toggle("warn", isWarn);
+      }
+    }
+
+    for (const inp of joinInputs) {
+      inp.value = urlTableParam || savedTableName;
+      inp.addEventListener("input", () => {
+        for (const other of joinInputs) {
+          if (other !== inp) other.value = inp.value;
+        }
+      });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (ui.mode === "shared") leaveSharedTable();
+          else joinSharedTable(inp.value);
+        }
+      });
+    }
+
+    function sendWs(payload) {
+      if (ui.ws && ui.ws.readyState === WebSocket.OPEN) {
+        ui.ws.send(JSON.stringify(payload));
+      }
+    }
+
+    function leaveSharedTable(reasonText, isWarn = false) {
+      clearTimeout(ui.reconnectTimer);
+      ui.reconnectTimer = null;
+      const oldWs = ui.ws;
+      ui.ws = null;
+      ui.wsConnectedOnce = false;
+      ui.mode = "solo";
+      ui.tableId = "";
+      if (oldWs) {
+        try {
+          if (oldWs.readyState === WebSocket.OPEN) oldWs.send(JSON.stringify({ type: "leave" }));
+          oldWs.onclose = null;
+          oldWs.onerror = null;
+          oldWs.close();
+        } catch {}
+      }
+      syncTableJoinUi(reasonText || "Solo local", isWarn);
+      if (!ui.snap || ui.snap.tableId) {
+        startNewMatch();
+      }
+    }
+
+    function joinSharedTable(rawName) {
+      const cleaned = String(rawName || "").trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
+      if (!cleaned) {
+        syncTableJoinUi("Entrez un nom de table", true);
+        joinInputs[0]?.focus();
+        return;
+      }
+      try { localStorage.setItem("tarot_table_name", cleaned); } catch {}
+      clearTimeout(ui.timer);
+      clearTimeout(ui.reconnectTimer);
+      if (ui.ws) {
+        try { ui.ws.onclose = null; ui.ws.close(); } catch {}
+        ui.ws = null;
+      }
+      ui.mode = "shared";
+      ui.tableId = cleaned;
+      ui.wsConnectedOnce = false;
+      syncTableJoinUi(`Connexion à « ${cleaned} »…`, false);
+      connectSharedTable();
+    }
+
+    function connectSharedTable() {
+      if (ui.mode !== "shared" || !ui.tableId) return;
+      clearTimeout(ui.reconnectTimer);
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      const qs = new URLSearchParams({ table: ui.tableId, clientId });
+      if (playerNameParam) qs.set("name", playerNameParam);
+      let ws;
+      try {
+        ws = new WebSocket(`${proto}//${location.host}/ws/tarot?${qs.toString()}`);
+      } catch {
+        leaveSharedTable("Serveur requis (mode solo)", true);
+        return;
+      }
+      ui.ws = ws;
+
+      ws.onopen = () => {
+        ui.wsConnectedOnce = true;
+      };
+
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === "state" && msg.state) {
+            ui.wsConnectedOnce = true;
+            ui.sessionId = msg.state.sessionId;
+            ui.snap = msg.state;
+            ui.autoPlay = Boolean(msg.state.myAutoPlay);
+            if (msg.state.difficulty) {
+              ui.difficulty = msg.state.difficulty;
+              syncDifficultyUi(msg.state.difficulty);
+            }
+            syncTableJoinUi();
+            render();
+          } else if (msg.type === "error" && msg.message) {
+            turnPill.style.display = "inline-flex";
+            turnPill.className = "turn-pill warn";
+            turnPill.textContent = msg.message;
+          }
+        } catch {}
+      };
+
+      ws.onclose = () => {
+        if (ui.ws === ws) ui.ws = null;
+        if (ui.mode !== "shared") return;
+        if (!ui.wsConnectedOnce) {
+          // Static host (e.g., GitHub Pages) without WebSocket backend: cleanly return to local Solo!
+          leaveSharedTable("Serveur requis (mode solo)", true);
+          return;
+        }
+        syncTableJoinUi(`Reconnexion « ${ui.tableId} »…`, true);
+        ui.reconnectTimer = setTimeout(connectSharedTable, 1200);
+      };
+
+      ws.onerror = () => {
+        try { ws.close(); } catch {}
+      };
+    }
+
+    for (const btn of joinButtons) {
+      btn.onclick = () => {
+        if (ui.mode === "shared") {
+          leaveSharedTable();
+        } else {
+          const val = joinInputs.find(i => i.value.trim())?.value || "";
+          joinSharedTable(val);
+        }
+      };
+    }
+    syncTableJoinUi();
+
+    // === SOLO / RECORDING REST TRANSPORT ===
+    async function handleServerUpdate(nextSnap) {
+      const completedTrick = nextSnap.justCompletedTrick;
+      const revealedChien = nextSnap.revealedChien;
+      const roundSummary = nextSnap.roundSummary;
+
+      ui.snap = nextSnap;
+
+      const zeroHolds = speedParam === "x100" && !ui.animations;
+      const effChienHold = zeroHolds ? 0 : timing.chienHold;
+      const effTrickHold = zeroHolds ? 0 : timing.trickHold;
+      const effSummaryHold = zeroHolds ? 0 : timing.summaryHold;
+
+      if (revealedChien && revealedChien.length > 0 && (!zeroHolds || !ui.autoPlay)) {
+        ui.showingChien = revealedChien;
+        render();
+        await new Promise((resolve) => {
+          let t = null;
+          const finish = () => {
+            if (t) clearTimeout(t);
+            ui.chienDismissResolve = null;
+            resolve();
+          };
+          ui.chienDismissResolve = finish;
+          // Auto-dismiss ONLY in Auto IA mode; otherwise stay open until the player clicks the chien!
+          if (ui.autoPlay) {
+            t = setTimeout(finish, effChienHold);
+          }
+        });
+        ui.showingChien = null;
+      }
+
+      if (completedTrick && effTrickHold > 0) {
+        ui.showingTrickHold = completedTrick;
+        render();
+        await sleep(effTrickHold);
+        ui.showingTrickHold = null;
+      }
+
+      if (roundSummary) {
+        ui.showingSummary = roundSummary;
+        render();
+
+        if (stopAfterRound > 0 && roundSummary.roundNumber >= stopAfterRound) {
+          ui.recordingFinished = true;
+          syncDebugHook();
+          return;
+        }
+        if (nextSnap.isGameOver) {
+          ui.recordingFinished = true;
+          syncDebugHook();
+          return;
+        }
+        if (ui.autoPlay) {
+          if (effSummaryHold > 0) await sleep(effSummaryHold);
+          ui.showingSummary = null;
+          render();
+        } else {
+          return;
+        }
+      } else {
+        render();
+      }
+
+      scheduleNextAiStep();
+    }
+
+    async function sendHumanActions(actions) {
+      if (!actions.length) return;
+      if (ui.mode === "shared") {
+        sendWs({ type: "actions", actions });
+        return;
+      }
+      if (ui.busy || !ui.sessionId) return;
+      ui.busy = true;
+      try {
+        const nextSnap = window.TarotLocalEngine
+          ? window.TarotLocalEngine.applyActions(actions)
+          : await (await fetch(`/api/tarot/${ui.sessionId}/action`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ actions }),
+            })).json();
+        await handleServerUpdate(nextSnap);
+      } finally {
+        ui.busy = false;
+      }
+    }
+
+    async function sendHumanAction(action) {
+      if (ui.mode === "shared") {
+        sendWs({ type: "action", action });
+        return;
+      }
+      if (ui.busy || !ui.sessionId) return;
+      ui.busy = true;
+      try {
+        const nextSnap = window.TarotLocalEngine
+          ? window.TarotLocalEngine.applyActions([action])
+          : await (await fetch(`/api/tarot/${ui.sessionId}/action`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action }),
+            })).json();
+        await handleServerUpdate(nextSnap);
+      } finally {
+        ui.busy = false;
+      }
+    }
+
+    async function stepAiOnce() {
+      if (ui.mode !== "solo") return;
+      if (ui.busy || !ui.sessionId || !ui.snap || ui.snap.isGameOver || ui.showingSummary || ui.recordingFinished) return;
+      if (!ui.autoPlay && ui.snap.currentPlayer === 0) return;
+      ui.busy = true;
+      try {
+        const nextSnap = window.TarotLocalEngine
+          ? window.TarotLocalEngine.stepAi()
+          : await (await fetch(`/api/tarot/${ui.sessionId}/step`, { method: "POST" })).json();
+        await handleServerUpdate(nextSnap);
+      } finally {
+        ui.busy = false;
+      }
+    }
+
+    function scheduleNextAiStep() {
+      if (ui.mode !== "solo") return;
+      clearTimeout(ui.timer);
+      if (!ui.snap || ui.snap.isGameOver || ui.showingSummary || ui.recordingFinished) return;
+      if (!ui.autoPlay && ui.snap.currentPlayer === 0) return;
+      const delay = ui.snap.phase === "discard" ? timing.ecart : timing.step;
+      ui.timer = setTimeout(() => stepAiOnce(), delay);
+    }
+
+    async function startNewMatch(customSeed) {
+      if (ui.mode === "shared") {
+        sendWs({ type: "new_match" });
+        setWoodOpen(false);
+        return;
+      }
+      clearTimeout(ui.timer);
+      ui.busy = true;
+      ui.showingTrickHold = null;
+      ui.showingSummary = null;
+      ui.recordingFinished = false;
+      setWoodOpen(false);
+      try {
+        const seed = customSeed ?? Math.floor(Math.random() * 100000);
+        const snap = window.TarotLocalEngine
+          ? window.TarotLocalEngine.createMatch({ seed, targetScore: urlTarget, difficulty: ui.difficulty })
+          : await (await fetch("/api/tarot/new", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ seed, targetScore: urlTarget, difficulty: ui.difficulty, duplicate: true }),
+            })).json();
+        ui.sessionId = snap.sessionId;
+        ui.snap = snap;
+        render();
+        scheduleNextAiStep();
+      } finally {
+        ui.busy = false;
+      }
+    }
+
+    async function replayCurrentRound() {
+      if (ui.mode === "shared") {
+        sendWs({ type: "replay_round" });
+        setWoodOpen(false);
+        return;
+      }
+      if (!ui.sessionId || ui.busy) return;
+      clearTimeout(ui.timer);
+      ui.busy = true;
+      ui.showingTrickHold = null;
+      ui.showingSummary = null;
+      ui.recordingFinished = false;
+      setWoodOpen(false);
+      try {
+        const snap = window.TarotLocalEngine
+          ? window.TarotLocalEngine.replayRound()
+          : await (await fetch(`/api/tarot/${ui.sessionId}/replay-round`, { method: "POST" })).json();
+        ui.snap = snap;
+        render();
+        scheduleNextAiStep();
+      } finally {
+        ui.busy = false;
+      }
+    }
+
+    // Release shared seat immediately when closing/reloading tab so other devices aren't blocked
+    window.addEventListener("pagehide", () => {
+      if (ui.mode === "shared") sendWs({ type: "leave" });
+    });
+
+    // === UI Controls ===
+    document.getElementById("summary-replay-btn").onclick = () => replayCurrentRound();
+    const btnReplayOpt = document.getElementById("btn-replay-options");
+    if (btnReplayOpt) btnReplayOpt.onclick = () => replayCurrentRound();
+    document.querySelectorAll(".mode-switch-btn").forEach(btn => {
+      btn.onclick = () => setSummaryViewMode(btn.dataset.view);
+    });
+
+    function advanceFromRoundSummary() {
+      if (ui.mode === "shared") {
+        sendWs({ type: "next_round" });
+        setWoodOpen(false);
+        return;
+      }
+      if (ui.snap?.isGameOver) {
+        setWoodOpen(false);
+        startNewMatch();
+      } else {
+        ui.showingSummary = null;
+        setWoodOpen(false);
+        render();
+        scheduleNextAiStep();
+      }
+    }
+
+    btnAutoplay.onclick = () => {
+      if (ui.mode === "shared") {
+        sendWs({ type: "set_autoplay" });
+        return;
+      }
+      ui.autoPlay = !ui.autoPlay;
+      render();
+      if (ui.autoPlay) {
+        if (ui.chienDismissResolve) dismissChienEarly();
+        if (ui.showingSummary && !ui.snap?.isGameOver) {
+          ui.showingSummary = null;
+          render();
+        }
+        scheduleNextAiStep();
+      } else {
+        clearTimeout(ui.timer);
+      }
+    };
+
+    document.getElementById("btn-new").onclick = () => startNewMatch();
+
+    const toggleWoodDrawer = () => {
+      setWoodOpen(woodDrawer.classList.contains("collapsed"));
+    };
+    woodToggle.onclick = toggleWoodDrawer;
+    woodBackdrop.onclick = () => setWoodOpen(false);
+    document.getElementById("wood-close-btn").onclick = (e) => {
+      e.stopPropagation();
+      const activeSummary = ui.mode === "shared" ? ui.snap?.roundSummary : ui.showingSummary;
+      if (activeSummary) {
+        advanceFromRoundSummary();
+      } else {
+        setWoodOpen(false);
+      }
+    };
+    document.getElementById("wood-panel-clip").onclick = () => {
+      if (woodDrawer.classList.contains("collapsed")) setWoodOpen(true);
+    };
+    document.querySelectorAll(".wood-tab").forEach(tab => {
+      tab.onclick = () => setWoodTab(tab.dataset.tab);
+    });
+
+    const settingsModal = document.getElementById("settings-modal");
+    document.getElementById("btn-open-settings").onclick = () => {
+      ensureDeckPicker("modal-deck-picker");
+      settingsModal.classList.add("open");
+    };
+    document.getElementById("btn-close-settings").onclick = () => settingsModal.classList.remove("open");
+    settingsModal.onclick = (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); };
+
+    document.querySelectorAll("[data-anim-opt]").forEach((btn) => {
+      btn.onclick = () => applyAnimations(btn.dataset.animOpt === "1");
+    });
+
+    document.getElementById("seg-hint-on").onclick = (e) => {
+      ui.showHints = true;
+      e.target.classList.add("active");
+      document.getElementById("seg-hint-off").classList.remove("active");
+      render();
+    };
+    document.getElementById("seg-hint-off").onclick = (e) => {
+      ui.showHints = false;
+      e.target.classList.add("active");
+      document.getElementById("seg-hint-on").classList.remove("active");
+      render();
+    };
+    const syncDifficultyUi = (diff) => {
+      document.querySelectorAll("[data-diff]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.diff === diff);
+      });
+    };
+    syncDifficultyUi(ui.difficulty);
+    document.querySelectorAll("[data-diff]").forEach((btn) => {
+      btn.onclick = async () => {
+        const nextDiff = btn.dataset.diff || "normal";
+        ui.difficulty = nextDiff;
+        syncDifficultyUi(nextDiff);
+        try { localStorage.setItem("tarot_difficulty", nextDiff); } catch {}
+        if (ui.mode === "shared") {
+          sendWs({ type: "set_difficulty", difficulty: nextDiff });
+        } else if (window.TarotLocalEngine) {
+          const snap = window.TarotLocalEngine.setDifficulty(nextDiff);
+          if (snap) {
+            ui.snap = snap;
+            render();
+          }
+        } else if (ui.sessionId) {
+          try {
+            const res = await fetch(`/api/tarot/${ui.sessionId}/difficulty`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ difficulty: nextDiff }),
+            });
+            ui.snap = await res.json();
+            render();
+          } catch {}
+        }
+      };
+    });
+
+    document.querySelectorAll(".swatch").forEach(sw => {
+      sw.onclick = () => applyFelt(sw.dataset.felt);
+    });
+
+    // Re-evaluate 1 vs 2 rows automatically on viewport resize (without forced reflows in render())
+    if (typeof ResizeObserver !== "undefined" && handEl.parentElement) {
+      new ResizeObserver((entries) => {
+        const rect = entries[0]?.contentRect;
+        if (rect && rect.width > 0 && rect.height > 0) {
+          cachedFeltW = rect.width;
+          cachedFeltH = rect.height;
+        }
+        if (!ui.snap || appEl.dataset.mode === "tarot_ecart") return;
+        const nextTwoRows = shouldUseTwoRows(ui.snap.southHand?.length ?? 0);
+        if (nextTwoRows !== ui.lastTwoRows) render();
+      }).observe(handEl.parentElement);
+    }
+
+    // Boot live Tarot match! (Solo local by default — manual join via Options or ?table=<name>)
+    if (ui.mode === "shared" && ui.tableId) {
+      connectSharedTable();
+    } else {
+      startNewMatch(urlSeed ?? undefined);
+    }
+  </script>
+</body>
+</html>
