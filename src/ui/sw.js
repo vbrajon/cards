@@ -1,4 +1,11 @@
-const CACHE = "cartes-pwa-v26";
+const CACHE = "cartes-pwa-v27";
+const TAROT_IMAGES = [
+  "./tarot/00_Excuse.webp",
+  ...Array.from({ length: 21 }, (_, i) => `./tarot/${String(i + 1).padStart(2, "0")}_Atout.webp`),
+  ...["Spades", "Hearts", "Diamonds", "Clubs"].flatMap((suit) =>
+    ["11", "12", "13", "14"].map((r) => `./tarot/${suit}${r}.webp`)
+  ),
+];
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,6 +14,7 @@ const APP_SHELL = [
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
+  ...TAROT_IMAGES,
 ];
 
 self.addEventListener("install", (event) => {

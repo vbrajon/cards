@@ -36,8 +36,9 @@ const MIME: Record<string, string> = {
   ".ico": "image/x-icon",
 };
 
-const SEAT_KEYS = ["sud", "ouest", "nord", "est"] as const;
-const DEFAULT_PLAYER_NAMES = ["Sud", "Ouest", "Nord", "Est"] as const;
+// Anti-clockwise French Tarot order (FFT): Sud -> Est -> Nord -> Ouest -> Sud
+const SEAT_KEYS = ["sud", "est", "nord", "ouest"] as const;
+const DEFAULT_PLAYER_NAMES = ["Sud", "Est", "Nord", "Ouest"] as const;
 
 const AI_STEP_MS = 420;
 const TRICK_HOLD_MS = 1050;

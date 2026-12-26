@@ -462,9 +462,59 @@
     return `<div class="deck-thumb"><span class="deck-thumb-c1">${c1}</span><span class="deck-thumb-c2">${c2}</span></div>`;
   }
 
+  // List of all 38 illustrated Grimaud WebP assets used by Classique
+  const CLASSIC_IMAGE_URLS = (() => {
+    const urls = ["./tarot/00_Excuse.webp"];
+    for (let n = 1; n <= 21; n++) {
+      urls.push(`./tarot/${String(n).padStart(2, "0")}_Atout.webp`);
+    }
+    for (const suit of ["Spades", "Hearts", "Diamonds", "Clubs"]) {
+      for (const r of ["11", "12", "13", "14"]) {
+        urls.push(`./tarot/${suit}${r}.webp`);
+      }
+    }
+    return urls;
+  })();
+
+  const preloadedImages = [];
+  let preloadPromise = null;
+
+  function preloadClassiqueImages() {
+    if (preloadPromise) return preloadPromise;
+    if (typeof Image === "undefined") {
+      preloadPromise = Promise.resolve();
+      return preloadPromise;
+    }
+    preloadPromise = Promise.all(
+      CLASSIC_IMAGE_URLS.map(
+        (url) =>
+          new Promise((resolve) => {
+            const img = new Image();
+            img.decoding = "async";
+            img.onload = () => {
+              if (typeof img.decode === "function") {
+                img.decode().catch(() => {}).finally(resolve);
+              } else {
+                resolve();
+              }
+            };
+            img.onerror = resolve;
+            img.src = url;
+            preloadedImages.push(img);
+          }),
+      ),
+    );
+    return preloadPromise;
+  }
+
+  // Kick off eager preload immediately on script load
+  preloadClassiqueImages();
+
   window.TarotCards = {
     DEFAULT_THEME,
     THEMES,
+    CLASSIC_IMAGE_URLS,
+    preloadClassiqueImages,
     parseCard,
     renderCardSvg,
     renderThemePreviewHtml,

@@ -22,8 +22,9 @@ import {
   type TarotState,
 } from "../games/tarot";
 
-const SEAT_KEYS = ["sud", "ouest", "nord", "est"] as const;
-const DEFAULT_PLAYER_NAMES = ["Sud", "Ouest", "Nord", "Est"] as const;
+// Anti-clockwise French Tarot order (FFT): Sud -> Est -> Nord -> Ouest -> Sud
+const SEAT_KEYS = ["sud", "est", "nord", "ouest"] as const;
+const DEFAULT_PLAYER_NAMES = ["Sud", "Est", "Nord", "Ouest"] as const;
 const VALID_DIFFICULTIES: readonly TarotDifficulty[] = ["novice", "normal", "expert", "master"];
 
 function normalizeDifficulty(raw?: unknown): TarotDifficulty {

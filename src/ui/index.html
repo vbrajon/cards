@@ -2101,7 +2101,8 @@
     // ============================================================
     // 2. LIVE TAROT ENGINE CLIENT (SHARED TABLE WS + SOLO FALLBACK)
     // ============================================================
-    const SEATS = ["sud", "ouest", "nord", "est"];
+    // Anti-clockwise French Tarot order (FFT): Sud -> Est -> Nord -> Ouest
+    const SEATS = ["sud", "est", "nord", "ouest"];
     const FIXED_BID_OPTIONS = [
       { bid: "prise", label: "Petite" },
       { bid: "garde", label: "Garde" },
