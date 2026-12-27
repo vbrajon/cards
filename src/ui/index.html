@@ -10,7 +10,8 @@
   <meta name="apple-mobile-web-app-title" content="Tarot" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon.png" />
   <title>Tarot Français — Moteur Live</title>
   <script src="./engine.js"></script>
   <script src="./cards.js"></script>
@@ -21,14 +22,14 @@
       --felt-3: #063511;
       --gold: #e8c670;
       --panel-w: 158px;
-      --rail-w: 11px;
+      --rail-w: 4px;
       --hand-band: clamp(98px, 29cqh, 140px);
       --safe-left: env(safe-area-inset-left, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
       --safe-x: max(var(--safe-left), var(--safe-right));
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --felt-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-      --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='360'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.14 0.011' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)' opacity='0.48'/%3E%3C/svg%3E");
+      --wood-tex: url("./wood.webp");
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
@@ -183,10 +184,27 @@
       pointer-events: none;
       transition: opacity 0.18s ease;
     }
-    .seat-nord  { top: 8cqh; left: 73%; transform: translateX(-50%); }
-    .seat-ouest { left: 10%; top: 28%; transform: translateX(-50%); }
-    .seat-est   { right: 10%; top: 28%; transform: translateX(50%); }
-    .seat-sud   { left: 16%; top: 52%; transform: translateX(-50%); }
+    .seat-nord       { top: 8cqh; left: 73%; transform: translateX(-50%); }
+    .seat-nord-est   { top: 6cqh; left: 75%; transform: translateX(-50%); display: none; }
+    .seat-nord-ouest { top: 6cqh; left: 25%; transform: translateX(-50%); display: none; }
+    .seat-ouest      { left: 10%; top: 28%; transform: translateX(-50%); }
+    .seat-est        { right: 10%; top: 28%; transform: translateX(50%); }
+    .seat-sud        { left: 16%; top: 52%; transform: translateX(-50%); }
+
+    /* 3-player layout: Sud (bottom), Est (upper-right), Ouest (upper-left) */
+    .app[data-players="3"] .seat-nord,
+    .app[data-players="3"] .seat-nord-est,
+    .app[data-players="3"] .seat-nord-ouest { display: none; }
+    .app[data-players="3"] .seat-est   { right: 11%; top: 18%; transform: translateX(50%); }
+    .app[data-players="3"] .seat-ouest { left: 11%; top: 18%; transform: translateX(-50%); }
+
+    /* 5-player layout: anti-clockwise pentagon Sud -> Est -> Nord-Est -> Nord-Ouest -> Ouest */
+    .app[data-players="5"] .seat-nord       { display: none; }
+    .app[data-players="5"] .seat-nord-est   { display: flex; }
+    .app[data-players="5"] .seat-nord-ouest { display: flex; }
+    .app[data-players="5"] .seat-est        { right: 8%; top: 34%; transform: translateX(50%); }
+    .app[data-players="5"] .seat-ouest      { left: 8%; top: 34%; transform: translateX(-50%); }
+    .app[data-players="5"] .seat-label      { font-size: clamp(16px, 4.7cqh, 21px); }
 
     .seat-row {
       position: relative;
@@ -291,20 +309,33 @@
     .trick-card img,
     .trick-card .tarot-svg { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 7px; pointer-events: none; }
 
-    .trick-card.pos-nord  { left: 50%; top: 8cqh;  transform: translateX(-50%); }
-    .trick-card.pos-ouest { left: 50%; top: 16cqh; transform: translateX(calc(-50% - 78%)); }
-    .trick-card.pos-est   { left: 50%; top: 16cqh; transform: translateX(calc(-50% + 78%)); }
-    .trick-card.pos-sud   { left: 50%; top: 24cqh; transform: translateX(-50%); }
+    .trick-card.pos-nord       { left: 50%; top: 8cqh;  transform: translateX(-50%); }
+    .trick-card.pos-ouest      { left: 50%; top: 16cqh; transform: translateX(calc(-50% - 78%)); }
+    .trick-card.pos-est        { left: 50%; top: 16cqh; transform: translateX(calc(-50% + 78%)); }
+    .trick-card.pos-sud        { left: 50%; top: 24cqh; transform: translateX(-50%); }
+    .trick-card.pos-nord-est   { left: 50%; top: 6cqh;  transform: translateX(calc(-50% + 52%)); }
+    .trick-card.pos-nord-ouest { left: 50%; top: 6cqh;  transform: translateX(calc(-50% - 52%)); }
 
-    .trick-card.pos-nord.entering  { animation: cardDropN 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .trick-card.pos-ouest.entering { animation: cardDropW 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .trick-card.pos-est.entering   { animation: cardDropE 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .trick-card.pos-sud.entering   { animation: cardDropS 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .app[data-players="3"] .trick-card.pos-ouest { left: 50%; top: 10cqh; transform: translateX(calc(-50% - 66%)); }
+    .app[data-players="3"] .trick-card.pos-est   { left: 50%; top: 10cqh; transform: translateX(calc(-50% + 66%)); }
 
-    @keyframes cardDropS { from { transform: translate(-50%, 26px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
-    @keyframes cardDropN { from { transform: translate(-50%, -22px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
-    @keyframes cardDropW { from { transform: translateX(calc(-50% - 78% - 24px)); opacity: 0; } to { transform: translateX(calc(-50% - 78%)); opacity: 1; } }
-    @keyframes cardDropE { from { transform: translateX(calc(-50% + 78% + 24px)); opacity: 0; } to { transform: translateX(calc(-50% + 78%)); opacity: 1; } }
+    .app[data-players="5"] .trick-card.pos-ouest { left: 50%; top: 18cqh; transform: translateX(calc(-50% - 94%)); }
+    .app[data-players="5"] .trick-card.pos-est   { left: 50%; top: 18cqh; transform: translateX(calc(-50% + 94%)); }
+    .app[data-players="5"] .trick-card.pos-sud   { left: 50%; top: 25cqh; transform: translateX(-50%); }
+
+    .trick-card.pos-nord.entering       { animation: cardDropN 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .trick-card.pos-nord-est.entering   { animation: cardDropNE 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .trick-card.pos-nord-ouest.entering { animation: cardDropNW 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .trick-card.pos-ouest.entering      { animation: cardDropW 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .trick-card.pos-est.entering        { animation: cardDropE 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .trick-card.pos-sud.entering        { animation: cardDropS 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    @keyframes cardDropS  { from { transform: translate(-50%, 26px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    @keyframes cardDropN  { from { transform: translate(-50%, -22px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    @keyframes cardDropNE { from { transform: translate(calc(-50% + 52%), -20px); opacity: 0; } to { transform: translate(calc(-50% + 52%), 0); opacity: 1; } }
+    @keyframes cardDropNW { from { transform: translate(calc(-50% - 52%), -20px); opacity: 0; } to { transform: translate(calc(-50% - 52%), 0); opacity: 1; } }
+    @keyframes cardDropW  { from { transform: translateX(calc(-50% - 78% - 24px)); opacity: 0; } to { transform: translateX(calc(-50% - 78%)); opacity: 1; } }
+    @keyframes cardDropE  { from { transform: translateX(calc(-50% + 78% + 24px)); opacity: 0; } to { transform: translateX(calc(-50% + 78%)); opacity: 1; } }
 
     /* === Turn Prompt Pill (Unified dark translucent pill, hidden when waiting or AI acting) === */
     .turn-pill {
@@ -409,6 +440,7 @@
       pointer-events: none;
       cursor: default;
     }
+    .bid-choice.suit-red { color: #c81e1e; }
 
     /* === Écart Floating Action Bubble ("Faites votre écart" -> "Chelem | OK") === */
     .ecart-dock {
@@ -938,135 +970,168 @@
     }
     .wood-handle {
       position: absolute;
-      left: -21px;
+      left: -26px;
       top: 50%;
       transform: translateY(-50%);
-      width: 22px;
-      height: 52px;
-      border-radius: 26px 0 0 26px;
-      border: 1px solid #351808;
-      border-right: none;
-      background-color: #96562b;
+      width: 27px;
+      height: 44px;
+      border-radius: 22px 0 0 22px;
+      border: none;
+      background-color: #a66634;
       background-image:
-        var(--wood-grain),
-        linear-gradient(180deg, rgba(255, 214, 170, 0.22) 0%, rgba(160, 92, 44, 0.08) 46%, rgba(45, 18, 5, 0.42) 100%),
-        linear-gradient(90deg, #b97545 0%, #99582d 55%, #7d431e 100%);
-      background-size: 120px 200px, 100% 100%, 100% 100%;
-      background-blend-mode: soft-light, normal, normal;
-      color: #2f1506;
+        linear-gradient(180deg, rgba(255, 232, 198, 0.14) 0%, rgba(255, 232, 198, 0) 32%, rgba(45, 16, 2, 0.16) 100%),
+        var(--wood-tex);
+      background-size: 100% 100%, 960px 960px;
+      background-position: 0 0, 0px 50%;
+      background-repeat: no-repeat, no-repeat;
+      color: #461c06;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       box-shadow:
-        -3px 2px 10px rgba(0, 0, 0, 0.45),
-        inset 1.5px 1px 0 rgba(255, 228, 192, 0.36),
-        inset 0 -1px 0 rgba(35, 14, 4, 0.45);
+        -4px 2px 10px rgba(0, 0, 0, 0.48),
+        inset 1px 1px 0 rgba(255, 228, 192, 0.28),
+        inset 0 -1px 0 rgba(48, 18, 4, 0.34);
       z-index: 50;
-      font-size: 11px;
-      font-weight: 900;
-      padding-left: 2px;
+      padding: 0 0 0 4px;
+    }
+    .wood-handle svg {
+      position: relative;
+      z-index: 2;
+      width: 14px;
+      height: 14px;
+      filter: drop-shadow(0 1px 0 rgba(255, 224, 180, 0.34));
     }
     .wood-handle::before {
       content: "";
       position: absolute;
       inset: -12px -12px -12px -14px;
     }
+    /* Seamless wood bridge over panel left edge so handle & panel are one continuous wood piece */
+    .wood-handle::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: -6px;
+      width: 7px;
+      background-color: #a66634;
+      background-image:
+        linear-gradient(90deg, rgba(255, 224, 185, 0.05) 0%, rgba(255, 224, 185, 0) 100%),
+        var(--wood-tex);
+      background-size: 100% 100%, 960px 960px;
+      background-position: 0 0, -26px 50%;
+      background-repeat: no-repeat, no-repeat;
+      pointer-events: none;
+      z-index: 1;
+    }
     .wood-panel-clip {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #824822;
+      background-color: #a66634;
       background-image:
-        var(--wood-grain),
-        linear-gradient(90deg, rgba(255, 216, 175, 0.16) 0%, rgba(255, 216, 175, 0) 4%, rgba(0, 0, 0, 0.18) 100%),
-        linear-gradient(90deg, #a76437 0%, #8e5027 18%, #773f1c 56%, #5f2f13 88%, #4b230c 100%);
-      background-size: 220px 360px, 100% 100%, 100% 100%;
-      background-blend-mode: soft-light, normal, normal;
-      border-left: 1px solid #351808;
+        linear-gradient(90deg, rgba(255, 228, 192, 0.08) 0%, rgba(255, 228, 192, 0) 4%, rgba(35, 12, 2, 0.12) 100%),
+        var(--wood-tex);
+      background-size: 100% 100%, 960px 960px;
+      background-position: 0 0, -26px 50%;
+      background-repeat: no-repeat, no-repeat;
+      border-left: none;
       box-shadow:
-        inset 1.5px 0 0 rgba(255, 226, 188, 0.32),
-        -10px 0 28px rgba(0, 0, 0, 0.56);
+        inset 1px 0 0 rgba(255, 228, 192, 0.25),
+        -8px 0 24px rgba(0, 0, 0, 0.52);
     }
     .wood-panel {
       width: 100%;
       height: 100%;
-      padding: 14px calc(14px + var(--safe-right)) 14px 12px;
+      padding: 14px calc(14px + var(--safe-right)) 0 12px;
       display: flex;
       flex-direction: row;
       align-items: stretch;
       gap: 0;
       overflow: hidden;
-      transition: opacity 0.16s ease;
     }
     .wood-drawer-wrap.collapsed .wood-panel {
       opacity: 0;
       pointer-events: none;
     }
 
-    /* Left wooden sidebar tabs (exact Eryod Soft structure) */
+    /* Left wooden sidebar tabs (instant switch, crisp flush join with sheet) */
     .wood-nav {
+      position: relative;
       width: 112px;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 10px 0 4px;
-      z-index: 2;
+      padding: 20px 0 14px;
+      z-index: 4;
     }
     .wood-tabs {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
     }
     .wood-tab {
+      position: relative;
       border: none;
-      background: rgba(44, 18, 6, 0.56);
-      color: rgba(255, 240, 218, 0.92);
-      font-size: 11px;
+      background: rgba(66, 26, 5, 0.72);
+      color: rgba(255, 246, 234, 0.96);
+      font-size: 11.5px;
       font-weight: 800;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       text-align: left;
-      padding: 9px 12px;
-      border-radius: 10px 0 0 10px;
+      padding: 9.5px 12px;
+      border-radius: 11px 0 0 11px;
       cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255, 224, 180, 0.12), 0 2px 5px rgba(0, 0, 0, 0.25);
-      transition: background 0.14s ease, color 0.14s ease;
+      box-shadow:
+        inset -4px 0 8px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 224, 180, 0.14);
     }
-    .wood-tab:hover { background: rgba(58, 25, 9, 0.72); }
+    .wood-tab:hover { background: rgba(78, 32, 7, 0.82); }
     .wood-tab.active {
       background: #f6f5f1;
-      color: #2c1c12;
+      color: #2b211a;
       margin-right: -2px;
-      box-shadow: -3px 2px 8px rgba(0, 0, 0, 0.22);
+      padding-right: 14px;
+      z-index: 5;
+      box-shadow: none;
     }
+    .wood-tab.active:hover { background: #f6f5f1; }
     .wood-continue {
       border: none;
       background: transparent;
-      color: #2b1306;
-      font-size: 12px;
+      color: #361505;
+      text-shadow: 0 1px 0 rgba(255, 226, 184, 0.32);
+      font-size: 14.5px;
       font-weight: 800;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      padding: 6px;
+      gap: 4px;
+      padding: 6px 4px;
       cursor: pointer;
-      opacity: 0.88;
     }
-    .wood-continue:hover { opacity: 1; }
-    .wood-continue svg { width: 18px; height: 18px; }
+    .wood-continue:hover { filter: brightness(0.86); }
+    .wood-continue svg {
+      width: 24px;
+      height: 24px;
+      filter: drop-shadow(0 1px 0 rgba(255, 226, 184, 0.34));
+    }
 
-    /* Right white rounded sheet inside wooden overlay */
+    /* Right white rounded sheet inside wooden overlay (flush bottom like reference) */
     .wood-sheet {
+      position: relative;
+      z-index: 2;
       flex: 1;
       min-width: 0;
       background: #f6f5f1;
       color: #1f2421;
-      border-radius: 14px;
-      padding: 12px 16px;
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.34);
+      border-radius: 14px 14px 0 0;
+      padding: 12px 16px 14px;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.26);
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -1115,7 +1180,6 @@
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.14s ease, color 0.14s ease;
     }
     .mode-switch button.active {
       background: #ffffff;
@@ -1127,16 +1191,31 @@
       border: none;
       background: #2f9e44;
       color: #fff;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
       box-shadow: 0 2px 6px rgba(47, 158, 68, 0.28);
       display: none;
     }
-    .replay-pill-btn.visible { display: inline-flex; align-items: center; }
+    .replay-pill-btn.visible { display: inline-flex; align-items: center; gap: 4px; }
+    .replay-pill-btn.undo-btn {
+      background: #2563eb;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.26);
+    }
+    .replay-pill-btn.subtle-btn {
+      background: rgba(0, 0, 0, 0.08);
+      color: #374151;
+      box-shadow: none;
+    }
+    .replay-pill-btn:disabled {
+      opacity: 0.38;
+      cursor: default;
+      box-shadow: none;
+      pointer-events: none;
+    }
     .replay-pill-btn:active { transform: scale(0.97); }
 
     /* Clean Reference-style Résultat & Scores Tables (Eryod Soft simplicity) */
@@ -1157,20 +1236,24 @@
     }
     .ref-table {
       width: 100%;
+      table-layout: fixed;
       border-collapse: collapse;
       font-size: 12.5px;
       font-variant-numeric: tabular-nums;
     }
     .ref-table th,
     .ref-table td {
-      padding: 8px 10px;
+      padding: 7.5px 8px;
       text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .ref-table thead th {
       background: #fff;
       color: #111827;
       font-weight: 800;
-      font-size: 12.5px;
+      font-size: 12px;
       border-bottom: 1px solid rgba(0, 0, 0, 0.07);
       position: sticky;
       top: 0;
@@ -1183,19 +1266,34 @@
       text-align: left;
       color: #6b7280;
       font-weight: 600;
-      width: 38%;
     }
     .ref-table.kv td { color: #374151; font-weight: 600; }
-    .ref-table.scores-grid td { color: #4b5563; font-weight: 600; padding: 6.5px 6px; }
-    .ref-table.scores-grid th { padding: 8px 6px; }
+    .ref-table.scores-grid td { color: #4b5563; font-weight: 600; padding: 4.5px 4px; }
+    .ref-table.scores-grid th { padding: 6.5px 4px; }
+    .ref-table.scores-grid th.col-num,
+    .ref-table.scores-grid td.col-num {
+      width: 24px;
+      padding: 4.5px 2px 4.5px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #9ca3af;
+      text-align: center;
+    }
+    .app[data-players="5"] .ref-table.scores-grid { font-size: 11.5px; }
+    .app[data-players="5"] .ref-table.scores-grid .cell-pill,
+    .app[data-players="5"] .scores-total-bar .cell-pill {
+      min-width: 38px;
+      padding: 2.5px 5px;
+      font-size: 11px;
+    }
 
     .cell-pill {
       display: inline-block;
-      min-width: 72px;
-      padding: 3.5px 12px;
+      min-width: 58px;
+      padding: 3px 10px;
       border-radius: 6px;
       font-weight: 700;
-      font-size: 12.5px;
+      font-size: 12px;
       text-align: center;
       line-height: 1.25;
     }
@@ -1205,12 +1303,12 @@
 
     .scores-total-bar {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: 24px repeat(var(--score-cols, 4), minmax(0, 1fr));
       align-items: center;
       background: #fff;
       border: 1px solid rgba(0, 0, 0, 0.08);
       border-radius: 12px;
-      padding: 6px 6px;
+      padding: 6px 0;
       text-align: center;
       font-size: 13px;
       font-weight: 700;
@@ -1218,8 +1316,13 @@
       font-variant-numeric: tabular-nums;
       flex-shrink: 0;
     }
+    .scores-total-bar > .tot-num {
+      font-size: 10px;
+      font-weight: 800;
+      color: #9ca3af;
+    }
     .scores-total-bar.dup-3 {
-      grid-template-columns: 0.9fr 1fr 1fr 1.1fr;
+      grid-template-columns: 24px repeat(3, minmax(0, 1fr));
     }
     .scores-empty {
       padding: 20px 12px;
@@ -1228,6 +1331,274 @@
       color: #9ca3af;
       font-weight: 600;
     }
+
+    /* === Result Extras (Dernier pli in-game, Chien/Écart & Mains at end of deal) === */
+    .result-extras {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .extra-box {
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .extra-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7280;
+    }
+    .extra-count-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: none;
+      letter-spacing: 0;
+      color: #14532d;
+      background: #dcfce7;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .mini-trick-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 4px 0 2px;
+    }
+    .mini-trick-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .mini-card {
+      height: clamp(104px, 30cqh, 128px);
+      aspect-ratio: 1 / 1.77;
+      border-radius: 7px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+      flex-shrink: 0;
+      background: #fff;
+    }
+    .mini-card.winner {
+      box-shadow: 0 0 0 2.5px #d97706, 0 5px 14px rgba(217, 119, 6, 0.4);
+    }
+    .mini-card svg,
+    .mini-card img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .mini-trick-who {
+      font-size: 12px;
+      font-weight: 800;
+      color: #4b5563;
+      max-width: 80px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mini-trick-slot.is-winner .mini-trick-who { color: #b45309; }
+    .mini-fan-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mini-hand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .mini-hand-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1f2937;
+    }
+    .mini-role-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1.5px 6.5px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .mini-role-tag.partner { background: #dbeafe; color: #1d4ed8; }
+    .mini-card-fan {
+      display: flex;
+      align-items: center;
+      justify-content: safe center;
+      overflow-x: auto;
+      padding: 3px 4px 5px;
+    }
+    .mini-card-fan .mini-card {
+      height: clamp(82px, 24cqh, 98px);
+      margin-left: var(--fan-overlap, -29px);
+      border-radius: 6px;
+      box-shadow: -2px 3px 8px rgba(0, 0, 0, 0.25);
+    }
+    .mini-card-fan .mini-card:first-child { margin-left: 0; }
+    .mini-card-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px 2px;
+    }
+    .mini-card-strip .mini-card {
+      height: clamp(92px, 27cqh, 114px);
+      border-radius: 6px;
+      box-shadow: 0 3px 9px rgba(0, 0, 0, 0.26);
+    }
+    .extra-empty {
+      font-size: 12px;
+      color: #9ca3af;
+      font-weight: 600;
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    /* === Stats Tab (Table Master -> Detail View) === */
+    .stats-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .stats-kpi {
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 10px;
+      padding: 6px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .stats-kpi-lbl {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6b7280;
+    }
+    .stats-kpi-val {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #111827;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .stats-kpi-val.pos { color: #15803d; }
+    .stats-kpi-val.neg { color: #b91c1c; }
+    .stats-kpi-sub {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #6b7280;
+    }
+    .stats-table tbody tr.stats-row-click {
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+    .stats-table tbody tr.stats-row-click:hover {
+      background: #eefaf0 !important;
+    }
+    .stats-table td { padding: 6px 4px; font-size: 12px; color: #374151; font-weight: 600; }
+    .stats-table th { padding: 7px 4px; font-size: 11.5px; }
+    .stats-chevron {
+      color: #9ca3af;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .stats-detail-scores {
+      display: grid;
+      grid-template-columns: repeat(var(--detail-cols, 4), minmax(0, 1fr));
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .stats-detail-seat {
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 10px;
+      padding: 6px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .stats-detail-seat-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: #4b5563;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .stats-detail-seat-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: #111827;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats-mini-btn {
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      background: #fff;
+      color: #1f2937;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .stats-mini-btn:hover { background: #f3f4f6; }
+    .stats-mini-btn:disabled { opacity: 0.4; pointer-events: none; }
+    .stats-back-btn {
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: #fff;
+      color: #374151;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4.5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+    .stats-back-btn:hover { background: #f3f4f6; }
+    .stats-detail-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #4b5563;
+      flex-shrink: 0;
+    }
+
+    /* Compact 3-option segmented control for Joueurs (3/4/5) */
+    .wood-seg.wood-seg-3 { grid-template-columns: repeat(3, 1fr); }
 
     .wood-card {
       background: #fff;
@@ -1469,7 +1840,6 @@
       padding: 6px 4px;
       border-radius: 7px;
       cursor: pointer;
-      transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
     }
     .wood-seg button:hover { color: #111827; }
     .wood-seg button.active {
@@ -1507,8 +1877,7 @@
       flex-shrink: 0;
       display: block;
     }
-    .wood-handle svg { width: 11px; height: 11px; transition: transform 0.22s ease; }
-    .wood-drawer-wrap.collapsed .wood-handle svg { transform: rotate(180deg); }
+    .wood-handle svg { width: 14px; height: 14px; }
     .modal-close { display: flex; align-items: center; justify-content: center; }
 
     /* === Settings Modal (scoped inside .app so it rotates cleanly in forced-landscape portrait) === */
@@ -1632,6 +2001,41 @@
       color: #6b7280;
       margin-top: 2px;
     }
+    .wood-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .wood-style-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .anim-mini-toggle {
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      background: #ffffff;
+      color: #4b5563;
+      border-radius: 999px;
+      padding: 3px 9px 3px 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .anim-mini-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+      transition: background 0.14s ease;
+    }
+    .anim-mini-toggle.active {
+      border-color: #248836;
+      background: #eefaf0;
+      color: #14532d;
+    }
+    .anim-mini-toggle.active .anim-mini-dot { background: #22c55e; }
     .wood-sheet .swatch { border-color: rgba(0, 0, 0, 0.18); width: 22px; height: 22px; }
     .wood-sheet .swatch.active { border-color: #16a34a; box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.25); }
     .wood-sheet .deck-opt {
@@ -1788,15 +2192,31 @@
   </main>
 
   <!-- 2. FULL-BLEED LIVE TAROT TABLE -->
-  <div class="app" id="app" data-mode="tarot_play" data-deck="tarot" data-felt="green">
+  <div class="app" id="app" data-mode="tarot_play" data-deck="tarot" data-felt="green" data-players="4">
     <div class="felt">
-      <!-- Compass Seats -->
+      <!-- Compass Seats (3, 4 & 5 player support) -->
       <div class="seat seat-nord" id="seat-nord">
         <div class="seat-row">
           <div class="seat-label" id="label-nord">Nord</div>
           <div class="dealer-chip" id="dealer-nord">D</div>
         </div>
         <div id="pill-nord"></div>
+      </div>
+
+      <div class="seat seat-nord-est" id="seat-nord-est">
+        <div class="seat-row">
+          <div class="seat-label" id="label-nord-est">Nord-Est</div>
+          <div class="dealer-chip" id="dealer-nord-est">D</div>
+        </div>
+        <div id="pill-nord-est"></div>
+      </div>
+
+      <div class="seat seat-nord-ouest" id="seat-nord-ouest">
+        <div class="seat-row">
+          <div class="seat-label" id="label-nord-ouest">Nord-Ouest</div>
+          <div class="dealer-chip" id="dealer-nord-ouest">D</div>
+        </div>
+        <div id="pill-nord-ouest"></div>
       </div>
 
       <div class="seat seat-ouest" id="seat-ouest">
@@ -1851,7 +2271,7 @@
     <!-- Retractable Wooden Right Overlay Panel (2/3 width, slides over felt, collapsed by default) -->
     <div class="wood-drawer-wrap collapsed" id="wood-drawer">
       <button class="wood-handle" id="wood-toggle" title="Panneau Scores" aria-label="Panneau Scores">
-        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.5 3.5 11 8l-5.5 4.5z"/></svg>
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.5 2 3 8l9.5 6z"/></svg>
       </button>
       <div class="wood-panel-clip" id="wood-panel-clip">
         <div class="wood-panel">
@@ -1859,16 +2279,17 @@
             <div class="wood-tabs" id="wood-tabs">
               <button class="wood-tab active" data-tab="donne">Résultat</button>
               <button class="wood-tab" data-tab="scores">Scores</button>
+              <button class="wood-tab" data-tab="stats">Stats</button>
               <button class="wood-tab" data-tab="options">Options</button>
             </div>
             <button class="wood-continue" id="wood-close-btn">
-              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3.2 12.2 8 5 12.8z"/></svg>
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.2 2.2 13.6 8l-9.4 5.8z"/></svg>
               <span>Continuer</span>
             </button>
           </div>
 
           <div class="wood-sheet">
-            <!-- Tab 1: Résultat / Donne (Eryod Soft simple table + Partie | Duplicate IA toggle) -->
+            <!-- Tab 1: Résultat / Donne (Fixed 3 columns + Atouts tombés + Dernier pli + Chien/Écart/Mains) -->
             <div class="wood-pane active" data-pane="donne">
               <div class="sheet-head">
                 <div class="sheet-head-left">
@@ -1883,9 +2304,10 @@
                 </div>
               </div>
               <div class="ref-table-wrap" id="result-table-wrap"></div>
+              <div class="result-extras" id="result-extras"></div>
             </div>
 
-            <!-- Tab 2: Scores (Eryod Soft multi-round table + bottom Total bar + Partie | Duplicate IA toggle) -->
+            <!-- Tab 2: Scores (Proportional columns + small deal numbers + Nouvelle partie button) -->
             <div class="wood-pane" data-pane="scores">
               <div class="sheet-head">
                 <div class="sheet-head-left">
@@ -1895,44 +2317,60 @@
                   </div>
                 </div>
                 <h3 class="sheet-title">Scores</h3>
-                <div class="sheet-head-right"></div>
+                <div class="sheet-head-right">
+                  <button type="button" class="replay-pill-btn visible" id="scores-new-match-btn">Nouvelle partie</button>
+                </div>
               </div>
-              <div class="sheet-subline" id="scores-subline">Donne #1 · Objectif 1000</div>
               <div class="ref-table-scroll" id="scores-table-wrap"></div>
               <div class="scores-total-bar" id="scores-total-bar"></div>
             </div>
 
-            <!-- Tab 3: Options -->
+            <!-- Tab 3: Stats (Table of all matches -> click row for match detail & replay) -->
+            <div class="wood-pane" data-pane="stats">
+              <div class="sheet-head" id="stats-sheet-head">
+                <div class="sheet-head-left" id="stats-head-left">
+                  <div class="mode-switch" id="stats-filter-switch" role="tablist" aria-label="Filtrer par joueurs">
+                    <button type="button" class="stats-filter-btn active" data-stats-filter="all">Tout</button>
+                    <button type="button" class="stats-filter-btn" data-stats-filter="3">3J</button>
+                    <button type="button" class="stats-filter-btn" data-stats-filter="4">4J</button>
+                    <button type="button" class="stats-filter-btn" data-stats-filter="5">5J</button>
+                  </div>
+                </div>
+                <h3 class="sheet-title" id="stats-sheet-title">Stats</h3>
+                <div class="sheet-head-right" id="stats-head-right">
+                  <button type="button" class="replay-pill-btn subtle-btn" id="btn-clear-stats">Effacer</button>
+                </div>
+              </div>
+              <div class="stats-kpis" id="stats-kpis"></div>
+              <div class="ref-table-scroll" id="stats-table-wrap"></div>
+              <div class="stats-detail-bar" id="stats-detail-bar" style="display:none"></div>
+            </div>
+
+            <!-- Tab 4: Options -->
             <div class="wood-pane" data-pane="options">
               <div class="sheet-head">
                 <div class="sheet-head-left"></div>
                 <h3 class="sheet-title">Options</h3>
                 <div class="sheet-head-right"></div>
               </div>
-              <div class="wood-row-2">
+              <div class="wood-row-3">
                 <button class="wood-btn" id="btn-autoplay">Auto IA</button>
                 <button class="wood-btn" id="btn-new">
                   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.7"/><path d="M13.5 3v3h-3"/></svg>
-                  <span>Nouvelle donne</span>
-                </button>
-              </div>
-              <div class="wood-row-2">
-                <button class="wood-btn" id="btn-open-settings">
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.5"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>
-                  <span>Tapis &amp; Aide</span>
+                  <span>Nouvelle</span>
                 </button>
                 <button class="wood-btn" id="btn-replay-options">
                   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.4-3.5L3 6"/><path d="M3 2.8V6h3.2"/></svg>
-                  <span>Rejouer donne</span>
+                  <span>Rejouer</span>
                 </button>
               </div>
               <div class="wood-section-label">
-                <span>Table multijoueur</span>
-                <span class="table-status-badge" id="wood-table-status">Solo local</span>
+                <span>Nombre de joueurs</span>
               </div>
-              <div class="wood-join-row">
-                <input type="text" class="wood-input" id="wood-table-name" placeholder="Nom de table (ex: salon)" autocomplete="off" />
-                <button type="button" class="wood-btn wood-join-btn" id="btn-join-table">Rejoindre</button>
+              <div class="wood-seg wood-seg-3" id="wood-num-players">
+                <button type="button" data-players-opt="3">3 joueurs</button>
+                <button type="button" data-players-opt="4" class="active">4 joueurs</button>
+                <button type="button" data-players-opt="5">5 joueurs</button>
               </div>
               <div class="wood-section-label">
                 <span>Niveau IA</span>
@@ -1944,18 +2382,17 @@
                 <button type="button" data-diff="master">Maître</button>
               </div>
               <div class="wood-section-label">
-                <span>Animations</span>
-              </div>
-              <div class="wood-seg wood-seg-2" id="wood-animations">
-                <button type="button" data-anim-opt="1" class="active">Activées</button>
-                <button type="button" data-anim-opt="0">Désactivées</button>
-              </div>
-              <div class="wood-section-label">
                 <span>Style des cartes</span>
-                <div class="swatches" title="Couleur du tapis">
-                  <button class="swatch s-green active" data-felt="green" title="Tapis Vert"></button>
-                  <button class="swatch s-blue" data-felt="blue" title="Tapis Bleu"></button>
-                  <button class="swatch s-red" data-felt="burgundy" title="Tapis Bordeaux"></button>
+                <div class="wood-style-controls">
+                  <button type="button" class="anim-mini-toggle active" id="btn-anim-toggle" title="Activer / désactiver les animations">
+                    <span class="anim-mini-dot" aria-hidden="true"></span>
+                    <span>Anim</span>
+                  </button>
+                  <div class="swatches" title="Couleur du tapis">
+                    <button class="swatch s-green active" data-felt="green" title="Tapis Vert"></button>
+                    <button class="swatch s-blue" data-felt="blue" title="Tapis Bleu"></button>
+                    <button class="swatch s-red" data-felt="burgundy" title="Tapis Bordeaux"></button>
+                  </div>
                 </div>
               </div>
               <div class="deck-picker" id="wood-deck-picker"></div>
@@ -1973,6 +2410,14 @@
           <button class="modal-close" id="btn-close-settings" aria-label="Fermer">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
           </button>
+        </div>
+        <div class="setting-row">
+          <span>Joueurs</span>
+          <div class="seg" id="seg-num-players">
+            <button type="button" data-players-opt="3">3J</button>
+            <button type="button" data-players-opt="4" class="active">4J</button>
+            <button type="button" data-players-opt="5">5J</button>
+          </div>
         </div>
         <div class="setting-row">
           <span>Niveau IA</span>
@@ -2069,7 +2514,60 @@
       await deferredPrompt.userChoice;
       deferredPrompt = null;
     };
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+    // Automatic self-update: reload cleanly whenever a newly deployed version is detected
+    (function setupAutoUpdate() {
+      let reloading = false;
+      const triggerReload = () => {
+        if (reloading) return;
+        reloading = true;
+        window.location.reload();
+      };
+
+      let swReg = null;
+      if ("serviceWorker" in navigator) {
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (hadController) triggerReload();
+        });
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+          .then((reg) => {
+            swReg = reg;
+            reg.update().catch(() => {});
+          })
+          .catch(() => {});
+      }
+
+      // Fallback version check via sw.js CACHE token (works even without active SW / on HTTP)
+      let initialSwTag = null;
+      const readSwTag = async () => {
+        try {
+          const res = await fetch("./sw.js", { cache: "no-store" });
+          if (!res.ok) return null;
+          const txt = await res.text();
+          const m = txt.match(/CACHE\s*=\s*["']([^"']+)["']/);
+          return m ? m[1] : null;
+        } catch {
+          return null;
+        }
+      };
+      const checkForNewVersion = async () => {
+        if (reloading) return;
+        if (swReg) swReg.update().catch(() => {});
+        const latest = await readSwTag();
+        if (!latest) return;
+        if (initialSwTag === null) {
+          initialSwTag = latest;
+        } else if (latest !== initialSwTag) {
+          triggerReload();
+        }
+      };
+      checkForNewVersion();
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") checkForNewVersion();
+      });
+      window.addEventListener("focus", checkForNewVersion);
+      setInterval(checkForNewVersion, 60000);
+    })();
 
     // Suppress CSS layout/card transitions during physical phone rotation so it snaps cleanly
     if (isMobile) {
@@ -2101,8 +2599,28 @@
     // ============================================================
     // 2. LIVE TAROT ENGINE CLIENT (SHARED TABLE WS + SOLO FALLBACK)
     // ============================================================
-    // Anti-clockwise French Tarot order (FFT): Sud -> Est -> Nord -> Ouest
-    const SEATS = ["sud", "est", "nord", "ouest"];
+    // Anti-clockwise French Tarot order (FFT) for 3, 4, and 5 players
+    const SEATS_BY_COUNT = {
+      3: ["sud", "est", "ouest"],
+      4: ["sud", "est", "nord", "ouest"],
+      5: ["sud", "est", "nord-est", "nord-ouest", "ouest"],
+    };
+    const COMPASS_LABELS_BY_COUNT = {
+      3: ["Sud", "Est", "Ouest"],
+      4: ["Sud", "Est", "Nord", "Ouest"],
+      5: ["Sud", "Est", "Nord-Est", "Nord-Ouest", "Ouest"],
+    };
+    const ALL_SEAT_KEYS = ["sud", "est", "nord", "nord-est", "nord-ouest", "ouest"];
+    const DEFAULT_COMPASS_SET = new Set(["Sud", "Est", "Nord", "Ouest", "Nord-Est", "Nord-Ouest"]);
+    const SUIT_META = {
+      spades:   { sym: "♠\uFE0E", name: "Pique",   red: false },
+      hearts:   { sym: "♥\uFE0E", name: "Cœur",    red: true },
+      diamonds: { sym: "♦\uFE0E", name: "Carreau", red: true },
+      clubs:    { sym: "♣\uFE0E", name: "Trèfle",  red: false },
+    };
+    const RANK_CALL_LABELS = { 14: "Roi", 13: "Dame", 12: "Cavalier", 11: "Valet" };
+    const DIFF_LABELS = { novice: "Débutant", normal: "Club", expert: "Expert", master: "Maître" };
+    const DEFAULT_MAX_ROUNDS = 10;
     const FIXED_BID_OPTIONS = [
       { bid: "prise", label: "Petite" },
       { bid: "garde", label: "Garde" },
@@ -2126,12 +2644,16 @@
     const savedTableName = (() => { try { return localStorage.getItem("tarot_table_name") || ""; } catch { return ""; } })();
     const playerNameParam = params.get("name") || "";
     const urlSeed = params.get("seed") ? Number(params.get("seed")) : null;
-    const urlTarget = params.get("target") ? Number(params.get("target")) : 1000;
+    const urlRounds = params.get("rounds") ? Math.max(1, Number(params.get("rounds"))) : DEFAULT_MAX_ROUNDS;
     const stopAfterRound = params.get("stopAfterRound") ? Number(params.get("stopAfterRound")) : 0;
     const initialFelt = params.get("felt") || (() => { try { return localStorage.getItem("tarot_felt"); } catch { return null; } })() || "green";
     const defaultDeck = window.TarotCards?.DEFAULT_THEME || "classique";
     const initialDeck = params.get("deck") || (() => { try { return localStorage.getItem("tarot_deck"); } catch { return null; } })() || defaultDeck;
     const initialDifficulty = params.get("difficulty") || params.get("level") || (() => { try { return localStorage.getItem("tarot_difficulty"); } catch { return null; } })() || "normal";
+    const initialNumPlayers = (() => {
+      const pRaw = Number(params.get("players") || (() => { try { return localStorage.getItem("tarot_num_players"); } catch { return ""; } })());
+      return pRaw === 3 || pRaw === 5 ? pRaw : 4;
+    })();
     const initialAnimations = (() => {
       if (params.get("anim") === "0" || params.get("noanim") === "1") return false;
       if (params.get("anim") === "1") return true;
@@ -2162,6 +2684,9 @@
       ws: null,
       reconnectTimer: null,
       sessionId: null,
+      currentMatchId: null,
+      currentMatchStartedAt: Date.now(),
+      currentMatchRounds: [],
       snap: null,
       autoPlay: params.get("autoplay") === "1",
       showHints: true,
@@ -2175,7 +2700,11 @@
       selectedEcartIds: [],
       cardTheme: initialDeck,
       difficulty: initialDifficulty,
+      numPlayers: initialNumPlayers,
       animations: initialAnimations,
+      statsFilter: "all",
+      selectedStatsMatchId: null,
+      actionEpoch: 0,
     };
 
     const appEl = document.getElementById("app");
@@ -2197,6 +2726,7 @@
       woodBackdrop.classList.toggle("open", open);
       if (open) {
         if (activeWoodTab === "options") ensureDeckPicker("wood-deck-picker");
+        if (activeWoodTab === "stats") renderStatsTab();
         if (woodDirty && ui.snap) {
           const mySeat = getMySeat(ui.snap);
           const perspective = typeof ui.snap.perspectiveSeat === "number" ? ui.snap.perspectiveSeat : (mySeat ?? 0);
@@ -2212,6 +2742,12 @@
       document.querySelectorAll(".wood-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === key));
       document.querySelectorAll(".wood-pane").forEach(p => p.classList.toggle("active", p.dataset.pane === key));
       if (key === "options") ensureDeckPicker("wood-deck-picker");
+      if (key === "stats") {
+        ui.selectedStatsMatchId = null;
+        renderStatsTab();
+      }
+      const sheet = document.querySelector(".wood-sheet");
+      if (sheet) sheet.scrollTop = 0;
     };
     let lastHadSummary = false;
     let idlePromptTimer = null;
@@ -2270,7 +2806,14 @@
         }
       }
       if (ui.showingChien) {
-        renderChien(ui.showingChien.cards, ui.showingChien.showHint);
+        renderChien(ui.showingChien, !ui.autoPlay);
+      }
+      lastSummaryKey = "";
+      if (ui.snap && !woodDrawer.classList.contains("collapsed")) {
+        const mySeat = getMySeat(ui.snap);
+        const perspective = typeof ui.snap.perspectiveSeat === "number" ? ui.snap.perspectiveSeat : (mySeat ?? 0);
+        const activeSummary = ui.mode === "shared" ? ui.snap.roundSummary : ui.showingSummary;
+        renderWoodResultTable(ui.snap, activeSummary, perspective);
       }
     }
 
@@ -2284,6 +2827,11 @@
       document.querySelectorAll("[data-anim-opt]").forEach(btn => {
         btn.classList.toggle("active", (btn.dataset.animOpt === "1") === ui.animations);
       });
+      const miniToggle = document.getElementById("btn-anim-toggle");
+      if (miniToggle) {
+        miniToggle.classList.toggle("active", ui.animations);
+        miniToggle.setAttribute("aria-pressed", String(ui.animations));
+      }
       try { localStorage.setItem("tarot_anim", ui.animations ? "1" : "0"); } catch {}
     }
 
@@ -2398,7 +2946,7 @@
             div.innerHTML = renderCardFaceHtml(tc.card);
             div.dataset.deckTheme = ui.cardTheme;
           }
-          for (const s of SEATS) {
+          for (const s of ALL_SEAT_KEYS) {
             div.classList.toggle("pos-" + s, s === tc.seat);
           }
         }
@@ -2531,14 +3079,360 @@
       }
     }
 
-    const COMPASS_LABELS = ["Sud", "Ouest", "Nord", "Est"];
-    const DEFAULT_COMPASS_SET = new Set(COMPASS_LABELS);
+    // Anti-clockwise FFT labels for 3, 4, and 5 players
+    function getNumPlayers(s) {
+      const n = Number(s?.numPlayers || s?.playerNames?.length || ui.numPlayers || 4);
+      return n === 3 || n === 5 ? n : 4;
+    }
     function displaySeatName(s, seatIdx, perspective) {
+      const n = getNumPlayers(s);
       const raw = s.playerNames?.[seatIdx] || "";
       if (!raw || DEFAULT_COMPASS_SET.has(raw)) {
-        return COMPASS_LABELS[(seatIdx - perspective + 4) % 4];
+        const labels = COMPASS_LABELS_BY_COUNT[n] || COMPASS_LABELS_BY_COUNT[4];
+        return labels[((seatIdx - perspective) % n + n) % n];
       }
       return raw;
+    }
+    function formatCalledCardShort(cc) {
+      if (!cc) return "";
+      const r = cc.rank === 14 ? "R" : cc.rank === 13 ? "D" : cc.rank === 12 ? "C" : "V";
+      const sym = SUIT_META[cc.suit]?.sym || "";
+      return `${r}${sym}`;
+    }
+
+    // ============================================================
+    // 2B. STATS & MATCH HISTORY PERSISTENCE (localStorage)
+    // ============================================================
+    const STATS_STORAGE_KEY = "tarot_stats_history_v1";
+    const MAX_SAVED_MATCHES = 200;
+
+    function loadSavedMatches() {
+      try {
+        const raw = localStorage.getItem(STATS_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        // Keep ONLY completed matches in stats storage
+        const completedOnly = parsed.filter((m) => m && m.completed === true);
+        if (completedOnly.length !== parsed.length) {
+          saveSavedMatches(completedOnly);
+        }
+        return completedOnly;
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSavedMatches(list) {
+      try {
+        localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(list.slice(0, MAX_SAVED_MATCHES)));
+      } catch {}
+    }
+
+    function formatShortDate(ts) {
+      try {
+        const d = new Date(ts);
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mi = String(d.getMinutes()).padStart(2, "0");
+        return `${dd}/${mm} · ${hh}:${mi}`;
+      } catch {
+        return "";
+      }
+    }
+
+    function recordCompletedRoundInStats(s, sum) {
+      if (!s || !sum || ui.mode !== "solo") return;
+      const matchId = ui.currentMatchId || s.sessionId;
+      if (!matchId) return;
+      const now = Date.now();
+      const n = getNumPlayers(s);
+      const roundEntry = {
+        roundNumber: sum.roundNumber,
+        taker: sum.taker,
+        takerName: sum.takerName || displaySeatName(s, sum.taker, 0),
+        partner: sum.partner ?? null,
+        calledCard: sum.calledCard ?? null,
+        bid: sum.bid || "prise",
+        bidLabel: (sum.bidLabel || "").replace(/ \(.*\)/, ""),
+        won: Boolean(sum.won),
+        attackPoints: sum.attackPoints ?? 0,
+        threshold: sum.threshold ?? 56,
+        oudlers: sum.oudlers ?? 0,
+        deltas: [...(sum.deltas || [])],
+        scoresAfter: [...(sum.scores || s.scores || [])],
+        humanDelta: sum.deltas?.[0] ?? 0,
+        aiDelta: sum.aiRound ? (sum.aiRound.deltas?.[0] ?? 0) : null,
+        ai: sum.aiRound ?? null,
+        replayData: sum.roundReplayData ?? null,
+      };
+      if (!Array.isArray(ui.currentMatchRounds)) ui.currentMatchRounds = [];
+      const existingIdx = ui.currentMatchRounds.findIndex((r) => r.roundNumber === roundEntry.roundNumber);
+      if (existingIdx >= 0) ui.currentMatchRounds[existingIdx] = roundEntry;
+      else ui.currentMatchRounds.push(roundEntry);
+      ui.currentMatchRounds.sort((a, b) => a.roundNumber - b.roundNumber);
+
+      // Persist ONLY when the full match is completed!
+      if (!s.isGameOver) return;
+
+      const scores = [...(sum.scores || s.scores || [])];
+      const maxSc = Math.max(...scores);
+      const winnerSeats = scores.map((sc, i) => (sc === maxSc ? i : -1)).filter((i) => i >= 0);
+      const mySc = scores[0] ?? 0;
+      const humanRank = 1 + scores.filter((sc) => sc > mySc).length;
+      const completedMatch = {
+        id: matchId,
+        startedAt: ui.currentMatchStartedAt || now,
+        updatedAt: now,
+        seed: s.seed ?? 0,
+        numPlayers: n,
+        maxRounds: s.maxRounds || DEFAULT_MAX_ROUNDS,
+        difficulty: s.difficulty || ui.difficulty || "normal",
+        playerNames: [...(s.playerNames || COMPASS_LABELS_BY_COUNT[n])],
+        completed: true,
+        scores,
+        winnerSeats,
+        humanRank,
+        rounds: ui.currentMatchRounds.map((r) => ({ ...r })),
+      };
+
+      const list = loadSavedMatches().filter((m) => m.id !== matchId);
+      list.unshift(completedMatch);
+      saveSavedMatches(list);
+      if (activeWoodTab === "stats") renderStatsTab();
+    }
+
+    function popLastRoundFromStats(roundNumber) {
+      if (ui.mode !== "solo") return;
+      if (Array.isArray(ui.currentMatchRounds)) {
+        ui.currentMatchRounds = ui.currentMatchRounds.filter((r) => r.roundNumber !== roundNumber);
+      }
+      if (!ui.currentMatchId) return;
+      // If the match had just completed and been persisted, remove it until it completes again
+      const list = loadSavedMatches();
+      const filtered = list.filter((m) => m.id !== ui.currentMatchId);
+      if (filtered.length !== list.length) {
+        saveSavedMatches(filtered);
+        if (activeWoodTab === "stats") renderStatsTab();
+      }
+    }
+
+    function renderStatsTab() {
+      const kpiWrap = document.getElementById("stats-kpis");
+      const tableWrap = document.getElementById("stats-table-wrap");
+      const detailBar = document.getElementById("stats-detail-bar");
+      const headLeft = document.getElementById("stats-head-left");
+      const titleEl = document.getElementById("stats-sheet-title");
+      const headRight = document.getElementById("stats-head-right");
+      const filterSwitch = document.getElementById("stats-filter-switch");
+      const clearBtn = document.getElementById("btn-clear-stats");
+      if (!kpiWrap || !tableWrap) return;
+
+      const allMatches = loadSavedMatches();
+      const selectedMatch = ui.selectedStatsMatchId
+        ? allMatches.find((m) => m.id === ui.selectedStatsMatchId) || null
+        : null;
+      if (ui.selectedStatsMatchId && !selectedMatch) {
+        ui.selectedStatsMatchId = null;
+      }
+
+      // === VIEW 2: DETAIL VIEW OF A CLICKED MATCH ===
+      if (selectedMatch) {
+        if (filterSwitch) filterSwitch.style.display = "none";
+        if (clearBtn) clearBtn.classList.remove("visible");
+
+        // Back button in left header
+        let backBtn = document.getElementById("btn-stats-back");
+        if (!backBtn && headLeft) {
+          backBtn = document.createElement("button");
+          backBtn.type = "button";
+          backBtn.id = "btn-stats-back";
+          backBtn.className = "stats-back-btn";
+          backBtn.innerHTML = "‹ Retour";
+          backBtn.onclick = () => {
+            ui.selectedStatsMatchId = null;
+            renderStatsTab();
+          };
+          headLeft.appendChild(backBtn);
+        }
+        if (backBtn) backBtn.style.display = "inline-flex";
+
+        const diffLbl = DIFF_LABELS[selectedMatch.difficulty] || "Club";
+        setText(titleEl, `${selectedMatch.numPlayers}J · ${diffLbl}`);
+
+        // Replay full match button in right header
+        let replayMatchBtn = document.getElementById("btn-stats-replay-match");
+        if (!replayMatchBtn && headRight) {
+          replayMatchBtn = document.createElement("button");
+          replayMatchBtn.type = "button";
+          replayMatchBtn.id = "btn-stats-replay-match";
+          replayMatchBtn.className = "replay-pill-btn";
+          replayMatchBtn.textContent = "Rejouer partie";
+          headRight.appendChild(replayMatchBtn);
+        }
+        if (replayMatchBtn) {
+          replayMatchBtn.classList.add("visible");
+          replayMatchBtn.onclick = () => replaySavedMatch(selectedMatch);
+        }
+
+        // Player totals strip at top (replaces KPI strip)
+        const n = selectedMatch.numPlayers || 4;
+        const maxSc = Math.max(...(selectedMatch.scores || [0]));
+        kpiWrap.className = "stats-detail-scores";
+        kpiWrap.style.setProperty("--detail-cols", String(n));
+        kpiWrap.innerHTML = (selectedMatch.playerNames || []).map((nm, i) => {
+          const sc = selectedMatch.scores?.[i] ?? 0;
+          const isTop = sc === maxSc && sc > 0;
+          return `
+            <div class="stats-detail-seat">
+              <div class="stats-detail-seat-name">${nm}</div>
+              <div class="stats-detail-seat-val">${isTop ? `<span class="cell-pill win" style="min-width:44px">${sc}</span>` : sc}</div>
+            </div>`;
+        }).join("");
+
+        // Deals detail table
+        const rounds = Array.isArray(selectedMatch.rounds) ? selectedMatch.rounds : [];
+        const cols = `<colgroup><col class="col-num"/><col style="width:20%"/><col style="width:20%"/><col style="width:17%"/><col style="width:18%"/><col style="width:19%"/></colgroup>`;
+        if (rounds.length === 0) {
+          tableWrap.innerHTML = `<table class="ref-table stats-table">${cols}<thead><tr><th class="col-num">#</th><th>Preneur</th><th>Contrat</th><th>Pts</th><th>Score</th><th></th></tr></thead><tbody><tr><td colspan="6" class="scores-empty">Aucune donne terminée</td></tr></tbody></table>`;
+        } else {
+          const rowsHtml = rounds.map((r, idx) => {
+            const dVal = r.humanDelta ?? 0;
+            const dCls = r.taker === 0 ? (r.won ? "win" : "loss") : (dVal > 0 ? "win" : dVal < 0 ? "loss" : "eq");
+            const ptsStr = `${formatPts(r.attackPoints)}/${r.threshold}`;
+            return `<tr>
+              <td class="col-num">${r.roundNumber}</td>
+              <td>${r.takerName || "—"}</td>
+              <td>${r.bidLabel || "—"}</td>
+              <td>${ptsStr}</td>
+              <td><span class="cell-pill ${dCls}" style="min-width:46px;padding:2.5px 7px;font-size:11.5px">${dVal > 0 ? "+" : ""}${dVal}</span></td>
+              <td><button type="button" class="stats-mini-btn" data-replay-round-idx="${idx}" ${r.replayData ? "" : "disabled"}>Rejouer</button></td>
+            </tr>`;
+          }).join("");
+          tableWrap.innerHTML = `
+            <table class="ref-table stats-table">
+              ${cols}
+              <thead><tr><th class="col-num">#</th><th>Preneur</th><th>Contrat</th><th>Pts</th><th>Score</th><th></th></tr></thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>`;
+          tableWrap.querySelectorAll("[data-replay-round-idx]").forEach((btn) => {
+            btn.onclick = () => {
+              const r = rounds[Number(btn.dataset.replayRoundIdx)];
+              if (r) replaySavedRound(selectedMatch, r);
+            };
+          });
+        }
+
+        // Bottom meta bar
+        if (detailBar) {
+          const dupRounds = rounds.filter((r) => typeof r.aiDelta === "number");
+          const dupDiff = dupRounds.reduce((acc, r) => acc + ((r.humanDelta ?? 0) - (r.aiDelta ?? 0)), 0);
+          const dupStr = dupRounds.length > 0 ? `Duplicate vs IA : ${dupDiff > 0 ? "+" : ""}${dupDiff}` : "";
+          const statusStr = selectedMatch.completed
+            ? `Terminée · ${selectedMatch.humanRank === 1 ? "1er" : `${selectedMatch.humanRank}e`}`
+            : `En cours · ${rounds.length}/${selectedMatch.maxRounds || 10}`;
+          detailBar.style.display = "flex";
+          detailBar.innerHTML = `<span>${formatShortDate(selectedMatch.updatedAt || selectedMatch.startedAt)} · ${statusStr}</span><span>${dupStr}</span>`;
+        }
+        return;
+      }
+
+      // === VIEW 1: MASTER TABLE OF ALL MATCHES ===
+      const backBtn = document.getElementById("btn-stats-back");
+      if (backBtn) backBtn.style.display = "none";
+      const replayMatchBtn = document.getElementById("btn-stats-replay-match");
+      if (replayMatchBtn) replayMatchBtn.classList.remove("visible");
+      if (filterSwitch) filterSwitch.style.display = "inline-flex";
+      if (clearBtn) clearBtn.classList.toggle("visible", allMatches.length > 0);
+      if (detailBar) detailBar.style.display = "none";
+      setText(titleEl, "Stats");
+
+      const filtered = ui.statsFilter === "all"
+        ? allMatches
+        : allMatches.filter((m) => String(m.numPlayers) === String(ui.statsFilter));
+
+      const completedMatches = filtered.filter((m) => m.completed);
+      const wins = completedMatches.filter((m) => Array.isArray(m.winnerSeats) && m.winnerSeats.includes(0)).length;
+      const allRounds = filtered.flatMap((m) => m.rounds || []);
+      const humanTaken = allRounds.filter((r) => r.taker === 0);
+      const humanTakenWon = humanTaken.filter((r) => r.won).length;
+      const takeRate = humanTaken.length > 0 ? Math.round((humanTakenWon / humanTaken.length) * 100) : 0;
+
+      const avgMatchScore = filtered.length > 0
+        ? Math.round(filtered.reduce((acc, m) => acc + (m.scores?.[0] ?? 0), 0) / filtered.length)
+        : 0;
+      const dupRounds = allRounds.filter((r) => typeof r.aiDelta === "number");
+      const dupDiff = dupRounds.reduce((acc, r) => acc + ((r.humanDelta ?? 0) - (r.aiDelta ?? 0)), 0);
+
+      const avgCls = avgMatchScore > 0 ? "pos" : avgMatchScore < 0 ? "neg" : "";
+      const dupCls = dupDiff > 0 ? "pos" : dupDiff < 0 ? "neg" : "";
+
+      kpiWrap.className = "stats-kpis";
+      kpiWrap.innerHTML = `
+        <div class="stats-kpi">
+          <div class="stats-kpi-lbl">Parties</div>
+          <div class="stats-kpi-val">${filtered.length}</div>
+          <div class="stats-kpi-sub">${wins} gagnée${wins > 1 ? "s" : ""}</div>
+        </div>
+        <div class="stats-kpi">
+          <div class="stats-kpi-lbl">Donnes</div>
+          <div class="stats-kpi-val">${allRounds.length}</div>
+          <div class="stats-kpi-sub">${humanTaken.length > 0 ? `${takeRate}% prises` : "—"}</div>
+        </div>
+        <div class="stats-kpi">
+          <div class="stats-kpi-lbl">Score moy.</div>
+          <div class="stats-kpi-val ${avgCls}">${avgMatchScore > 0 ? "+" : ""}${avgMatchScore}</div>
+          <div class="stats-kpi-sub">par partie</div>
+        </div>
+        <div class="stats-kpi">
+          <div class="stats-kpi-lbl">vs IA</div>
+          <div class="stats-kpi-val ${dupCls}">${dupDiff > 0 ? "+" : ""}${dupDiff}</div>
+          <div class="stats-kpi-sub">${dupRounds.length} dup.</div>
+        </div>`;
+
+      const masterCols = `<colgroup><col style="width:24%"/><col style="width:22%"/><col style="width:13%"/><col style="width:16%"/><col style="width:20%"/><col style="width:5%"/></colgroup>`;
+      if (filtered.length === 0) {
+        tableWrap.innerHTML = `
+          <table class="ref-table stats-table">
+            ${masterCols}
+            <thead><tr><th>Date</th><th>Mode</th><th>Rang</th><th>vs IA</th><th>Score</th><th></th></tr></thead>
+            <tbody><tr><td colspan="6" class="scores-empty">Aucune partie complète enregistrée</td></tr></tbody>
+          </table>`;
+        return;
+      }
+
+      const rowsHtml = filtered.map((m) => {
+        const mySc = m.scores?.[0] ?? 0;
+        const scCls = mySc > 0 ? "win" : mySc < 0 ? "loss" : "eq";
+        const rankStr = m.humanRank === 1 ? "1er" : `${m.humanRank}e`;
+        const diffLbl = DIFF_LABELS[m.difficulty] || "Club";
+        const mDupRounds = (m.rounds || []).filter((r) => typeof r.aiDelta === "number");
+        const mDupDiff = mDupRounds.reduce((acc, r) => acc + ((r.humanDelta ?? 0) - (r.aiDelta ?? 0)), 0);
+        const dupStr = mDupRounds.length > 0 ? `${mDupDiff > 0 ? "+" : ""}${mDupDiff}` : "—";
+        return `<tr class="stats-row-click" data-match-id="${m.id}">
+          <td>${formatShortDate(m.updatedAt || m.startedAt)}</td>
+          <td>${m.numPlayers}J · ${diffLbl}</td>
+          <td>${rankStr}</td>
+          <td>${dupStr}</td>
+          <td><span class="cell-pill ${scCls}" style="min-width:50px;padding:2.5px 8px;font-size:11.5px">${mySc > 0 ? "+" : ""}${mySc}</span></td>
+          <td class="stats-chevron">›</td>
+        </tr>`;
+      }).join("");
+
+      tableWrap.innerHTML = `
+        <table class="ref-table stats-table">
+          ${masterCols}
+          <thead><tr><th>Date</th><th>Mode</th><th>Rang</th><th>vs IA</th><th>Score</th><th></th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>`;
+
+      tableWrap.querySelectorAll("tr.stats-row-click").forEach((tr) => {
+        tr.onclick = () => {
+          ui.selectedStatsMatchId = tr.dataset.matchId || null;
+          renderStatsTab();
+        };
+      });
     }
 
     function setSummaryViewMode(mode) {
@@ -2550,6 +3444,94 @@
       render();
     }
 
+    function renderWoodResultExtras(s, sum, perspective) {
+      const extras = document.getElementById("result-extras");
+      if (!extras) return;
+
+      const parts = [];
+
+      // 1. En cours de partie uniquement : Dernier pli (grand format)
+      if (!sum) {
+        const lastTrick = s.lastTrick || [];
+        const lastTrickWinner = s.lastTrickWinner;
+        if (lastTrick.length > 0) {
+          const trickHtml = lastTrick.map((tp) => {
+            const isWin = lastTrickWinner === tp.playerId;
+            const nm = displaySeatName(s, tp.playerId, perspective);
+            return `
+              <div class="mini-trick-slot${isWin ? " is-winner" : ""}">
+                <div class="mini-card${isWin ? " winner" : ""}">${renderCardFaceHtml(tp.card)}</div>
+                <span class="mini-trick-who">${nm}</span>
+              </div>`;
+          }).join("");
+          parts.push(`
+            <div class="extra-box">
+              <div class="extra-head">
+                <span>Dernier pli</span>
+                ${lastTrickWinner !== null && lastTrickWinner !== undefined ? `<span class="extra-count-pill">${displaySeatName(s, lastTrickWinner, perspective)}</span>` : ""}
+              </div>
+              <div class="mini-trick-row">${trickHtml}</div>
+            </div>`);
+        } else {
+          parts.push(`
+            <div class="extra-box">
+              <div class="extra-head"><span>Dernier pli</span></div>
+              <div class="extra-empty">Aucun pli joué</div>
+            </div>`);
+        }
+        extras.innerHTML = parts.join("");
+        return;
+      }
+
+      // 2. Fin de donne / Fin de partie : Chien, Écart (pleine largeur) et Mains de la donne (grand format)
+      const chien = Array.isArray(sum.initialChien) ? sum.initialChien : [];
+      const ecart = Array.isArray(sum.ecartCards) ? sum.ecartCards : [];
+      if (chien.length > 0) {
+        parts.push(`
+          <div class="extra-box">
+            <div class="extra-head"><span>Chien</span><span class="extra-count-pill">${chien.length} cartes</span></div>
+            <div class="mini-card-strip">${chien.map((c) => `<div class="mini-card">${renderCardFaceHtml(c)}</div>`).join("")}</div>
+          </div>`);
+      }
+      if (ecart.length > 0) {
+        parts.push(`
+          <div class="extra-box">
+            <div class="extra-head"><span>Écart</span><span class="extra-count-pill">${ecart.length} cartes</span></div>
+            <div class="mini-card-strip">${ecart.map((c) => `<div class="mini-card">${renderCardFaceHtml(c)}</div>`).join("")}</div>
+          </div>`);
+      }
+
+      const initHands = Array.isArray(sum.initialHands) ? sum.initialHands : [];
+      if (initHands.length > 0) {
+        const n = getNumPlayers(s);
+        const overlapPx = n === 3 ? -37 : n === 5 ? -26 : -32;
+        const handsHtml = Array.from({ length: n }, (_, off) => {
+          const seatIdx = (perspective + off) % n;
+          const cards = initHands[seatIdx] || [];
+          const nm = displaySeatName(s, seatIdx, perspective);
+          const roleTag = seatIdx === sum.taker
+            ? `<span class="mini-role-tag">Preneur</span>`
+            : (sum.partner !== null && sum.partner !== undefined && seatIdx === sum.partner
+                ? `<span class="mini-role-tag partner">Partenaire</span>`
+                : "");
+          return `
+            <div class="mini-hand-block">
+              <div class="mini-hand-label"><span>${nm}</span>${roleTag}</div>
+              <div class="mini-card-fan" style="--fan-overlap:${overlapPx}px">
+                ${cards.map((c) => `<div class="mini-card">${renderCardFaceHtml(c)}</div>`).join("")}
+              </div>
+            </div>`;
+        }).join("");
+        parts.push(`
+          <div class="extra-box">
+            <div class="extra-head"><span>Mains de la donne</span><span class="extra-count-pill">${initHands[0]?.length || 0} cartes</span></div>
+            <div class="mini-fan-wrap">${handsHtml}</div>
+          </div>`);
+      }
+
+      extras.innerHTML = parts.join("");
+    }
+
     function renderWoodResultTable(s, sum, perspective) {
       const wrap = document.getElementById("result-table-wrap");
       const titleEl = document.getElementById("result-sheet-title");
@@ -2557,18 +3539,30 @@
       if (!wrap) return;
 
       const isDupView = ui.viewMode === "duplicate";
-      const myAutoPlay = ui.mode === "shared" ? Boolean(s.myAutoPlay) : ui.autoPlay;
 
       if (replayBtn) {
-        const showReplay = Boolean(sum && !s.isGameOver && !myAutoPlay);
-        replayBtn.classList.toggle("visible", showReplay);
+        if (sum) {
+          // Green "Rejouer la donne" button at end of round & end of match
+          replayBtn.textContent = "Rejouer la donne";
+          replayBtn.classList.remove("undo-btn");
+          replayBtn.disabled = false;
+          replayBtn.classList.add("visible");
+        } else {
+          // Green "Rejouer le pli" button ALWAYS visible & active during the deal!
+          replayBtn.textContent = "Rejouer le pli";
+          replayBtn.classList.remove("undo-btn");
+          replayBtn.disabled = false;
+          replayBtn.classList.add("visible");
+        }
       }
 
+      const kvCols = `<colgroup><col style="width:36%"/><col style="width:32%"/><col style="width:32%"/></colgroup>`;
+
       if (!sum) {
-        // Live Donne table during active play
         setText(titleEl, `Donne #${s.roundNumber}`);
         const takerLabel = s.taker !== null ? displaySeatName(s, s.taker, perspective) : "Attaque";
         const bidShort = s.highestBidLabel ? s.highestBidLabel.replace(/ \(.*\)/, "") : "Enchères";
+        const calledShort = s.calledCard ? ` · ${formatCalledCardShort(s.calledCard)}` : "";
         const dup = s.duplicate;
         if (isDupView) {
           const played = dup?.roundsPlayed ?? 0;
@@ -2577,56 +3571,66 @@
           const pillTxt = played === 0 ? "En cours" : (diff > 0 ? `+${diff}` : diff < 0 ? `${diff}` : "Égalité");
           wrap.innerHTML = `
             <table class="ref-table kv">
+              ${kvCols}
               <thead><tr><th></th><th>Vous</th><th>IA Réf.</th></tr></thead>
               <tbody>
-                <tr><td>Donnes comparées</td><td colspan="2">${played}</td></tr>
+                <tr><td>Donnes</td><td>${played}</td><td>${s.maxRounds || DEFAULT_MAX_ROUNDS} max</td></tr>
                 <tr><td>Score cumulé</td><td>${dup?.humanTotal ?? 0}</td><td>${dup?.aiTotal ?? 0}</td></tr>
-                <tr><td>Bilan vs IA</td><td colspan="2"><span class="cell-pill ${pillCls}">${pillTxt}</span></td></tr>
+                <tr><td>Bilan vs IA</td><td><span class="cell-pill ${pillCls}">${pillTxt}</span></td><td></td></tr>
               </tbody>
             </table>`;
+          renderWoodResultExtras(s, null, perspective);
           return;
         }
         wrap.innerHTML = `
           <table class="ref-table kv">
+            ${kvCols}
             <thead><tr><th></th><th>${takerLabel}</th><th>Défense</th></tr></thead>
             <tbody>
-              <tr><td>Contrat</td><td>${bidShort}</td><td></td></tr>
+              <tr><td>Contrat</td><td>${bidShort}${calledShort}</td><td></td></tr>
               <tr><td>Points faits</td><td>${formatPts(s.attackPoints)} (${s.contractThreshold})</td><td>${formatPts(s.defensePoints)}</td></tr>
               <tr><td>Bouts</td><td>${s.attackOudlers}</td><td>${s.defenseOudlers}</td></tr>
-              <tr><td>Pli</td><td colspan="2">${s.tricksPlayed} / ${s.totalTricksPerRound}</td></tr>
+              <tr><td>Pli</td><td>${s.tricksPlayed} / ${s.totalTricksPerRound}</td><td></td></tr>
             </tbody>
           </table>`;
+        renderWoodResultExtras(s, null, perspective);
         return;
       }
 
-      // End-of-donne (or Game Over) — exact Eryod Soft Résultat table!
+      // End-of-donne (or Game Over) — 3 fixed columns!
       setText(titleEl, s.isGameOver ? "Fin de partie" : "Résultat");
 
       if (isDupView && sum.duplicate) {
         const d = sum.duplicate;
         const ai = sum.aiRound;
         const pillCls = d.diff > 0 ? "win" : d.diff < 0 ? "loss" : "eq";
-        const pillTxt = d.diff > 0 ? `+${d.diff} vs IA` : d.diff < 0 ? `${d.diff} vs IA` : "Égalité";
+        const pillTxt = d.diff > 0 ? `+${d.diff}` : d.diff < 0 ? `${d.diff}` : "Égalité";
         const realBid = sum.bidLabel.replace(/ \(.*\)/, "");
         const aiBid = ai ? (ai.passedOut ? "Passe" : ai.bidLabel.replace(/ \(.*\)/, "")) : "—";
-        const realPts = `${formatPts(sum.attackPoints)} (${sum.threshold})`;
-        const aiPts = ai && !ai.passedOut ? `${formatPts(ai.attackPoints)} (${ai.threshold})` : "—";
+        const realPts = `${formatPts(sum.attackPoints)} / ${sum.threshold}`;
+        const aiPts = ai && !ai.passedOut ? `${formatPts(ai.attackPoints)} / ${ai.threshold}` : "—";
         wrap.innerHTML = `
           <table class="ref-table kv">
+            ${kvCols}
             <thead><tr><th></th><th>Vous (Sud)</th><th>IA Réf.</th></tr></thead>
             <tbody>
-              <tr><td>Rôle</td><td>${d.humanSummary}</td><td>${d.aiSummary}</td></tr>
+              <tr><td>Rôle</td><td>${sum.taker === perspective ? "Preneur" : "Défense"}</td><td>${ai?.passedOut ? "Passe" : ai?.taker === perspective ? "Preneur" : "Défense"}</td></tr>
               <tr><td>Contrat</td><td>${realBid}</td><td>${aiBid}</td></tr>
-              <tr><td>Points faits</td><td>${realPts}</td><td>${aiPts}</td></tr>
+              <tr><td>Pts attaque</td><td>${realPts}</td><td>${aiPts}</td></tr>
               <tr><td>Score donne</td><td>${d.humanDelta >= 0 ? "+" : ""}${d.humanDelta}</td><td>${d.aiDelta >= 0 ? "+" : ""}${d.aiDelta}</td></tr>
-              <tr><td>Écart</td><td colspan="2"><span class="cell-pill ${pillCls}">${pillTxt}</span></td></tr>
+              <tr><td>Écart vs IA</td><td><span class="cell-pill ${pillCls}">${pillTxt}</span></td><td></td></tr>
             </tbody>
           </table>`;
+        renderWoodResultExtras(s, sum, perspective);
         return;
       }
 
       const takerCol = displaySeatName(s, sum.taker, perspective);
+      const partnerStr = sum.partner !== null && sum.partner !== undefined
+        ? ` + ${displaySeatName(s, sum.partner, perspective)}`
+        : "";
       const bidShort = (sum.bidLabel || "").replace(/ \(.*\)/, "");
+      const calledShort = sum.calledCard ? ` · ${formatCalledCardShort(sum.calledCard)}` : "";
       const resPill = sum.won
         ? '<span class="cell-pill win">Réussi</span>'
         : '<span class="cell-pill loss">Chuté</span>';
@@ -2639,9 +3643,10 @@
 
       wrap.innerHTML = `
         <table class="ref-table kv">
-          <thead><tr><th></th><th>${takerCol}</th><th>Défense</th></tr></thead>
+          ${kvCols}
+          <thead><tr><th></th><th>${takerCol}${partnerStr}</th><th>Défense</th></tr></thead>
           <tbody>
-            <tr><td>Contrat</td><td>${bidShort}</td><td></td></tr>
+            <tr><td>Contrat</td><td>${bidShort}${calledShort}</td><td></td></tr>
             <tr><td>Points faits</td><td>${formatPts(sum.attackPoints)} (${sum.threshold})</td><td>${formatPts(sum.defensePoints)}</td></tr>
             <tr><td>Résultat</td><td>${resPill}</td><td></td></tr>
             <tr><td>Points</td><td>${Math.abs(sum.unitScore)}</td><td></td></tr>
@@ -2649,26 +3654,22 @@
             ${primesRow}
           </tbody>
         </table>`;
+      renderWoodResultExtras(s, sum, perspective);
     }
 
     function renderWoodScoresTable(s, sum, perspective) {
       const wrap = document.getElementById("scores-table-wrap");
       const totalBar = document.getElementById("scores-total-bar");
-      const subline = document.getElementById("scores-subline");
       if (!wrap || !totalBar) return;
 
+      const n = getNumPlayers(s);
       const history = Array.isArray(s.roundHistory) ? s.roundHistory : [];
       const isDupView = ui.viewMode === "duplicate";
 
       if (isDupView) {
         const dup = s.duplicate;
         const diffTot = dup?.diffTotal ?? 0;
-        setText(
-          subline,
-          history.length > 0
-            ? `Cumul vs IA : ${diffTot >= 0 ? "+" : ""}${diffTot} (${dup?.roundsBetter ?? 0}V · ${dup?.roundsEqual ?? 0}N · ${dup?.roundsWorse ?? 0}D)`
-            : "Comparaison Duplicate IA automatique à chaque donne"
-        );
+        const dupColGroup = `<colgroup><col class="col-num"/><col/><col/><col/></colgroup>`;
         const rowsHtml = history.length === 0
           ? `<tr><td colspan="4" class="scores-empty">Aucune donne terminée</td></tr>`
           : history.map((h) => {
@@ -2678,69 +3679,66 @@
               const cls = diff > 0 ? "win" : diff < 0 ? "loss" : "eq";
               const diffStr = diff > 0 ? `+${diff}` : String(diff);
               return `<tr>
-                <td>#${h.roundNumber}</td>
+                <td class="col-num">${h.roundNumber}</td>
                 <td>${hD >= 0 ? "+" : ""}${hD}</td>
                 <td>${aD >= 0 ? "+" : ""}${aD}</td>
-                <td><span class="cell-pill ${cls}" style="min-width:56px">${diffStr}</span></td>
+                <td><span class="cell-pill ${cls}" style="min-width:52px">${diffStr}</span></td>
               </tr>`;
             }).join("");
 
         wrap.innerHTML = `
           <table class="ref-table scores-grid">
-            <thead><tr><th>Donne</th><th>Vous</th><th>IA Réf.</th><th>Écart</th></tr></thead>
+            ${dupColGroup}
+            <thead><tr><th class="col-num">#</th><th>Vous</th><th>IA Réf.</th><th>Écart</th></tr></thead>
             <tbody>${rowsHtml}</tbody>
           </table>`;
 
         totalBar.className = "scores-total-bar dup-3";
+        totalBar.style.setProperty("--score-cols", "3");
         const totCls = diffTot > 0 ? "win" : diffTot < 0 ? "loss" : "eq";
         totalBar.innerHTML = `
-          <span>Total</span>
+          <span class="tot-num">Σ</span>
           <span>${dup?.humanTotal ?? 0}</span>
           <span>${dup?.aiTotal ?? 0}</span>
-          <span><span class="cell-pill ${totCls}" style="min-width:56px">${diffTot > 0 ? "+" : ""}${diffTot}</span></span>`;
+          <span><span class="cell-pill ${totCls}" style="min-width:52px">${diffTot > 0 ? "+" : ""}${diffTot}</span></span>`;
         return;
       }
 
-      // Exact Eryod Soft multi-round Scores table (Sud | Est | Nord | Ouest from viewer's perspective!)
-      const colOffsets = [0, 3, 2, 1]; // Sud, Est, Nord, Ouest (exact w_04.jpg column order)
-      const colSeats = colOffsets.map((off) => (perspective + off) % 4);
+      // Proportional N-column Scores table with small deal numbers on the left
+      const colSeats = Array.from({ length: n }, (_, off) => (perspective + off) % n);
       const colNames = colSeats.map((idx) => displaySeatName(s, idx, perspective));
       const curScores = sum ? (sum.scores || s.scores) : s.scores;
-
-      setText(
-        subline,
-        s.isGameOver
-          ? `Partie terminée · Objectif ${s.targetScore}`
-          : `Donne #${sum ? sum.roundNumber : s.roundNumber} · Objectif ${s.targetScore}`
-      );
+      const colGroup = `<colgroup><col class="col-num"/>${colSeats.map(() => "<col/>").join("")}</colgroup>`;
 
       const rowsHtml = history.length === 0
-        ? `<tr><td colspan="4" class="scores-empty">En cours — 1re donne</td></tr>`
+        ? `<tr><td colspan="${n + 1}" class="scores-empty">En cours — 1re donne</td></tr>`
         : history.map((h) => {
             const cells = colSeats.map((seatIdx) => {
               const d = h.deltas?.[seatIdx] ?? 0;
               if (seatIdx === h.taker) {
                 const cls = h.won ? "win" : "loss";
-                return `<td><span class="cell-pill ${cls}" style="min-width:54px">${d}</span></td>`;
+                return `<td><span class="cell-pill ${cls}">${d}</span></td>`;
               }
               return `<td>${d}</td>`;
             }).join("");
-            return `<tr>${cells}</tr>`;
+            return `<tr><td class="col-num">${h.roundNumber}</td>${cells}</tr>`;
           }).join("");
 
       wrap.innerHTML = `
         <table class="ref-table scores-grid">
-          <thead><tr>${colNames.map((n) => `<th>${n}</th>`).join("")}</tr></thead>
+          ${colGroup}
+          <thead><tr><th class="col-num">#</th>${colNames.map((nm) => `<th>${nm}</th>`).join("")}</tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>`;
 
       const maxScore = Math.max(...colSeats.map((idx) => curScores[idx] ?? 0));
       const hasAnyScore = history.length > 0;
       totalBar.className = "scores-total-bar";
-      totalBar.innerHTML = colSeats.map((seatIdx) => {
+      totalBar.style.setProperty("--score-cols", String(n));
+      totalBar.innerHTML = `<span class="tot-num">Σ</span>` + colSeats.map((seatIdx) => {
         const sc = curScores[seatIdx] ?? 0;
         if (hasAnyScore && sc === maxScore && sc > 0) {
-          return `<span><span class="cell-pill win" style="min-width:54px">${sc}</span></span>`;
+          return `<span><span class="cell-pill win">${sc}</span></span>`;
         }
         return `<span>${sc}</span>`;
       }).join("");
@@ -2822,6 +3820,9 @@
       if (!s) return;
 
       const mySeat = getMySeat(s);
+      const n = getNumPlayers(s);
+      appEl.dataset.players = String(n);
+      const activeSeats = SEATS_BY_COUNT[n] || SEATS_BY_COUNT[4];
       const perspective = typeof s.perspectiveSeat === "number" ? s.perspectiveSeat : (mySeat ?? 0);
       const isMyTurn = mySeat !== null && s.currentPlayer === mySeat;
       const activeTrickHold = ui.mode === "shared" ? s.justCompletedTrick : ui.showingTrickHold;
@@ -2854,7 +3855,9 @@
 
       // Wooden right panel: only rebuild tables when drawer is open (avoids innerHTML thrashing on every card played!)
       const histLen = Array.isArray(s.roundHistory) ? s.roundHistory.length : 0;
-      const woodKey = `${ui.viewMode}:${s.roundNumber}:${s.tricksPlayed}:${s.phase}:${s.attackPoints}:${s.defensePoints}:${s.highestBidLabel}:${histLen}:${activeSummary ? activeSummary.roundNumber : "live"}:${s.isGameOver}:${myAutoPlay}:${perspective}`;
+      const fallenLen = Array.isArray(s.fallenTrumps) ? s.fallenTrumps.length : 0;
+      const calledKey = s.calledCard ? `${s.calledCard.rank}${s.calledCard.suit}` : "";
+      const woodKey = `${ui.viewMode}:${n}:${s.roundNumber}:${s.tricksPlayed}:${s.phase}:${s.attackPoints}:${s.defensePoints}:${s.highestBidLabel}:${calledKey}:${fallenLen}:${s.excusePlayed ? 1 : 0}:${s.canUndoCard ? 1 : 0}:${histLen}:${activeSummary ? activeSummary.roundNumber : "live"}:${s.isGameOver}:${myAutoPlay}:${perspective}:${ui.cardTheme}`;
       if (lastSummaryKey !== woodKey) {
         lastSummaryKey = woodKey;
         if (!woodDrawer.classList.contains("collapsed")) {
@@ -2869,16 +3872,34 @@
       // Seats rotated relative to viewer's seat so viewer is ALWAYS "Sud" at bottom!
       const isHoldLastTrick = activeTrickHold && activeTrickHold.trickNumber === s.totalTricksPerRound;
 
-      SEATS.forEach((seatKey, offset) => {
-        const idx = (perspective + offset) % 4;
+      const activeSeatSet = new Set(activeSeats);
+      for (const seatKey of ALL_SEAT_KEYS) {
+        if (!activeSeatSet.has(seatKey)) {
+          const seatEl = document.getElementById("seat-" + seatKey);
+          if (seatEl) seatEl.classList.remove("active-turn");
+          const dEl = document.getElementById("dealer-" + seatKey);
+          if (dEl) dEl.classList.remove("visible");
+          renderPill(seatKey, null);
+        }
+      }
+
+      activeSeats.forEach((seatKey, offset) => {
+        const idx = (perspective + offset) % n;
         const seatEl = document.getElementById("seat-" + seatKey);
+        if (!seatEl) return;
         seatEl.classList.toggle("active-turn", s.currentPlayer === idx && !s.isGameOver && !activeSummary);
         document.getElementById("dealer-" + seatKey).classList.toggle("visible", s.dealer === idx);
         setText(document.getElementById("label-" + seatKey), displaySeatName(s, idx, perspective));
 
-        const bidText = s.playerBids[idx];
+        const bidText = s.playerBids?.[idx];
         const showBid = s.phase === "bidding" || (idx === s.taker && bidText && bidText !== "Passe");
-        renderPill(seatKey, showBid ? bidText : null);
+        let pillText = showBid ? bidText : null;
+        if (idx === s.taker && pillText && s.calledCard) {
+          pillText = `${pillText} · ${formatCalledCardShort(s.calledCard)}`;
+        } else if (!pillText && s.phase !== "bidding" && s.knownPartner === idx && idx !== s.taker) {
+          pillText = "Allié";
+        }
+        renderPill(seatKey, pillText);
       });
 
       // === MODE 1: MY ÉCART (lift selected cards + "Faites votre écart" -> "Chelem | OK") ===
@@ -2979,8 +4000,8 @@
         renderTrick(s.currentTrick, null);
       }
 
-      // Bidding dock when it is my turn to bid (exact 2x3 reference grid; fade non-selectable options)
-      const showBidDock = s.phase === "bidding" && isMyTurn && !activeSummary && !isChienShown;
+      // Bidding OR 5-player Call King dock when it is my turn
+      const showBidDock = (s.phase === "bidding" || s.phase === "call_king") && isMyTurn && !activeSummary && !isChienShown;
       bidDock.classList.toggle("visible", showBidDock);
       // If waiting for ANOTHER connected human (e.g. an idle PC tab while on mobile), show clear pill + 1-tap IA handover
       const waitingOtherHuman =
@@ -3044,7 +4065,31 @@
         }
       }
 
-      if (showBidDock) {
+      if (showBidDock && s.phase === "call_king") {
+        const callActions = s.legalActions.filter(a => a.type === "call_card");
+        const callRank = callActions[0]?.rank ?? 14;
+        const rankName = RANK_CALL_LABELS[callRank] || "Roi";
+        setText(
+          document.getElementById("bid-dock-title"),
+          myAutoPlay ? `Appel de ${s.playerNames[mySeat]} (IA)...` : `Appelez un ${rankName}`
+        );
+        const nextBidKey = `call:${s.roundNumber}:${s.stepCount}:${mySeat}:${myAutoPlay}:${callRank}`;
+        if (lastBidKey !== nextBidKey) {
+          lastBidKey = nextBidKey;
+          bidChoices.innerHTML = "";
+          for (const action of callActions) {
+            const meta = SUIT_META[action.suit] || { sym: "", name: action.suit, red: false };
+            const btn = document.createElement("button");
+            btn.className = "bid-choice" + (meta.red ? " suit-red" : "");
+            btn.textContent = `${rankName} ${meta.sym}`;
+            btn.onclick = () => {
+              if (myAutoPlay || ui.busy) return;
+              sendHumanAction(action);
+            };
+            bidChoices.appendChild(btn);
+          }
+        }
+      } else if (showBidDock) {
         setText(
           document.getElementById("bid-dock-title"),
           myAutoPlay ? `Enchère de ${s.playerNames[mySeat]} (IA)...` : ""
@@ -3052,7 +4097,7 @@
         const legalBidMap = new Map(
           s.legalActions.filter(a => a.type === "bid").map(a => [a.bid, a])
         );
-        const nextBidKey = `${s.roundNumber}:${mySeat}:${myAutoPlay}:${[...legalBidMap.keys()].join(",")}`;
+        const nextBidKey = `${s.roundNumber}:${s.stepCount}:${mySeat}:${myAutoPlay}:${[...legalBidMap.keys()].join(",")}`;
         if (lastBidKey !== nextBidKey) {
           lastBidKey = nextBidKey;
           bidChoices.innerHTML = "";
@@ -3140,7 +4185,7 @@
       }
       const label = statusText ?? (
         joined
-          ? `Table « ${ui.tableId} » · ${ui.snap?.humanCount ?? 1}/4`
+          ? `Table « ${ui.tableId} » · ${ui.snap?.humanCount ?? 1}/${ui.snap?.numPlayers ?? 4}`
           : "Solo local"
       );
       for (const el of tableStatusEls) {
@@ -3245,6 +4290,10 @@
               ui.difficulty = msg.state.difficulty;
               syncDifficultyUi(msg.state.difficulty);
             }
+            if (msg.state.numPlayers) {
+              ui.numPlayers = msg.state.numPlayers;
+              syncNumPlayersUi(msg.state.numPlayers);
+            }
             syncTableJoinUi();
             render();
           } else if (msg.type === "error" && msg.message) {
@@ -3285,7 +4334,8 @@
     syncTableJoinUi();
 
     // === SOLO / RECORDING REST TRANSPORT ===
-    async function handleServerUpdate(nextSnap) {
+    async function handleServerUpdate(nextSnap, epoch = ui.actionEpoch) {
+      if (epoch !== ui.actionEpoch) return;
       const completedTrick = nextSnap.justCompletedTrick;
       const revealedChien = nextSnap.revealedChien;
       const roundSummary = nextSnap.roundSummary;
@@ -3314,6 +4364,7 @@
           }
         });
         ui.showingChien = null;
+        if (epoch !== ui.actionEpoch) return;
       }
 
       if (completedTrick && effTrickHold > 0) {
@@ -3321,9 +4372,11 @@
         render();
         await sleep(effTrickHold);
         ui.showingTrickHold = null;
+        if (epoch !== ui.actionEpoch) return;
       }
 
       if (roundSummary) {
+        recordCompletedRoundInStats(nextSnap, roundSummary);
         ui.showingSummary = roundSummary;
         render();
 
@@ -3339,7 +4392,11 @@
         }
         if (ui.autoPlay) {
           if (effSummaryHold > 0) await sleep(effSummaryHold);
+          if (epoch !== ui.actionEpoch) return;
           ui.showingSummary = null;
+          if (window.TarotLocalEngine?.clearPendingSummary) {
+            ui.snap = window.TarotLocalEngine.clearPendingSummary();
+          }
           render();
         } else {
           return;
@@ -3418,14 +4475,29 @@
       ui.timer = setTimeout(() => stepAiOnce(), delay);
     }
 
-    async function startNewMatch(customSeed) {
+    async function startNewMatch(customSeed, opts = {}) {
+      const nextPlayers = opts.numPlayers ?? ui.numPlayers;
+      const nextDiff = opts.difficulty ?? ui.difficulty;
+      if (nextPlayers !== ui.numPlayers) {
+        ui.numPlayers = nextPlayers;
+        syncNumPlayersUi(nextPlayers);
+        try { localStorage.setItem("tarot_num_players", String(nextPlayers)); } catch {}
+      }
+      if (nextDiff !== ui.difficulty) {
+        ui.difficulty = nextDiff;
+        syncDifficultyUi(nextDiff);
+        try { localStorage.setItem("tarot_difficulty", nextDiff); } catch {}
+      }
       if (ui.mode === "shared") {
-        sendWs({ type: "new_match" });
+        sendWs({ type: "new_match", numPlayers: nextPlayers });
         setWoodOpen(false);
         return;
       }
       clearTimeout(ui.timer);
+      ui.actionEpoch++;
+      if (ui.chienDismissResolve) { const fn = ui.chienDismissResolve; ui.chienDismissResolve = null; fn(); }
       ui.busy = true;
+      ui.showingChien = null;
       ui.showingTrickHold = null;
       ui.showingSummary = null;
       ui.recordingFinished = false;
@@ -3433,14 +4505,123 @@
       try {
         const seed = customSeed ?? Math.floor(Math.random() * 100000);
         const snap = window.TarotLocalEngine
-          ? window.TarotLocalEngine.createMatch({ seed, targetScore: urlTarget, difficulty: ui.difficulty })
+          ? window.TarotLocalEngine.createMatch({
+              seed,
+              numPlayers: nextPlayers,
+              maxRounds: urlRounds,
+              targetScore: 0,
+              difficulty: nextDiff,
+            })
           : await (await fetch("/api/tarot/new", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ seed, targetScore: urlTarget, difficulty: ui.difficulty, duplicate: true }),
+              body: JSON.stringify({
+                seed,
+                numPlayers: nextPlayers,
+                maxRounds: urlRounds,
+                targetScore: 0,
+                difficulty: nextDiff,
+              }),
             })).json();
         ui.sessionId = snap.sessionId;
+        ui.currentMatchId = `m_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+        ui.currentMatchStartedAt = Date.now();
+        ui.currentMatchRounds = [];
         ui.snap = snap;
+        lastSummaryKey = "";
+        render();
+        scheduleNextAiStep();
+      } finally {
+        ui.busy = false;
+      }
+    }
+
+    async function replaySavedMatch(match) {
+      if (!match) return;
+      if (ui.mode === "shared") leaveSharedTable();
+      await startNewMatch(match.seed, {
+        numPlayers: match.numPlayers || 4,
+        difficulty: match.difficulty || ui.difficulty,
+      });
+    }
+
+    async function replaySavedRound(match, round) {
+      if (!match || !round || !round.replayData || !window.TarotLocalEngine) return;
+      if (ui.mode === "shared") leaveSharedTable();
+      clearTimeout(ui.timer);
+      ui.actionEpoch++;
+      if (ui.chienDismissResolve) { const fn = ui.chienDismissResolve; ui.chienDismissResolve = null; fn(); }
+      ui.busy = true;
+      ui.showingChien = null;
+      ui.showingTrickHold = null;
+      ui.showingSummary = null;
+      ui.recordingFinished = false;
+      const nextPlayers = match.numPlayers || 4;
+      const nextDiff = match.difficulty || ui.difficulty;
+      ui.numPlayers = nextPlayers;
+      ui.difficulty = nextDiff;
+      syncNumPlayersUi(nextPlayers);
+      syncDifficultyUi(nextDiff);
+      setWoodOpen(false);
+      try {
+        const priorHistory = (match.rounds || [])
+          .filter((r) => r.roundNumber < round.roundNumber)
+          .map((r) => ({
+            roundNumber: r.roundNumber,
+            taker: r.taker,
+            partner: r.partner ?? null,
+            won: r.won,
+            deltas: [...(r.deltas || [])],
+            ai: r.ai ?? null,
+          }));
+        const snap = window.TarotLocalEngine.replaySavedRound({
+          seed: match.seed,
+          numPlayers: nextPlayers,
+          difficulty: nextDiff,
+          maxRounds: match.maxRounds || DEFAULT_MAX_ROUNDS,
+          playerNames: match.playerNames,
+          round: round.replayData,
+          priorHistory,
+        });
+        ui.sessionId = snap.sessionId;
+        ui.currentMatchId = `m_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+        ui.currentMatchStartedAt = Date.now();
+        ui.currentMatchRounds = (match.rounds || [])
+          .filter((r) => r.roundNumber < round.roundNumber)
+          .map((r) => ({ ...r }));
+        ui.snap = snap;
+        lastSummaryKey = "";
+        render();
+        scheduleNextAiStep();
+      } finally {
+        ui.busy = false;
+      }
+    }
+
+    async function undoLastCard() {
+      if (ui.mode === "shared") {
+        sendWs({ type: "undo_card" });
+        setWoodOpen(false);
+        return;
+      }
+      if (!ui.sessionId) return;
+      clearTimeout(ui.timer);
+      ui.actionEpoch++;
+      if (ui.chienDismissResolve) { const fn = ui.chienDismissResolve; ui.chienDismissResolve = null; fn(); }
+      // Pause Auto IA if user manually rewinds a trick so they can play their new choice
+      if (ui.autoPlay) ui.autoPlay = false;
+      ui.busy = true;
+      ui.showingChien = null;
+      ui.showingTrickHold = null;
+      ui.showingSummary = null;
+      ui.selectedEcartIds = [];
+      setWoodOpen(false);
+      try {
+        const snap = window.TarotLocalEngine
+          ? window.TarotLocalEngine.undoLastCard()
+          : await (await fetch(`/api/tarot/${ui.sessionId}/undo-card`, { method: "POST" })).json();
+        ui.snap = snap;
+        lastSummaryKey = "";
         render();
         scheduleNextAiStep();
       } finally {
@@ -3454,9 +4635,13 @@
         setWoodOpen(false);
         return;
       }
-      if (!ui.sessionId || ui.busy) return;
+      if (!ui.sessionId) return;
       clearTimeout(ui.timer);
+      ui.actionEpoch++;
+      if (ui.chienDismissResolve) { const fn = ui.chienDismissResolve; ui.chienDismissResolve = null; fn(); }
+      const poppedRoundNum = ui.showingSummary?.roundNumber ?? null;
       ui.busy = true;
+      ui.showingChien = null;
       ui.showingTrickHold = null;
       ui.showingSummary = null;
       ui.recordingFinished = false;
@@ -3465,7 +4650,9 @@
         const snap = window.TarotLocalEngine
           ? window.TarotLocalEngine.replayRound()
           : await (await fetch(`/api/tarot/${ui.sessionId}/replay-round`, { method: "POST" })).json();
+        if (poppedRoundNum !== null) popLastRoundFromStats(poppedRoundNum);
         ui.snap = snap;
+        lastSummaryKey = "";
         render();
         scheduleNextAiStep();
       } finally {
@@ -3479,12 +4666,37 @@
     });
 
     // === UI Controls ===
-    document.getElementById("summary-replay-btn").onclick = () => replayCurrentRound();
+    document.getElementById("summary-replay-btn").onclick = () => {
+      const activeSummary = ui.mode === "shared" ? ui.snap?.roundSummary : ui.showingSummary;
+      if (activeSummary) replayCurrentRound();
+      else undoLastCard();
+    };
+    const btnScoresNewMatch = document.getElementById("scores-new-match-btn");
+    if (btnScoresNewMatch) btnScoresNewMatch.onclick = () => startNewMatch();
     const btnReplayOpt = document.getElementById("btn-replay-options");
     if (btnReplayOpt) btnReplayOpt.onclick = () => replayCurrentRound();
     document.querySelectorAll(".mode-switch-btn").forEach(btn => {
       btn.onclick = () => setSummaryViewMode(btn.dataset.view);
     });
+    document.querySelectorAll(".stats-filter-btn").forEach(btn => {
+      btn.onclick = () => {
+        ui.statsFilter = btn.dataset.statsFilter || "all";
+        document.querySelectorAll(".stats-filter-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.statsFilter === ui.statsFilter);
+        });
+        renderStatsTab();
+      };
+    });
+    const btnClearStats = document.getElementById("btn-clear-stats");
+    if (btnClearStats) {
+      btnClearStats.onclick = () => {
+        if (confirm("Effacer tout l'historique des parties ?")) {
+          saveSavedMatches([]);
+          ui.selectedStatsMatchId = null;
+          renderStatsTab();
+        }
+      };
+    }
 
     function advanceFromRoundSummary() {
       if (ui.mode === "shared") {
@@ -3497,7 +4709,11 @@
         startNewMatch();
       } else {
         ui.showingSummary = null;
+        if (window.TarotLocalEngine?.clearPendingSummary) {
+          ui.snap = window.TarotLocalEngine.clearPendingSummary();
+        }
         setWoodOpen(false);
+        lastSummaryKey = "";
         render();
         scheduleNextAiStep();
       }
@@ -3514,6 +4730,9 @@
         if (ui.chienDismissResolve) dismissChienEarly();
         if (ui.showingSummary && !ui.snap?.isGameOver) {
           ui.showingSummary = null;
+          if (window.TarotLocalEngine?.clearPendingSummary) {
+            ui.snap = window.TarotLocalEngine.clearPendingSummary();
+          }
           render();
         }
         scheduleNextAiStep();
@@ -3523,6 +4742,30 @@
     };
 
     document.getElementById("btn-new").onclick = () => startNewMatch();
+
+    const syncNumPlayersUi = (count) => {
+      const val = String(count);
+      document.querySelectorAll("[data-players-opt]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.playersOpt === val);
+      });
+    };
+    syncNumPlayersUi(ui.numPlayers);
+    document.querySelectorAll("[data-players-opt]").forEach((btn) => {
+      btn.onclick = () => {
+        const nextCount = Number(btn.dataset.playersOpt);
+        if (nextCount !== 3 && nextCount !== 4 && nextCount !== 5) return;
+        if (nextCount === ui.numPlayers && ui.snap?.numPlayers === nextCount) return;
+        ui.numPlayers = nextCount;
+        syncNumPlayersUi(nextCount);
+        try { localStorage.setItem("tarot_num_players", String(nextCount)); } catch {}
+        if (ui.mode === "shared") {
+          sendWs({ type: "set_num_players", numPlayers: nextCount });
+          setWoodOpen(false);
+        } else {
+          startNewMatch(undefined, { numPlayers: nextCount });
+        }
+      };
+    });
 
     const toggleWoodDrawer = () => {
       setWoodOpen(woodDrawer.classList.contains("collapsed"));
@@ -3546,13 +4789,19 @@
     });
 
     const settingsModal = document.getElementById("settings-modal");
-    document.getElementById("btn-open-settings").onclick = () => {
-      ensureDeckPicker("modal-deck-picker");
-      settingsModal.classList.add("open");
-    };
-    document.getElementById("btn-close-settings").onclick = () => settingsModal.classList.remove("open");
-    settingsModal.onclick = (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); };
+    const btnOpenSettings = document.getElementById("btn-open-settings");
+    if (btnOpenSettings && settingsModal) {
+      btnOpenSettings.onclick = () => {
+        ensureDeckPicker("modal-deck-picker");
+        settingsModal.classList.add("open");
+      };
+    }
+    const btnCloseSettings = document.getElementById("btn-close-settings");
+    if (btnCloseSettings && settingsModal) btnCloseSettings.onclick = () => settingsModal.classList.remove("open");
+    if (settingsModal) settingsModal.onclick = (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); };
 
+    const btnAnimToggle = document.getElementById("btn-anim-toggle");
+    if (btnAnimToggle) btnAnimToggle.onclick = () => applyAnimations(!ui.animations);
     document.querySelectorAll("[data-anim-opt]").forEach((btn) => {
       btn.onclick = () => applyAnimations(btn.dataset.animOpt === "1");
     });

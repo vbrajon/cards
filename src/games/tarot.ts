@@ -109,6 +109,8 @@ export interface TarotRoundResult {
   readonly chelemBonus: number;
   readonly deltas: readonly number[];
   readonly scores: readonly number[];
+  readonly partner?: number | null;
+  readonly calledCard?: { readonly suit: Suit; readonly rank: TarotSuitRank } | null;
 }
 
 export interface TarotState extends BaseGameState {
@@ -439,7 +441,12 @@ export const TarotEngine: GameEngine<TarotState, TarotAction, TarotConfig, Tarot
       1,
       seed,
       names,
-      [{ type: "match_start", message: `Nouvelle partie de Tarot à ${n} joueurs (objectif ${fullConfig.targetScore} pts) !` }],
+      [{
+        type: "match_start",
+        message: fullConfig.targetScore > 0
+          ? `Nouvelle partie de Tarot à ${n} joueurs (objectif ${fullConfig.targetScore} pts) !`
+          : `Nouvelle partie de Tarot à ${n} joueurs (${fullConfig.maxRounds} donnes) !`,
+      }],
     );
   },
 
@@ -794,7 +801,8 @@ export const TarotEngine: GameEngine<TarotState, TarotAction, TarotConfig, Tarot
     const mult = TAROT_BID_MULTIPLIER[state.highestBid!];
 
     // Base score = (25 + |diff|) * mult + petitAuBout + poignee + chelem
-    const base = (25 + Math.abs(diff)) * mult;
+    // Official FFT rounding: half-points round up in magnitude in favor of the winning side
+    const base = Math.ceil((25 + Math.abs(diff)) * mult - 1e-9);
     const petitPts =
       petitAuBoutSide === "attack" ? 10 * mult : petitAuBoutSide === "defense" ? -10 * mult : 0;
     const signedPoignee = won ? state.poigneeBonus : -state.poigneeBonus;
@@ -838,6 +846,8 @@ export const TarotEngine: GameEngine<TarotState, TarotAction, TarotConfig, Tarot
       chelemBonus,
       deltas,
       scores: newScores,
+      partner: state.partner,
+      calledCard: state.calledCard,
     };
 
     events.push({
@@ -848,7 +858,7 @@ export const TarotEngine: GameEngine<TarotState, TarotAction, TarotConfig, Tarot
     const maxScore = Math.max(...newScores);
     const topCount = newScores.filter((s) => s === maxScore).length;
     const isOver =
-      (maxScore >= state.config.targetScore && topCount === 1) ||
+      (state.config.targetScore > 0 && maxScore >= state.config.targetScore && topCount === 1) ||
       state.roundNumber >= state.config.maxRounds;
 
     if (isOver) {

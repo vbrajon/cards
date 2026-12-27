@@ -1,21 +1,21 @@
 import { describe, expect, test } from "bun:test";
-import { createDeck32, createDeck52, createDoubleDeck108, createTarotDeck78 } from "../src/core/cards";
-import { RandomAI, runMatch } from "../src/core/engine";
-import { solveOptimalGinMelds, validateRamiMeld } from "../src/core/melds";
-import { BeloteEngine, beloteCardPoints } from "../src/games/belote";
-import { CoincheEngine } from "../src/games/coinche";
-import { DameDePiqueEngine } from "../src/games/damedepique";
-import { GinRamiEngine } from "../src/games/ginrami";
-import { HuitAmericainEngine } from "../src/games/huit_americain";
-import { ManilleEngine, manilleCardPoints } from "../src/games/manille";
-import { PresidentEngine } from "../src/games/president";
-import { RamiEngine } from "../src/games/rami";
-import { SolitaireEngine } from "../src/games/solitaire";
-import { TarotEngine, tarotCardHalfPoints } from "../src/games/tarot";
-import { createDuplicateStats, recordDuplicateResult, runDuplicateMirror } from "../src/core/duplicate";
-import { TarotAI } from "../src/ai/tarot-ai";
-import { SeededRNG } from "../src/core/rng";
-import { GAME_REGISTRY } from "../src/registry";
+import { createDeck32, createDeck52, createDoubleDeck108, createTarotDeck78 } from "./core/cards";
+import { RandomAI, runMatch } from "./core/engine";
+import { solveOptimalGinMelds, validateRamiMeld } from "./core/melds";
+import { BeloteEngine, beloteCardPoints } from "./games/belote";
+import { CoincheEngine } from "./games/coinche";
+import { DameDePiqueEngine } from "./games/damedepique";
+import { GinRamiEngine } from "./games/ginrami";
+import { HuitAmericainEngine } from "./games/huit_americain";
+import { ManilleEngine, manilleCardPoints } from "./games/manille";
+import { PresidentEngine } from "./games/president";
+import { RamiEngine } from "./games/rami";
+import { SolitaireEngine } from "./games/solitaire";
+import { TarotEngine, tarotCardHalfPoints } from "./games/tarot";
+import { createDuplicateStats, recordDuplicateResult, runDuplicateMirror } from "./core/duplicate";
+import { TarotAI } from "./ai/tarot-ai";
+import { SeededRNG } from "./core/rng";
+import { GAME_REGISTRY } from "./registry";
 
 describe("Core Deck & Scoring Math Invariants", () => {
   test("Decks have exact card counts and unique IDs", () => {
@@ -216,6 +216,103 @@ describe("Full-Match End-to-End Proofs (All 10 Eryod Soft Games)", () => {
       const ais = Array.from({ length: init.playerNames.length }, () => reg.createAI());
       const mirror = runDuplicateMirror(reg.engine, init, init, 0, ais, { stopOnRoundEnd: false, maxSteps: 2000 });
       expect(mirror.diff).toBe(mirror.humanDelta - mirror.aiDelta);
+    }
+  });
+
+  test("Tarot fixed 10-deal mode (targetScore=0, maxRounds=10) runs exact 10 deals for 3, 4, and 5 players", async () => {
+    for (const numPlayers of [3, 4, 5] as const) {
+      const state = TarotEngine.createInitialState({ numPlayers, targetScore: 0, maxRounds: 10 }, 300 + numPlayers);
+      const ais = Array.from({ length: numPlayers }, () => new TarotAI("normal"));
+      const res = await runMatch(TarotEngine, state, ais, { checkInvariants: true });
+      expect(res.completed).toBe(true);
+      expect(res.invariantErrors).toEqual([]);
+      expect(res.finalState.roundNumber).toBe(10);
+      expect(res.finalState.lastRoundResult?.roundNumber).toBe(10);
+      expect(res.finalState.scores.reduce((a, b) => a + b, 0)).toBe(0);
+    }
+  });
+
+  test("Browser TarotLocalEngine supports 3/4/5p, 10 deals, undoLastCard, deterministic replayRound & replaySavedRound", async () => {
+    await import("./ui/browser-engine");
+    const eng = (globalThis as unknown as {
+      TarotLocalEngine: {
+        createMatch: (opts: Record<string, unknown>) => any;
+        applyActions: (actions: any[]) => any;
+        stepAi: () => any;
+        undoLastCard: () => any;
+        replayRound: () => any;
+        replaySavedRound: (opts: Record<string, unknown>) => any;
+        clearPendingSummary: () => any;
+      };
+    }).TarotLocalEngine;
+
+    for (const numPlayers of [3, 4, 5] as const) {
+      let snap = eng.createMatch({ seed: 4242 + numPlayers, numPlayers, difficulty: "novice" });
+      expect(snap.numPlayers).toBe(numPlayers);
+      expect(snap.maxRounds).toBe(10);
+      expect(snap.canUndoCard).toBe(true);
+
+      // Step until South plays a card in play phase
+      let guard = 0;
+      let playedCard = false;
+      let stateBeforeCard: any = null;
+      while (!snap.roundSummary && guard < 400) {
+        if (snap.currentPlayer === 0 && snap.legalActions.length > 0) {
+          if (snap.phase === "play" && !playedCard) {
+            stateBeforeCard = { handLen: snap.southHand.length, tricksPlayed: snap.tricksPlayed, trickLen: snap.currentTrick.length };
+            snap = eng.applyActions([snap.legalActions[0]]);
+            expect(snap.canUndoCard).toBe(true);
+            // Undo right back to before South's card!
+            snap = eng.undoLastCard();
+            expect(snap.southHand.length).toBe(stateBeforeCard.handLen);
+            expect(snap.tricksPlayed).toBe(stateBeforeCard.tricksPlayed);
+            expect(snap.currentTrick.length).toBe(stateBeforeCard.trickLen);
+            expect(snap.canUndoCard).toBe(true);
+            playedCard = true;
+            // Now play the card for real
+            snap = eng.applyActions([snap.legalActions[0]]);
+          } else {
+            snap = eng.applyActions([snap.legalActions[0]]);
+          }
+        } else {
+          snap = eng.stepAi();
+        }
+        guard++;
+      }
+
+      expect(snap.roundSummary).not.toBeNull();
+      const firstSummary = snap.roundSummary;
+      expect(firstSummary.initialHands.length).toBe(numPlayers);
+      expect(firstSummary.initialChien.length).toBe(numPlayers === 5 ? 3 : 6);
+      expect(Array.isArray(firstSummary.fallenTrumps)).toBe(true);
+      expect(firstSummary.roundReplayData).toBeTruthy();
+
+      // Deterministic replayRound even with novice (RNG-consuming) AI!
+      let rSnap = eng.replayRound();
+      expect(rSnap.roundNumber).toBe(1);
+      expect(rSnap.roundSummary).toBeNull();
+      let rGuard = 0;
+      while (!rSnap.roundSummary && rGuard < 400) {
+        if (rSnap.currentPlayer === 0 && rSnap.legalActions.length > 0) {
+          rSnap = eng.applyActions([rSnap.legalActions[0]]);
+        } else {
+          rSnap = eng.stepAi();
+        }
+        rGuard++;
+      }
+      expect(rSnap.roundSummary.deltas).toEqual(firstSummary.deltas);
+      expect(rSnap.roundSummary.attackPoints).toBe(firstSummary.attackPoints);
+
+      // Replay saved round from serialized roundReplayData
+      const savedSnap = eng.replaySavedRound({
+        seed: snap.seed,
+        numPlayers,
+        difficulty: "novice",
+        round: firstSummary.roundReplayData,
+      });
+      expect(savedSnap.numPlayers).toBe(numPlayers);
+      expect(savedSnap.roundNumber).toBe(1);
+      expect(savedSnap.southHand.map((c: any) => c.id)).toEqual(firstSummary.initialHands[0].map((c: any) => c.id));
     }
   });
 

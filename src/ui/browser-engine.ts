@@ -1,10 +1,11 @@
 // ============================================================
 // CLIENT-SIDE TAROT ENGINE FOR SERVERLESS / GITHUB PAGES PWA
 // Mirrors the exact serialized session contract of src/ui/server.ts
-// so Solo & Duplicate AI Mirror run 100% locally in the browser!
+// so Solo, 3/4/5 players, Undo, Stats Replay & Duplicate AI Mirror
+// run 100% locally in the browser!
 // ============================================================
 import { TarotAI, type TarotDifficulty } from "../ai/tarot-ai";
-import { suitSymbol, type TarotCard } from "../core/cards";
+import { createTarotDeck78, sortTarotCards, suitSymbol, type Suit, type TarotCard, type TarotSuitRank } from "../core/cards";
 import {
   createDuplicateStats,
   recordDuplicateResult,
@@ -12,7 +13,9 @@ import {
   type DuplicateStats,
 } from "../core/duplicate";
 import { SeededRNG } from "../core/rng";
+import type { TrickPlay } from "../core/trick";
 import {
+  evaluateTarotTrickWinner,
   isTarotOudler,
   TAROT_BID_LABEL,
   tarotCardHalfPoints,
@@ -22,15 +25,36 @@ import {
   type TarotState,
 } from "../games/tarot";
 
-// Anti-clockwise French Tarot order (FFT): Sud -> Est -> Nord -> Ouest -> Sud
-const SEAT_KEYS = ["sud", "est", "nord", "ouest"] as const;
-const DEFAULT_PLAYER_NAMES = ["Sud", "Est", "Nord", "Ouest"] as const;
+// Anti-clockwise French Tarot order (FFT) for 3, 4, and 5 players
+const SEAT_KEYS_BY_COUNT: Record<3 | 4 | 5, readonly string[]> = {
+  3: ["sud", "est", "ouest"],
+  4: ["sud", "est", "nord", "ouest"],
+  5: ["sud", "est", "nord-est", "nord-ouest", "ouest"],
+};
+
+const DEFAULT_NAMES_BY_COUNT: Record<3 | 4 | 5, readonly string[]> = {
+  3: ["Sud", "Est", "Ouest"],
+  4: ["Sud", "Est", "Nord", "Ouest"],
+  5: ["Sud", "Est", "Nord-Est", "Nord-Ouest", "Ouest"],
+};
+
+const DEFAULT_MAX_ROUNDS = 10;
 const VALID_DIFFICULTIES: readonly TarotDifficulty[] = ["novice", "normal", "expert", "master"];
 
 function normalizeDifficulty(raw?: unknown): TarotDifficulty {
   return typeof raw === "string" && (VALID_DIFFICULTIES as readonly string[]).includes(raw)
     ? (raw as TarotDifficulty)
     : "normal";
+}
+
+function normalizeNumPlayers(raw?: unknown): 3 | 4 | 5 {
+  const n = Number(raw);
+  return n === 3 || n === 5 ? n : 4;
+}
+
+function seatKeyFor(playerId: number, numPlayers: 3 | 4 | 5): string {
+  const keys = SEAT_KEYS_BY_COUNT[numPlayers];
+  return keys[((playerId % numPlayers) + numPlayers) % numPlayers] ?? "sud";
 }
 
 function stripAnsi(text: string): string {
@@ -68,6 +92,7 @@ interface AiMirrorRoundInfo {
 interface RoundHistoryEntry {
   roundNumber: number;
   taker: number;
+  partner?: number | null;
   won: boolean;
   deltas: number[];
   ai: AiMirrorRoundInfo | null;
@@ -79,10 +104,23 @@ interface CompletedTrickInfo {
   trickNumber: number;
 }
 
+interface RoundReplayData {
+  roundNumber: number;
+  dealer: number;
+  rngState: number;
+  aiRngState: number;
+  scoresBefore: number[];
+  hands: string[][];
+  chien: string[];
+}
+
 interface RoundSummaryInfo {
   roundNumber: number;
   taker: number;
   takerName: string;
+  partner: number | null;
+  calledCard: { suit: Suit; rank: TarotSuitRank } | null;
+  bid: string;
   bidLabel: string;
   multiplier: number;
   attackPoints: number;
@@ -100,6 +138,12 @@ interface RoundSummaryInfo {
   scores: number[];
   lastTrick: { seat: string; playerId: number; card: SerializedTarotCard }[];
   lastTrickWinner: number | null;
+  fallenTrumps: number[];
+  excusePlayed: boolean;
+  initialHands: SerializedTarotCard[][];
+  initialChien: SerializedTarotCard[];
+  ecartCards: SerializedTarotCard[];
+  roundReplayData: RoundReplayData;
   aiRound?: AiMirrorRoundInfo | null;
   duplicate?: {
     humanDelta: number;
@@ -110,6 +154,13 @@ interface RoundSummaryInfo {
     aiSummary: string;
   } | null;
   duplicateStats?: DuplicateStats | null;
+}
+
+interface UndoEntry {
+  state: TarotState;
+  rngState: number;
+  playerBids: (string | null)[];
+  actor: number;
 }
 
 interface LocalSession {
@@ -127,7 +178,10 @@ interface LocalSession {
   stepCount: number;
   duplicate: DuplicateStats;
   roundStartState: TarotState;
+  roundStartRngState: number;
   lastCompletedRoundStartState: TarotState | null;
+  lastCompletedRoundStartRngState: number | null;
+  undoStack: UndoEntry[];
 }
 
 function cardToAsset(card: TarotCard, playable = false, reason?: string): SerializedTarotCard {
@@ -174,8 +228,29 @@ function unplayableReason(state: TarotState, card: TarotCard): string {
     if (firstReal?.card.kind === "tarot_trump") {
       return "Vous devez monter à l'Atout (ou jouer l'Excuse)";
     }
+    if (state.tricksPlayed === 0 && state.calledCard && state.currentTrick.length === 0) {
+      return "Impossible d'entamer la couleur du Roi appelé sans le jouer";
+    }
   }
   return "Ce n'est pas votre tour";
+}
+
+function collectFallenTrumps(
+  completedTricks: readonly (readonly TrickPlay<TarotCard>[])[],
+  extraTrick?: readonly TrickPlay<TarotCard>[] | null,
+): { fallenTrumps: number[]; excusePlayed: boolean } {
+  const trumps: number[] = [];
+  let excusePlayed = false;
+  const scan = (trick: readonly TrickPlay<TarotCard>[]) => {
+    for (const tp of trick) {
+      if (tp.card.kind === "tarot_trump") trumps.push(tp.card.number);
+      else if (tp.card.kind === "tarot_excuse") excusePlayed = true;
+    }
+  };
+  for (const t of completedTricks) scan(t);
+  if (extraTrick) scan(extraTrick);
+  trumps.sort((a, b) => a - b);
+  return { fallenTrumps: trumps, excusePlayed };
 }
 
 function buildDuplicateStats(history: readonly RoundHistoryEntry[]): DuplicateStats {
@@ -196,12 +271,13 @@ function runAiMirrorRound(
   endState: TarotState,
   difficulty: TarotDifficulty,
 ): AiMirrorRoundInfo {
+  const n = startState.config.numPlayers;
   const mirror = runDuplicateMirror(
     TarotEngine,
     startState,
     endState,
     0,
-    [new TarotAI(difficulty), new TarotAI(difficulty), new TarotAI(difficulty), new TarotAI(difficulty)],
+    Array.from({ length: n }, () => new TarotAI(difficulty)),
     { stopOnRoundEnd: true },
   );
   const aiRes = mirror.aiFinalState.lastRoundResult;
@@ -221,7 +297,7 @@ function runAiMirrorRound(
       petitAuBoutSide: null,
       poigneeBonus: 0,
       chelemBonus: 0,
-      deltas: [0, 0, 0, 0],
+      deltas: Array(n).fill(0),
     };
   }
   return {
@@ -269,7 +345,19 @@ function buildRoundSummary(sum: RoundSummaryInfo, dupStats: DuplicateStats): Rou
 
 function applyAction(session: LocalSession, action: TarotAction) {
   const prev = session.state;
+  const n = prev.config.numPlayers;
   const actor = prev.currentPlayer;
+
+  // Record every Seat-0 card play (human or Auto IA) so "Rejouer le pli" works in all cases
+  if (prev.phase === "play" && action.type === "play_card" && actor === 0) {
+    session.undoStack.push({
+      state: prev,
+      rngState: session.rng.getState(),
+      playerBids: [...session.playerBids],
+      actor,
+    });
+  }
+
   const { state: next, events } = TarotEngine.applyAction(prev, action);
   session.state = next;
   session.stepCount++;
@@ -286,13 +374,15 @@ function applyAction(session: LocalSession, action: TarotAction) {
   }
 
   if (events.some((e) => e.type === "redeal")) {
-    session.playerBids = [null, null, null, null];
+    session.playerBids = Array(n).fill(null);
     session.justCompletedTrick = null;
     session.revealedChien = null;
     session.roundStartState = next;
+    session.roundStartRngState = session.rng.getState();
+    session.undoStack = [];
   }
 
-  if (prev.phase === "bidding" && next.phase === "discard" && prev.chien.length > 0) {
+  if ((prev.phase === "bidding" || prev.phase === "call_king") && next.phase === "discard" && prev.chien.length > 0) {
     session.revealedChien = prev.chien.map((c) => cardToAsset(c, false));
   } else {
     session.revealedChien = null;
@@ -301,14 +391,15 @@ function applyAction(session: LocalSession, action: TarotAction) {
   const trickWonEv = events.find((e) => e.type === "trick_won");
   const roundEndEv = events.find((e) => e.type === "round_end");
 
+  let fullCompletedTrickRaw: TrickPlay<TarotCard>[] | null = null;
   if (trickWonEv && prev.phase === "play") {
     const playedCard = prev.hands[actor]!.find((c) => action.type === "play_card" && c.id === action.cardId);
-    const fullTrick = playedCard
+    fullCompletedTrickRaw = playedCard
       ? [...prev.currentTrick, { playerId: actor, card: playedCard }]
       : [...prev.currentTrick];
     session.justCompletedTrick = {
-      cards: fullTrick.map((tp) => ({
-        seat: SEAT_KEYS[tp.playerId] ?? "sud",
+      cards: fullCompletedTrickRaw.map((tp) => ({
+        seat: seatKeyFor(tp.playerId, n),
         playerId: tp.playerId,
         card: cardToAsset(tp.card, false),
       })),
@@ -321,16 +412,25 @@ function applyAction(session: LocalSession, action: TarotAction) {
 
   if (roundEndEv) {
     const res = next.lastRoundResult;
-    session.lastCompletedRoundStartState = session.roundStartState;
-    const aiRound = res ? runAiMirrorRound(session.roundStartState, next, session.difficulty) : null;
+    const roundStart = session.roundStartState;
+    const roundStartRng = session.roundStartRngState;
+    session.lastCompletedRoundStartState = roundStart;
+    session.lastCompletedRoundStartRngState = roundStartRng;
+    session.undoStack = [];
+
+    const aiRound = res ? runAiMirrorRound(roundStart, next, session.difficulty) : null;
     const roundDeltas = res ? [...res.deltas] : next.scores.map((sc, i) => sc - (prev.scores[i] ?? 0));
     const roundNum = res?.roundNumber ?? prev.roundNumber;
     const takerIdx = res?.taker ?? prev.taker ?? 0;
+    const partnerIdx = res?.partner ?? prev.partner ?? null;
     const roundWon = res?.won ?? true;
+
+    const fallen = collectFallenTrumps(prev.completedTricks, fullCompletedTrickRaw);
 
     session.roundHistory.push({
       roundNumber: roundNum,
       taker: takerIdx,
+      partner: partnerIdx,
       won: roundWon,
       deltas: roundDeltas,
       ai: aiRound,
@@ -341,6 +441,9 @@ function applyAction(session: LocalSession, action: TarotAction) {
       roundNumber: roundNum,
       taker: takerIdx,
       takerName: res?.takerName ?? (prev.taker !== null ? prev.playerNames[prev.taker]! : ""),
+      partner: partnerIdx,
+      calledCard: res?.calledCard ?? prev.calledCard ?? null,
+      bid: res?.bid ?? prev.highestBid ?? "prise",
       bidLabel: res?.bidLabel ?? (prev.highestBid ? TAROT_BID_LABEL[prev.highestBid] : ""),
       multiplier: res?.multiplier ?? 1,
       attackPoints: res?.attackPoints ?? 0,
@@ -358,13 +461,28 @@ function applyAction(session: LocalSession, action: TarotAction) {
       scores: [...next.scores],
       lastTrick: session.justCompletedTrick?.cards ?? [],
       lastTrickWinner: session.justCompletedTrick?.winnerId ?? null,
+      fallenTrumps: fallen.fallenTrumps,
+      excusePlayed: fallen.excusePlayed,
+      initialHands: roundStart.hands.map((h) => h.map((c) => cardToAsset(c, false))),
+      initialChien: roundStart.chien.map((c) => cardToAsset(c, false)),
+      ecartCards: prev.committedEcart.map((c) => cardToAsset(c, false)),
+      roundReplayData: {
+        roundNumber: roundNum,
+        dealer: roundStart.dealer,
+        rngState: roundStart.rngState,
+        aiRngState: roundStartRng,
+        scoresBefore: [...roundStart.scores],
+        hands: roundStart.hands.map((h) => h.map((c) => c.id)),
+        chien: roundStart.chien.map((c) => c.id),
+      },
       aiRound,
       duplicate: null,
       duplicateStats: session.duplicate,
     };
     if (!TarotEngine.isGameOver(next)) {
-      session.playerBids = [null, null, null, null];
+      session.playerBids = Array(n).fill(null);
       session.roundStartState = next;
+      session.roundStartRngState = session.rng.getState();
     }
   } else {
     session.pendingRoundSummary = null;
@@ -403,9 +521,10 @@ function autoCompleteAiDiscard(session: LocalSession, includeSouth: boolean) {
 
 function serialize(session: LocalSession) {
   const s = session.state;
+  const n = s.config.numPlayers;
   const legalForCurrent = TarotEngine.getLegalActions(s, s.currentPlayer);
   const myLegalIds = new Set<string>();
-  const isMyTurn = s.currentPlayer === 0 && !session.pendingRoundSummary;
+  const isMyTurn = s.currentPlayer === 0 && !TarotEngine.isGameOver(s);
   if (isMyTurn) {
     for (const a of legalForCurrent) {
       if (a.type === "play_card" || a.type === "discard_card") myLegalIds.add(a.cardId);
@@ -420,10 +539,22 @@ function serialize(session: LocalSession) {
     ? s.ecart.map((c) => cardToAsset(c, false))
     : [];
   const currentTrick = s.currentTrick.map((tp) => ({
-    seat: SEAT_KEYS[tp.playerId]!,
+    seat: seatKeyFor(tp.playerId, n),
     playerId: tp.playerId,
     card: cardToAsset(tp.card, false),
   }));
+
+  const liveLastTrick = s.lastTrick
+    ? s.lastTrick.map((tp) => ({
+        seat: seatKeyFor(tp.playerId, n),
+        playerId: tp.playerId,
+        card: cardToAsset(tp.card, false),
+      }))
+    : [];
+  const liveLastTrickWinner = s.lastTrick && s.lastTrick.length > 0
+    ? evaluateTarotTrickWinner(s.lastTrick).playerId
+    : null;
+  const fallen = collectFallenTrumps(s.completedTricks, s.currentTrick);
 
   const attackHalf = s.attackCards.reduce((acc, c) => acc + tarotCardHalfPoints(c), 0);
   const defenseHalf = s.defenseCards.reduce((acc, c) => acc + tarotCardHalfPoints(c), 0);
@@ -442,22 +573,28 @@ function serialize(session: LocalSession) {
   return {
     sessionId: session.id,
     tableId: null,
+    seed: s.seed,
+    numPlayers: n,
+    maxRounds: s.config.maxRounds,
     mySeat: 0,
     perspectiveSeat: 0,
     myAutoPlay: false,
-    humanSeats: [true, false, false, false],
-    autoPlaySeats: [false, true, true, true],
+    humanSeats: Array.from({ length: n }, (_, i) => i === 0),
+    autoPlaySeats: Array.from({ length: n }, (_, i) => i !== 0),
     humanCount: 1,
     spectatorCount: 0,
     phase: s.phase,
     roundNumber: s.roundNumber,
     targetScore: s.config.targetScore,
     dealer: s.dealer,
-    dealerSeat: SEAT_KEYS[s.dealer]!,
+    dealerSeat: seatKeyFor(s.dealer, n),
     currentPlayer: s.currentPlayer,
-    currentSeat: SEAT_KEYS[s.currentPlayer]!,
+    currentSeat: seatKeyFor(s.currentPlayer, n),
     taker: s.taker,
     takerName: s.taker !== null ? s.playerNames[s.taker] : null,
+    calledCard: s.calledCard,
+    partnerRevealed: s.partnerRevealed,
+    knownPartner: s.partnerRevealed || s.partner === 0 ? s.partner : null,
     highestBid: s.highestBid,
     highestBidLabel: s.highestBid ? TAROT_BID_LABEL[s.highestBid] : null,
     playerNames: s.playerNames,
@@ -469,6 +606,10 @@ function serialize(session: LocalSession) {
     chienSize: s.chienSize,
     currentTrick,
     justCompletedTrick: session.justCompletedTrick,
+    lastTrick: liveLastTrick,
+    lastTrickWinner: liveLastTrickWinner,
+    fallenTrumps: fallen.fallenTrumps,
+    excusePlayed: fallen.excusePlayed,
     revealedChien: session.revealedChien,
     tricksPlayed: s.tricksPlayed,
     totalTricksPerRound: s.totalTricksPerRound,
@@ -479,6 +620,7 @@ function serialize(session: LocalSession) {
     contractThreshold: tarotContractThreshold(takerOudlersDisplay),
     playerBids: session.playerBids,
     legalActions: isMyTurn ? legalForCurrent : [],
+    canUndoCard: !TarotEngine.isGameOver(s),
     lastEvent: session.lastEvent,
     roundSummary,
     roundHistory: session.roundHistory,
@@ -493,24 +635,30 @@ function serialize(session: LocalSession) {
 let activeSession: LocalSession | null = null;
 
 const TarotLocalEngine = {
-  createMatch(options: { seed?: number; targetScore?: number; difficulty?: string } = {}) {
+  createMatch(options: { seed?: number; numPlayers?: number; maxRounds?: number; targetScore?: number; difficulty?: string } = {}) {
     const seed = typeof options.seed === "number" && Number.isFinite(options.seed)
       ? options.seed
       : Math.floor(Math.random() * 100000);
-    const targetScore = options.targetScore ?? 1000;
+    const numPlayers = normalizeNumPlayers(options.numPlayers);
+    const maxRounds = typeof options.maxRounds === "number" && options.maxRounds > 0
+      ? Math.floor(options.maxRounds)
+      : DEFAULT_MAX_ROUNDS;
+    const targetScore = typeof options.targetScore === "number" ? options.targetScore : 0;
     const difficulty = normalizeDifficulty(options.difficulty);
+    const playerNames = [...DEFAULT_NAMES_BY_COUNT[numPlayers]];
     const state = TarotEngine.createInitialState(
-      { numPlayers: 4, targetScore, maxRounds: 40, playerNames: [...DEFAULT_PLAYER_NAMES] },
+      { numPlayers, targetScore, maxRounds, playerNames },
       seed,
     );
+    const rng = new SeededRNG(seed ^ 0x51a7c3);
     activeSession = {
-      id: `local_${Date.now().toString(36)}`,
+      id: `local_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
       state,
       difficulty,
-      ais: [new TarotAI(difficulty), new TarotAI(difficulty), new TarotAI(difficulty), new TarotAI(difficulty)],
-      rng: new SeededRNG(seed ^ 0x51a7c3),
-      playerBids: [null, null, null, null],
-      lastEvent: { type: "match_start", message: `Nouvelle partie de Tarot 4 joueurs (objectif ${targetScore} pts)` },
+      ais: Array.from({ length: numPlayers }, () => new TarotAI(difficulty)),
+      rng,
+      playerBids: Array(numPlayers).fill(null),
+      lastEvent: { type: "match_start", message: `Nouvelle partie de Tarot ${numPlayers} joueurs (${maxRounds} donnes)` },
       justCompletedTrick: null,
       revealedChien: null,
       pendingRoundSummary: null,
@@ -518,7 +666,107 @@ const TarotLocalEngine = {
       stepCount: 0,
       duplicate: createDuplicateStats(true),
       roundStartState: state,
+      roundStartRngState: rng.getState(),
       lastCompletedRoundStartState: null,
+      lastCompletedRoundStartRngState: null,
+      undoStack: [],
+    };
+    return serialize(activeSession);
+  },
+
+  replaySavedRound(options: {
+    seed: number;
+    numPlayers: number;
+    difficulty?: string;
+    maxRounds?: number;
+    playerNames?: string[];
+    round: RoundReplayData;
+    priorHistory?: RoundHistoryEntry[];
+  }) {
+    const numPlayers = normalizeNumPlayers(options.numPlayers);
+    const difficulty = normalizeDifficulty(options.difficulty);
+    const maxRounds = typeof options.maxRounds === "number" && options.maxRounds > 0
+      ? Math.floor(options.maxRounds)
+      : DEFAULT_MAX_ROUNDS;
+    const playerNames = Array.isArray(options.playerNames) && options.playerNames.length === numPlayers
+      ? [...options.playerNames]
+      : [...DEFAULT_NAMES_BY_COUNT[numPlayers]];
+    const deck = createTarotDeck78();
+    const byId = new Map(deck.map((c) => [c.id, c]));
+    const round = options.round;
+    const chienSize = numPlayers === 5 ? 3 : 6;
+    const cardsPerPlayer = (78 - chienSize) / numPlayers;
+
+    const hands = round.hands.map((ids) =>
+      sortTarotCards(ids.map((id) => byId.get(id)!).filter(Boolean)),
+    );
+    const chien = round.chien.map((id) => byId.get(id)!).filter(Boolean);
+    const scores = Array.isArray(round.scoresBefore) && round.scoresBefore.length === numPlayers
+      ? [...round.scoresBefore]
+      : Array(numPlayers).fill(0);
+
+    const state: TarotState = {
+      gameId: "tarot",
+      seed: options.seed,
+      rngState: round.rngState,
+      playerNames,
+      roundNumber: round.roundNumber,
+      phase: "bidding",
+      config: { numPlayers, targetScore: 0, maxRounds, playerNames },
+      dealer: round.dealer,
+      currentPlayer: (round.dealer + 1) % numPlayers,
+      hands,
+      chien,
+      chienSize,
+      ecart: [],
+      bidsDone: 0,
+      passedPlayers: Array(numPlayers).fill(false),
+      highestBid: null,
+      taker: null,
+      calledCard: null,
+      partner: null,
+      partnerRevealed: false,
+      currentTrick: [],
+      lastTrick: null,
+      completedTricks: [],
+      committedEcart: [],
+      tricksPlayed: 0,
+      totalTricksPerRound: cardsPerPlayer,
+      attackCards: [],
+      defenseCards: [],
+      attackTricksWon: 0,
+      defenseTricksWon: 0,
+      excusePlayedByAttack: null,
+      excuseWonBySameSide: null,
+      petitAuBoutSide: null,
+      poigneeBonus: 0,
+      scores,
+      lastRoundResult: null,
+      history: [{ type: "match_start", message: `Rejeu de la donne #${round.roundNumber}` }],
+    };
+
+    const rng = SeededRNG.fromState(round.aiRngState);
+    const priorHistory = Array.isArray(options.priorHistory) ? options.priorHistory.map((h) => ({ ...h })) : [];
+
+    activeSession = {
+      id: `replay_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      state,
+      difficulty,
+      ais: Array.from({ length: numPlayers }, () => new TarotAI(difficulty)),
+      rng,
+      playerBids: Array(numPlayers).fill(null),
+      lastEvent: { type: "replay_saved", message: `Rejeu de la donne #${round.roundNumber}` },
+      justCompletedTrick: null,
+      revealedChien: null,
+      pendingRoundSummary: null,
+      roundHistory: priorHistory,
+      stepCount: 0,
+      duplicate: buildDuplicateStats(priorHistory),
+      roundStartState: state,
+      roundStartRngState: rng.getState(),
+      lastCompletedRoundStartState: null,
+      lastCompletedRoundStartRngState: null,
+      undoStack: [],
     };
     return serialize(activeSession);
   },
@@ -554,31 +802,71 @@ const TarotLocalEngine = {
     return serialize(activeSession);
   },
 
+  undoLastCard() {
+    if (!activeSession) throw new Error("No active local session");
+    const n = activeSession.state.config.numPlayers;
+    const entry = activeSession.undoStack.pop();
+    if (entry) {
+      activeSession.state = entry.state;
+      activeSession.rng = SeededRNG.fromState(entry.rngState);
+      activeSession.playerBids = [...entry.playerBids];
+      activeSession.justCompletedTrick = null;
+      activeSession.revealedChien = null;
+      activeSession.pendingRoundSummary = null;
+      activeSession.lastEvent = { type: "undo", message: "Pli repris — rejouez votre carte" };
+      return serialize(activeSession);
+    }
+    // No card played yet by Seat 0 in this deal: cleanly rewind to the start of the current deal
+    activeSession.state = activeSession.roundStartState;
+    activeSession.rng = SeededRNG.fromState(activeSession.roundStartRngState);
+    activeSession.playerBids = Array(n).fill(null);
+    activeSession.justCompletedTrick = null;
+    activeSession.revealedChien = null;
+    activeSession.pendingRoundSummary = null;
+    activeSession.undoStack = [];
+    activeSession.lastEvent = { type: "undo", message: "Donne reprise depuis le début" };
+    return serialize(activeSession);
+  },
+
+  clearPendingSummary() {
+    if (!activeSession) return null;
+    activeSession.pendingRoundSummary = null;
+    return serialize(activeSession);
+  },
+
   replayRound() {
     if (!activeSession) throw new Error("No active local session");
+    const n = activeSession.state.config.numPlayers;
     const hadSummary = Boolean(activeSession.pendingRoundSummary);
     const targetState = hadSummary && activeSession.lastCompletedRoundStartState
       ? activeSession.lastCompletedRoundStartState
       : activeSession.roundStartState;
+    const targetRngState = hadSummary && activeSession.lastCompletedRoundStartRngState !== null
+      ? activeSession.lastCompletedRoundStartRngState
+      : activeSession.roundStartRngState;
     if (hadSummary && activeSession.roundHistory.length > 0) {
       activeSession.roundHistory.pop();
     }
     activeSession.duplicate = buildDuplicateStats(activeSession.roundHistory);
     activeSession.state = targetState;
     activeSession.roundStartState = targetState;
-    activeSession.playerBids = [null, null, null, null];
+    activeSession.roundStartRngState = targetRngState;
+    activeSession.rng = SeededRNG.fromState(targetRngState);
+    activeSession.playerBids = Array(n).fill(null);
     activeSession.justCompletedTrick = null;
     activeSession.revealedChien = null;
     activeSession.pendingRoundSummary = null;
+    activeSession.undoStack = [];
     activeSession.lastEvent = null;
     return serialize(activeSession);
   },
 
   setDifficulty(difficulty: string) {
     if (!activeSession) return null;
+    const n = activeSession.state.config.numPlayers;
     const norm = normalizeDifficulty(difficulty);
     activeSession.difficulty = norm;
-    activeSession.ais = [new TarotAI(norm), new TarotAI(norm), new TarotAI(norm), new TarotAI(norm)];
+    activeSession.ais = Array.from({ length: n }, () => new TarotAI(norm));
     return serialize(activeSession);
   },
 };

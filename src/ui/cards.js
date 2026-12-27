@@ -16,6 +16,8 @@
     { id: "moma",        label: "MoMA Tokyo",  sub: "Igarashi / Mod" },
   ];
 
+  const TAROT_ASSET_VER = "2";
+
   const SUIT_FILE = {
     spades: "Spades",
     hearts: "Hearts",
@@ -68,7 +70,7 @@
   function parseCard(card) {
     const id = typeof card === "string" ? card : card.id;
     if (id === "t-excuse") {
-      return { kind: "excuse", id, isOudler: true, src: "./tarot/00_Excuse.webp" };
+      return { kind: "excuse", id, isOudler: true, src: `./tarot/00_Excuse.webp?v=${TAROT_ASSET_VER}` };
     }
     if (id.startsWith("t-atout-")) {
       const number = Number(id.slice(8));
@@ -78,7 +80,7 @@
         id,
         number,
         isOudler: number === 1 || number === 21,
-        src: `./tarot/${numStr}_Atout.webp`,
+        src: `./tarot/${numStr}_Atout.webp?v=${TAROT_ASSET_VER}`,
       };
     }
     const parts = id.split("-");
@@ -92,7 +94,7 @@
       suit,
       isCourt: rank >= 11,
       isOudler: false,
-      src: rank >= 11 ? `./tarot/${SUIT_FILE[suit]}${rankStr}.webp` : null,
+      src: rank >= 11 ? `./tarot/${SUIT_FILE[suit]}${rankStr}.webp?v=${TAROT_ASSET_VER}` : null,
     };
   }
 
@@ -135,14 +137,15 @@
   }
 
   // Enlarged MoMA-scale bold corner indices for Classique (2 diagonal corners on courts, 4 corners on pip cards)
+  // Raised slightly so rank + suit symbol both stay 100% legible on row 1 of a 2-row 3-player hand
   function classicCornerSvg(label, suit, color, isCourt) {
     const isTen = label === "10";
     const x = 26;
-    const yText = 46;
-    const yPip = 74;
-    const fontSize = isTen ? 38 : 45;
+    const yText = 43;
+    const yPip = 63;
+    const fontSize = isTen ? 36 : 42;
     const scaleX = isTen ? 0.84 : 0.96;
-    const pipScale = 1.16;
+    const pipScale = 1.06;
     const topLeft = `
       <g>
         <text x="0" y="0" text-anchor="middle" fill="${color}" font-family="${FUTURA}" font-size="${fontSize}" font-weight="800" letter-spacing="${isTen ? "-2.6" : "0"}" transform="translate(${x} ${yText}) scale(${scaleX} 1)">${label}</text>
@@ -161,15 +164,15 @@
   }
 
   // ============================================================
-  // 1. CLASSIQUE (Défaut — Grimaud WebP éclairci + typographie généreuse)
+  // 1. CLASSIQUE (Défaut — Grimaud 1898 HD restauré & détouré)
   // Chiffres d'Atouts en Times New Roman lining-nums (0..9 alignés
   // exactement sur la même ligne de base), gros indices façon MoMA,
-  // illustrations Grimaud restaurées sur papier blanc pur #FFFFFF.
+  // illustrations Grimaud haute résolution redressées et détourées
+  // sur papier blanc pur #FFFFFF (sans tampons, mentions ni cadres).
   // ============================================================
   function renderClassique(c) {
     const bg = "#ffffff";
     const border = "#cfd3da";
-    const artFilter = "brightness(1.13) contrast(1.18) saturate(1.28)";
 
     if (c.kind === "trump") {
       const isOud = c.isOudler;
@@ -192,28 +195,22 @@
         ${headerBand}
         <g transform="rotate(180 100 177)">${headerBand}</g>
         <svg x="9" y="76" width="182" height="202" viewBox="0 0 182 202">
-          <image href="${c.src}" x="-12" y="-76" width="206" height="358" preserveAspectRatio="none" style="filter:${artFilter}"/>
+          <image href="${c.src}" x="0" y="0" width="182" height="202" preserveAspectRatio="none"/>
         </svg>
         <rect x="9" y="76" width="182" height="202" rx="1.5" fill="none" stroke="#62666f" stroke-width="1.25"/>
-        <line x1="9" y1="177" x2="191" y2="177" stroke="rgba(25,28,34,0.32)" stroke-width="1"/>`;
+        <line x1="9" y1="177" x2="191" y2="177" stroke="rgba(25,28,34,0.42)" stroke-width="1"/>`;
     }
 
     if (c.kind === "excuse") {
       const starColor = "#1a1c20";
-      const cornerStar = (x, y) => `<path d="${STAR_PATH}" fill="${starColor}" transform="translate(${x} ${y}) scale(1.06)"/>`;
-      const masks = `
-        <rect x="9" y="9" width="32" height="34" fill="${bg}"/>
-        <rect x="163" y="9" width="28" height="122" fill="${bg}"/>
-        <rect x="9" y="223" width="28" height="122" fill="${bg}"/>
-        <rect x="159" y="311" width="32" height="34" fill="${bg}"/>
-        <rect x="9" y="334" width="182" height="11" fill="${bg}"/>`;
+      const cornerStar = (x, y) =>
+        `<path d="${STAR_PATH}" fill="${starColor}" stroke="${bg}" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke" transform="translate(${x} ${y}) scale(1.06)"/>`;
 
       return `
         <rect x="1" y="1" width="198" height="352" rx="13" fill="${bg}" stroke="${border}" stroke-width="1.8"/>
         <svg x="9" y="9" width="182" height="336" viewBox="0 0 182 336">
-          <image href="${c.src}" x="-15" y="-12" width="212" height="364" preserveAspectRatio="none" style="filter:${artFilter}"/>
+          <image href="${c.src}" x="0" y="0" width="182" height="336" preserveAspectRatio="none"/>
         </svg>
-        ${masks}
         ${cornerStar(25, 27)}
         ${cornerStar(175, 27)}
         ${cornerStar(25, 327)}
@@ -226,21 +223,14 @@
     const label = rankLabel(c.rank);
 
     if (c.isCourt) {
-      // Brightened Grimaud royal portrait with clean generous corner shields for large MoMA-scale R/D/C/V indices
       const cornerShield = `
-        <path d="M 8,8 L 54,8 L 54,82 C 54,91 46,96 38,96 L 8,96 Z" fill="${bg}"/>
-        <path d="M 54,8 L 54,82 C 54,91 46,96 38,96 L 8,96" fill="none" stroke="rgba(30,34,42,0.14)" stroke-width="1"/>`;
-      const edgeMasks = `
-        <rect x="168" y="8" width="24" height="122" fill="${bg}"/>
-        <rect x="8" y="224" width="24" height="122" fill="${bg}"/>
-        <rect x="9" y="334" width="182" height="11" fill="${bg}"/>`;
-
+        <path d="M 8,8 L 52,8 L 52,70 C 52,79 44,84 36,84 L 8,84 Z" fill="${bg}"/>
+        <path d="M 52,8 L 52,70 C 52,79 44,84 36,84 L 8,84" fill="none" stroke="rgba(30,34,42,0.14)" stroke-width="1"/>`;
       return `
         <rect x="1" y="1" width="198" height="352" rx="13" fill="${bg}" stroke="${border}" stroke-width="1.8"/>
-        <svg x="10" y="10" width="180" height="334" viewBox="0 0 180 334">
-          <image href="${c.src}" x="-12" y="-13" width="204" height="366" preserveAspectRatio="none" style="filter:${artFilter}"/>
+        <svg x="9" y="9" width="182" height="336" viewBox="0 0 182 336">
+          <image href="${c.src}" x="0" y="0" width="182" height="336" preserveAspectRatio="none"/>
         </svg>
-        ${edgeMasks}
         ${cornerShield}
         <g transform="rotate(180 100 177)">${cornerShield}</g>
         ${classicCornerSvg(label, c.suit, color, true)}
@@ -464,13 +454,13 @@
 
   // List of all 38 illustrated Grimaud WebP assets used by Classique
   const CLASSIC_IMAGE_URLS = (() => {
-    const urls = ["./tarot/00_Excuse.webp"];
+    const urls = [`./tarot/00_Excuse.webp?v=${TAROT_ASSET_VER}`];
     for (let n = 1; n <= 21; n++) {
-      urls.push(`./tarot/${String(n).padStart(2, "0")}_Atout.webp`);
+      urls.push(`./tarot/${String(n).padStart(2, "0")}_Atout.webp?v=${TAROT_ASSET_VER}`);
     }
     for (const suit of ["Spades", "Hearts", "Diamonds", "Clubs"]) {
       for (const r of ["11", "12", "13", "14"]) {
-        urls.push(`./tarot/${suit}${r}.webp`);
+        urls.push(`./tarot/${suit}${r}.webp?v=${TAROT_ASSET_VER}`);
       }
     }
     return urls;

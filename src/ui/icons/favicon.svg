@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="fav_bg" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#1e8a38"/>
+      <stop offset="58%" stop-color="#0f5c22"/>
+      <stop offset="100%" stop-color="#052a0e"/>
+    </radialGradient>
+    <filter id="fav_sh" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#021407" flood-opacity="0.62"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#fav_bg)"/>
+  <g transform="translate(256,256) scale(1.34) translate(-256,-256)" filter="url(#fav_sh)">
+    <rect x="116" y="76" width="280" height="360" rx="28" fill="#FCFBF7" stroke="#D8D4C8" stroke-width="3"/>
+    <path d="M 0,-46 C -8,-30 -38,-8 -38,14 C -38,30 -24,38 -12,33 C -7,31 -4,27 -3,24 C -4,34 -9,42 -18,46 L 18,46 C 9,42 4,34 3,24 C 4,27 7,31 12,33 C 24,38 38,30 38,14 C 38,-8 8,-30 0,-46 Z" fill="#12161F" transform="translate(256,256) scale(2.25)"/>
+  </g>
+</svg>
