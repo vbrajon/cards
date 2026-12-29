@@ -40,9 +40,9 @@ const MIME: Record<string, string> = {
 
 // Anti-clockwise French Tarot order (FFT) for 3, 4, and 5 players
 const SEAT_KEYS_BY_COUNT: Record<3 | 4 | 5, readonly string[]> = {
-  3: ["sud", "est", "ouest"],
-  4: ["sud", "est", "nord", "ouest"],
-  5: ["sud", "est", "nord-est", "nord-ouest", "ouest"],
+  3: ["south", "east", "west"],
+  4: ["south", "east", "north", "west"],
+  5: ["south", "east", "north-east", "north-west", "west"],
 };
 
 const DEFAULT_NAMES_BY_COUNT: Record<3 | 4 | 5, readonly string[]> = {
@@ -291,7 +291,7 @@ function unplayableReason(state: TarotState, card: TarotCard): string {
 function relativeSeatKey(playerId: number, viewerSeat: number, numPlayers: 3 | 4 | 5): string {
   const keys = SEAT_KEYS_BY_COUNT[numPlayers];
   const offset = ((playerId - viewerSeat) % numPlayers + numPlayers) % numPlayers;
-  return keys[offset] ?? "sud";
+  return keys[offset] ?? "south";
 }
 
 function collectFallenTrumps(

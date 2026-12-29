@@ -27,9 +27,9 @@ import {
 
 // Anti-clockwise French Tarot order (FFT) for 3, 4, and 5 players
 const SEAT_KEYS_BY_COUNT: Record<3 | 4 | 5, readonly string[]> = {
-  3: ["sud", "est", "ouest"],
-  4: ["sud", "est", "nord", "ouest"],
-  5: ["sud", "est", "nord-est", "nord-ouest", "ouest"],
+  3: ["south", "east", "west"],
+  4: ["south", "east", "north", "west"],
+  5: ["south", "east", "north-east", "north-west", "west"],
 };
 
 const DEFAULT_NAMES_BY_COUNT: Record<3 | 4 | 5, readonly string[]> = {
@@ -54,7 +54,7 @@ function normalizeNumPlayers(raw?: unknown): 3 | 4 | 5 {
 
 function seatKeyFor(playerId: number, numPlayers: 3 | 4 | 5): string {
   const keys = SEAT_KEYS_BY_COUNT[numPlayers];
-  return keys[((playerId % numPlayers) + numPlayers) % numPlayers] ?? "sud";
+  return keys[((playerId % numPlayers) + numPlayers) % numPlayers] ?? "south";
 }
 
 function stripAnsi(text: string): string {

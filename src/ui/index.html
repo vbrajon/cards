@@ -184,26 +184,26 @@
       pointer-events: none;
       transition: opacity 0.18s ease;
     }
-    .seat-nord       { top: 8cqh; left: 73%; transform: translateX(-50%); }
-    .seat-nord-est   { top: 6cqh; left: 75%; transform: translateX(-50%); display: none; }
-    .seat-nord-ouest { top: 6cqh; left: 25%; transform: translateX(-50%); display: none; }
-    .seat-ouest      { left: 10%; top: 28%; transform: translateX(-50%); }
-    .seat-est        { right: 10%; top: 28%; transform: translateX(50%); }
-    .seat-sud        { left: 16%; top: 52%; transform: translateX(-50%); }
+    .seat-north      { top: 8cqh; left: 73%; transform: translateX(-50%); }
+    .seat-north-east { top: 6cqh; left: 75%; transform: translateX(-50%); display: none; }
+    .seat-north-west { top: 6cqh; left: 25%; transform: translateX(-50%); display: none; }
+    .seat-west       { left: 10%; top: 28%; transform: translateX(-50%); }
+    .seat-east       { right: 10%; top: 28%; transform: translateX(50%); }
+    .seat-south      { left: 16%; top: 52%; transform: translateX(-50%); }
 
-    /* 3-player layout: Sud (bottom), Est (upper-right), Ouest (upper-left) */
-    .app[data-players="3"] .seat-nord,
-    .app[data-players="3"] .seat-nord-est,
-    .app[data-players="3"] .seat-nord-ouest { display: none; }
-    .app[data-players="3"] .seat-est   { right: 11%; top: 18%; transform: translateX(50%); }
-    .app[data-players="3"] .seat-ouest { left: 11%; top: 18%; transform: translateX(-50%); }
+    /* 3-player layout: South (bottom), East (upper-right), West (upper-left) */
+    .app[data-players="3"] .seat-north,
+    .app[data-players="3"] .seat-north-east,
+    .app[data-players="3"] .seat-north-west { display: none; }
+    .app[data-players="3"] .seat-east { right: 11%; top: 18%; transform: translateX(50%); }
+    .app[data-players="3"] .seat-west { left: 11%; top: 18%; transform: translateX(-50%); }
 
-    /* 5-player layout: anti-clockwise pentagon Sud -> Est -> Nord-Est -> Nord-Ouest -> Ouest */
-    .app[data-players="5"] .seat-nord       { display: none; }
-    .app[data-players="5"] .seat-nord-est   { display: flex; }
-    .app[data-players="5"] .seat-nord-ouest { display: flex; }
-    .app[data-players="5"] .seat-est        { right: 8%; top: 34%; transform: translateX(50%); }
-    .app[data-players="5"] .seat-ouest      { left: 8%; top: 34%; transform: translateX(-50%); }
+    /* 5-player layout: anti-clockwise pentagon South -> East -> North-East -> North-West -> West */
+    .app[data-players="5"] .seat-north      { display: none; }
+    .app[data-players="5"] .seat-north-east { display: flex; }
+    .app[data-players="5"] .seat-north-west { display: flex; }
+    .app[data-players="5"] .seat-east       { right: 8%; top: 34%; transform: translateX(50%); }
+    .app[data-players="5"] .seat-west       { left: 8%; top: 34%; transform: translateX(-50%); }
     .app[data-players="5"] .seat-label      { font-size: clamp(16px, 4.7cqh, 21px); }
 
     .seat-row {
@@ -253,6 +253,8 @@
       display: flex;
       justify-content: center;
     }
+    .seat-west > [id^="pill-"] { left: -8px; transform: none; justify-content: flex-start; }
+    .seat-east > [id^="pill-"] { left: auto; right: -8px; transform: none; justify-content: flex-end; }
 
     .bid-pill {
       padding: 5px 15px;
@@ -309,26 +311,26 @@
     .trick-card img,
     .trick-card .tarot-svg { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 7px; pointer-events: none; }
 
-    .trick-card.pos-nord       { left: 50%; top: 8cqh;  transform: translateX(-50%); }
-    .trick-card.pos-ouest      { left: 50%; top: 16cqh; transform: translateX(calc(-50% - 78%)); }
-    .trick-card.pos-est        { left: 50%; top: 16cqh; transform: translateX(calc(-50% + 78%)); }
-    .trick-card.pos-sud        { left: 50%; top: 24cqh; transform: translateX(-50%); }
-    .trick-card.pos-nord-est   { left: 50%; top: 6cqh;  transform: translateX(calc(-50% + 52%)); }
-    .trick-card.pos-nord-ouest { left: 50%; top: 6cqh;  transform: translateX(calc(-50% - 52%)); }
+    .trick-card.pos-north      { left: 50%; top: 8cqh;  transform: translateX(-50%); }
+    .trick-card.pos-west       { left: 50%; top: 16cqh; transform: translateX(calc(-50% - 78%)); }
+    .trick-card.pos-east       { left: 50%; top: 16cqh; transform: translateX(calc(-50% + 78%)); }
+    .trick-card.pos-south      { left: 50%; top: 24cqh; transform: translateX(-50%); }
+    .trick-card.pos-north-east { left: 50%; top: 6cqh;  transform: translateX(calc(-50% + 52%)); }
+    .trick-card.pos-north-west { left: 50%; top: 6cqh;  transform: translateX(calc(-50% - 52%)); }
 
-    .app[data-players="3"] .trick-card.pos-ouest { left: 50%; top: 10cqh; transform: translateX(calc(-50% - 66%)); }
-    .app[data-players="3"] .trick-card.pos-est   { left: 50%; top: 10cqh; transform: translateX(calc(-50% + 66%)); }
+    .app[data-players="3"] .trick-card.pos-west  { left: 50%; top: 10cqh; transform: translateX(calc(-50% - 66%)); }
+    .app[data-players="3"] .trick-card.pos-east  { left: 50%; top: 10cqh; transform: translateX(calc(-50% + 66%)); }
 
-    .app[data-players="5"] .trick-card.pos-ouest { left: 50%; top: 18cqh; transform: translateX(calc(-50% - 94%)); }
-    .app[data-players="5"] .trick-card.pos-est   { left: 50%; top: 18cqh; transform: translateX(calc(-50% + 94%)); }
-    .app[data-players="5"] .trick-card.pos-sud   { left: 50%; top: 25cqh; transform: translateX(-50%); }
+    .app[data-players="5"] .trick-card.pos-west  { left: 50%; top: 18cqh; transform: translateX(calc(-50% - 94%)); }
+    .app[data-players="5"] .trick-card.pos-east  { left: 50%; top: 18cqh; transform: translateX(calc(-50% + 94%)); }
+    .app[data-players="5"] .trick-card.pos-south { left: 50%; top: 25cqh; transform: translateX(-50%); }
 
-    .trick-card.pos-nord.entering       { animation: cardDropN 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .trick-card.pos-nord-est.entering   { animation: cardDropNE 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .trick-card.pos-nord-ouest.entering { animation: cardDropNW 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .trick-card.pos-ouest.entering      { animation: cardDropW 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .trick-card.pos-est.entering        { animation: cardDropE 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .trick-card.pos-sud.entering        { animation: cardDropS 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .trick-card.pos-north.entering      { animation: cardDropN 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .trick-card.pos-north-east.entering { animation: cardDropNE 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .trick-card.pos-north-west.entering { animation: cardDropNW 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .trick-card.pos-west.entering       { animation: cardDropW 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .trick-card.pos-east.entering       { animation: cardDropE 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .trick-card.pos-south.entering      { animation: cardDropS 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
     @keyframes cardDropS  { from { transform: translate(-50%, 26px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
     @keyframes cardDropN  { from { transform: translate(-50%, -22px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
@@ -442,8 +444,8 @@
     }
     .bid-choice.suit-red { color: #c81e1e; }
 
-    /* === Écart Floating Action Bubble ("Faites votre écart" -> "Chelem | OK") === */
-    .ecart-dock {
+    /* === Discard Floating Action Bubble ("Make your discard" -> "Slam | OK") === */
+    .discard-dock {
       position: absolute;
       left: 50%;
       bottom: calc(var(--hand-band) + 22px + var(--safe-bottom));
@@ -459,7 +461,7 @@
       z-index: 35;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
     }
-    .ecart-dock::after {
+    .discard-dock::after {
       content: "";
       position: absolute;
       left: 50%;
@@ -469,8 +471,8 @@
       border-right: 9px solid transparent;
       border-top: 9px solid rgba(15, 19, 16, 0.95);
     }
-    .ecart-dock.visible { display: flex; animation: popInX 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
-    .ecart-prompt-pill {
+    .discard-dock.visible { display: flex; animation: popInX 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
+    .discard-prompt-pill {
       background: linear-gradient(180deg, #eaedf0 0%, #dcdfe3 100%);
       color: #191d1b;
       font-size: clamp(15.5px, 4.3cqh, 18.5px);
@@ -480,7 +482,7 @@
       white-space: nowrap;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
-    .ecart-dock .bid-choice {
+    .discard-dock .bid-choice {
       min-width: 124px;
       padding: 6.5px 18px;
     }
@@ -871,11 +873,11 @@
     @media (hover: hover) and (pointer: fine) {
       .hand-card.playable:hover { transform: translate3d(0, -10px, 0); }
     }
-    .hand-card.ecart-idle { transform: translate3d(0, 4px, 0); }
-    .hand-card.ecart-idle::after { opacity: 0; }
+    .hand-card.discard-idle { transform: translate3d(0, 4px, 0); }
+    .hand-card.discard-idle::after { opacity: 0; }
 
-    /* === Revealed 6-Card Chien Display (Center of Felt, click to continue) === */
-    .chien-zone {
+    /* === Revealed Dog Display (Center of Felt, click to continue) === */
+    .dog-zone {
       position: absolute;
       left: 50%;
       top: 45%;
@@ -887,13 +889,13 @@
       z-index: 34;
       cursor: pointer;
     }
-    .chien-zone.visible { display: flex; }
-    .chien-cards-row {
+    .dog-zone.visible { display: flex; }
+    .dog-cards-row {
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .chien-hint-pill {
+    .dog-hint-pill {
       padding: 4px 13px;
       border-radius: 999px;
       background: rgba(0, 0, 0, 0.42);
@@ -903,10 +905,10 @@
       white-space: nowrap;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
       opacity: 0;
-      animation: chienPop 0.22s ease forwards;
+      animation: dogPop 0.22s ease forwards;
       animation-delay: 820ms;
     }
-    .chien-card {
+    .dog-card {
       height: clamp(118px, 42cqh, 186px);
       aspect-ratio: 1 / 1.77;
       margin-left: -24px;
@@ -916,21 +918,21 @@
       overflow: hidden;
       flex-shrink: 0;
       opacity: 0;
-      animation: chienPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: dogPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       animation-delay: calc(var(--i, 0) * 130ms);
     }
-    .chien-card:first-child { margin-left: 0; }
-    .chien-card .tarot-svg,
-    .chien-card img { width: 100%; height: 100%; display: block; border-radius: 7px; pointer-events: none; }
-    @keyframes chienPop {
+    .dog-card:first-child { margin-left: 0; }
+    .dog-card .tarot-svg,
+    .dog-card img { width: 100%; height: 100%; display: block; border-radius: 7px; pointer-events: none; }
+    @keyframes dogPop {
       from { opacity: 0; transform: translateY(-10px) scale(0.92); }
       to   { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .hand-card.selected-ecart {
+    .hand-card.selected-discard {
       transform: translate3d(0, -22px, 0) !important;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52);
     }
-    .hand-card.selected-ecart::after { opacity: 0 !important; }
+    .hand-card.selected-discard::after { opacity: 0 !important; }
 
     .hand-card.shake { animation: shakeCard 0.26s ease; }
     @keyframes shakeCard {
@@ -1140,7 +1142,7 @@
       overscroll-behavior: contain;
     }
     .wood-pane { display: none; flex-direction: column; gap: 10px; min-height: 100%; padding-bottom: 6px; }
-    .wood-pane[data-pane="donne"] { flex-shrink: 0; padding-bottom: 12px; }
+    .wood-pane[data-pane="result"] { flex-shrink: 0; padding-bottom: 12px; }
     .wood-pane.active { display: flex; }
     .sheet-head {
       display: grid;
@@ -2247,8 +2249,8 @@
       transition: none !important;
       animation: none !important;
     }
-    .app[data-anim="0"] .chien-card,
-    .app[data-anim="0"] .chien-hint-pill {
+    .app[data-anim="0"] .dog-card,
+    .app[data-anim="0"] .dog-hint-pill {
       opacity: 1 !important;
     }
     .app[data-anim="0"] .summary-overlay,
@@ -2319,59 +2321,59 @@
   <div class="app" id="app" data-mode="tarot_play" data-deck="tarot" data-felt="green" data-players="4">
     <div class="felt">
       <!-- Compass Seats (3, 4 & 5 player support) -->
-      <div class="seat seat-nord" id="seat-nord">
+      <div class="seat seat-north" id="seat-north">
         <div class="seat-row">
-          <div class="seat-label" id="label-nord">Nord</div>
-          <div class="dealer-chip" id="dealer-nord">D</div>
+          <div class="seat-label" id="label-north">North</div>
+          <div class="dealer-chip" id="dealer-north">D</div>
         </div>
-        <div id="pill-nord"></div>
+        <div id="pill-north"></div>
       </div>
 
-      <div class="seat seat-nord-est" id="seat-nord-est">
+      <div class="seat seat-north-east" id="seat-north-east">
         <div class="seat-row">
-          <div class="seat-label" id="label-nord-est">Nord-Est</div>
-          <div class="dealer-chip" id="dealer-nord-est">D</div>
+          <div class="seat-label" id="label-north-east">North-East</div>
+          <div class="dealer-chip" id="dealer-north-east">D</div>
         </div>
-        <div id="pill-nord-est"></div>
+        <div id="pill-north-east"></div>
       </div>
 
-      <div class="seat seat-nord-ouest" id="seat-nord-ouest">
+      <div class="seat seat-north-west" id="seat-north-west">
         <div class="seat-row">
-          <div class="seat-label" id="label-nord-ouest">Nord-Ouest</div>
-          <div class="dealer-chip" id="dealer-nord-ouest">D</div>
+          <div class="seat-label" id="label-north-west">North-West</div>
+          <div class="dealer-chip" id="dealer-north-west">D</div>
         </div>
-        <div id="pill-nord-ouest"></div>
+        <div id="pill-north-west"></div>
       </div>
 
-      <div class="seat seat-ouest" id="seat-ouest">
+      <div class="seat seat-west" id="seat-west">
         <div class="seat-row">
-          <div class="seat-label" id="label-ouest">Ouest</div>
-          <div class="dealer-chip" id="dealer-ouest">D</div>
+          <div class="seat-label" id="label-west">West</div>
+          <div class="dealer-chip" id="dealer-west">D</div>
         </div>
-        <div id="pill-ouest"></div>
+        <div id="pill-west"></div>
       </div>
 
-      <div class="seat seat-est" id="seat-est">
+      <div class="seat seat-east" id="seat-east">
         <div class="seat-row">
-          <div class="seat-label" id="label-est">Est</div>
-          <div class="dealer-chip" id="dealer-est">D</div>
+          <div class="seat-label" id="label-east">East</div>
+          <div class="dealer-chip" id="dealer-east">D</div>
         </div>
-        <div id="pill-est"></div>
+        <div id="pill-east"></div>
       </div>
 
-      <div class="seat seat-sud" id="seat-sud">
+      <div class="seat seat-south" id="seat-south">
         <div class="seat-row">
-          <div class="seat-label" id="label-sud">Sud</div>
-          <div class="dealer-chip" id="dealer-sud">D</div>
+          <div class="seat-label" id="label-south">South</div>
+          <div class="dealer-chip" id="dealer-south">D</div>
         </div>
-        <div id="pill-sud"></div>
+        <div id="pill-south"></div>
       </div>
 
       <!-- Central Trick -->
       <div class="trick-zone" id="trick-zone"></div>
 
-      <!-- Revealed Chien (6 cards staggered in center after Petite / Garde) -->
-      <div class="chien-zone" id="chien-zone" data-i18n-title="chien_title" title="Chien (cliquer pour continuer)"></div>
+      <!-- Revealed Dog (staggered in center after Small / Guard) -->
+      <div class="dog-zone" id="dog-zone" data-i18n-title="dog_title" title="Dog (click to continue)"></div>
 
       <!-- Floating Bidding Dock -->
       <div class="bid-dock" id="bid-dock">
@@ -2379,8 +2381,8 @@
         <div class="bid-pills-row" id="bid-choices"></div>
       </div>
 
-      <!-- Floating Écart Dock ("Faites votre écart" -> "Chelem | OK") -->
-      <div class="ecart-dock" id="ecart-dock"></div>
+      <!-- Floating Discard Dock ("Make your discard" -> "Slam | OK") -->
+      <div class="discard-dock" id="discard-dock"></div>
 
       <!-- Turn Prompt (only shown after 30s inactivity or warn) -->
       <div class="turn-pill" id="turn-pill" style="display:none"></div>
@@ -2401,33 +2403,33 @@
         <div class="wood-panel">
           <div class="wood-nav">
             <div class="wood-tabs" id="wood-tabs">
-              <button class="wood-tab active" data-tab="donne" data-i18n="tab_result">Résultat</button>
+              <button class="wood-tab active" data-tab="result" data-i18n="tab_result">Result</button>
               <button class="wood-tab" data-tab="scores" data-i18n="tab_scores">Scores</button>
               <button class="wood-tab" data-tab="stats" data-i18n="tab_stats">Stats</button>
               <button class="wood-tab" data-tab="options" data-i18n="tab_options">Options</button>
             </div>
             <button class="wood-continue" id="wood-close-btn">
               <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.2 2.2 13.6 8l-9.4 5.8z"/></svg>
-              <span data-i18n="btn_continue">Continuer</span>
+              <span data-i18n="btn_continue">Continue</span>
             </button>
           </div>
 
           <div class="wood-sheet">
-            <!-- Tab 1: Résultat / Donne -->
-            <div class="wood-pane active" data-pane="donne">
+            <!-- Tab 1: Result / Deal -->
+            <div class="wood-pane active" data-pane="result">
               <div class="sheet-head">
                 <div class="sheet-head-left">
-                  <div class="mode-switch" role="tablist" data-i18n-aria="view_label" aria-label="Vue">
-                    <button type="button" class="mode-switch-btn active" data-view="real" data-i18n="view_game">Partie</button>
-                    <button type="button" class="mode-switch-btn" data-view="duplicate" data-i18n="view_duplicate">Duplicate IA</button>
+                  <div class="mode-switch" role="tablist" data-i18n-aria="view_label" aria-label="View">
+                    <button type="button" class="mode-switch-btn active" data-view="game" data-i18n="view_game">Game</button>
+                    <button type="button" class="mode-switch-btn" data-view="duplicate" data-i18n="view_duplicate">AI Duplicate</button>
                   </div>
                 </div>
-                <h3 class="sheet-title" id="result-sheet-title" data-i18n="tab_result">Résultat</h3>
+                <h3 class="sheet-title" id="result-sheet-title" data-i18n="tab_result">Result</h3>
                 <div class="sheet-head-right">
-                  <button type="button" class="share-icon-btn" id="btn-share-result" data-i18n-title="btn_share" data-i18n-aria="btn_share" title="Partager" aria-label="Partager">
+                  <button type="button" class="share-icon-btn" id="btn-share-result" data-i18n-title="btn_share" data-i18n-aria="btn_share" title="Share" aria-label="Share">
                     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 9.2 9.2 6.8"/><path d="M5.6 6.4 4.1 7.9a2.8 2.8 0 0 0 4 4l1.5-1.5"/><path d="M10.4 9.6 11.9 8.1a2.8 2.8 0 0 0-4-4L6.4 5.6"/></svg>
                   </button>
-                  <button type="button" class="replay-pill-btn" id="summary-replay-btn" data-i18n="btn_replay_deal">Rejouer la donne</button>
+                  <button type="button" class="replay-pill-btn" id="summary-replay-btn" data-i18n="btn_replay_deal">Replay Deal</button>
                 </div>
               </div>
               <div class="ref-table-wrap" id="result-table-wrap"></div>
@@ -2438,9 +2440,9 @@
             <div class="wood-pane" data-pane="scores">
               <div class="sheet-head">
                 <div class="sheet-head-left">
-                  <div class="mode-switch" role="tablist" data-i18n-aria="view_label" aria-label="Vue">
-                    <button type="button" class="mode-switch-btn active" data-view="real" data-i18n="view_game">Partie</button>
-                    <button type="button" class="mode-switch-btn" data-view="duplicate" data-i18n="view_duplicate">Duplicate IA</button>
+                  <div class="mode-switch" role="tablist" data-i18n-aria="view_label" aria-label="View">
+                    <button type="button" class="mode-switch-btn active" data-view="game" data-i18n="view_game">Game</button>
+                    <button type="button" class="mode-switch-btn" data-view="duplicate" data-i18n="view_duplicate">AI Duplicate</button>
                   </div>
                 </div>
                 <h3 class="sheet-title" data-i18n="tab_scores">Scores</h3>
@@ -2781,8 +2783,8 @@
         install_and_2: "Sélectionnez <strong>« Installer l'application »</strong>.",
         install_and_3: "Lancez l'icône <strong>Tarot</strong> en mode paysage.",
         install_note: "Mode aperçu bureau : ajoutez <code>?preview=1</code> à l'URL.",
-        chien_title: "Chien (cliquer pour continuer)",
-        chien_click_hint: "Cliquer pour continuer",
+        dog_title: "Chien (cliquer pour continuer)",
+        dog_click_hint: "Cliquer pour continuer",
         panel_scores: "Panneau Scores",
         tab_result: "Résultat",
         tab_scores: "Scores",
@@ -2896,8 +2898,8 @@
         deal_tricks: "Plis de la donne",
         trick_num: "Pli #{n}",
         no_tricks: "Aucun pli joué",
-        chien: "Chien",
-        ecart: "Écart",
+        dog: "Chien",
+        discard: "Écart",
         deal_hands: "Mains de la donne",
         cards_count: "{n} cartes",
         tricks_count_one: "{n} pli",
@@ -2922,7 +2924,8 @@
         stats_finished: "Terminée",
         stats_dup_vs_ai: "Duplicate vs IA : {val}",
         stats_confirm_clear: "Effacer tout l'historique des parties ?",
-        deck_sub_classique: "Tarot Français",
+        deck_name_classic: "Classique",
+        deck_sub_classic: "Tarot Français",
         deck_sub_constructiv: "Avant-Garde",
         deck_sub_justtype: "Typo Géante",
         deck_sub_moma: "Igarashi / Mod",
@@ -2946,8 +2949,8 @@
         install_and_2: "Select <strong>“Install app”</strong>.",
         install_and_3: "Launch the <strong>Tarot</strong> icon in landscape mode.",
         install_note: "Desktop preview mode: add <code>?preview=1</code> to the URL.",
-        chien_title: "Dog (click to continue)",
-        chien_click_hint: "Click to continue",
+        dog_title: "Dog (click to continue)",
+        dog_click_hint: "Click to continue",
         panel_scores: "Scores Panel",
         tab_result: "Result",
         tab_scores: "Scores",
@@ -3061,8 +3064,8 @@
         deal_tricks: "Deal Tricks",
         trick_num: "Trick #{n}",
         no_tricks: "No tricks played",
-        chien: "Dog",
-        ecart: "Discard",
+        dog: "Dog",
+        discard: "Discard",
         deal_hands: "Initial Hands",
         cards_count: "{n} cards",
         tricks_count_one: "{n} trick",
@@ -3087,7 +3090,8 @@
         stats_finished: "Finished",
         stats_dup_vs_ai: "Duplicate vs AI: {val}",
         stats_confirm_clear: "Clear all match history?",
-        deck_sub_classique: "French Tarot",
+        deck_name_classic: "Classic",
+        deck_sub_classic: "French Tarot",
         deck_sub_constructiv: "Avant-Garde",
         deck_sub_justtype: "Giant Type",
         deck_sub_moma: "Igarashi / Mod",
@@ -3180,9 +3184,9 @@
     // ============================================================
     // Anti-clockwise French Tarot order (FFT) for 3, 4, and 5 players
     const SEATS_BY_COUNT = {
-      3: ["sud", "est", "ouest"],
-      4: ["sud", "est", "nord", "ouest"],
-      5: ["sud", "est", "nord-est", "nord-ouest", "ouest"],
+      3: ["south", "east", "west"],
+      4: ["south", "east", "north", "west"],
+      5: ["south", "east", "north-east", "north-west", "west"],
     };
     const COMPASS_LABELS_BY_LANG = {
       fr: {
@@ -3196,7 +3200,7 @@
         5: ["South", "East", "North-East", "North-West", "West"],
       },
     };
-    const ALL_SEAT_KEYS = ["sud", "est", "nord", "nord-est", "nord-ouest", "ouest"];
+    const ALL_SEAT_KEYS = ["south", "east", "north", "north-east", "north-west", "west"];
     const DEFAULT_COMPASS_SET = new Set([
       "Sud", "Est", "Nord", "Ouest", "Nord-Est", "Nord-Ouest",
       "South", "East", "North", "West", "North-East", "North-West",
@@ -3229,17 +3233,20 @@
     const VALID_FELTS = new Set(["green", "blue", "burgundy"]);
     const VALID_DIFFS = new Set(["novice", "normal", "expert", "master"]);
     const VALID_STATS_FILTERS = new Set(["all", "3", "4", "5"]);
-    const TAB_TO_URL_PANEL = { donne: "result", scores: "scores", stats: "stats", options: "options" };
-    const URL_PANEL_TO_TAB = { result: "donne", donne: "donne", scores: "scores", stats: "stats", options: "options" };
+    const VALID_TABS = new Set(["result", "scores", "stats", "options"]);
+    function normalizePanelTab(raw) {
+      if (raw === "donne") return "result";
+      return VALID_TABS.has(raw) ? raw : null;
+    }
 
     const rawSpeed = params.get("speed") || "normal";
     const speedParam = VALID_SPEEDS.has(rawSpeed) ? rawSpeed : "normal";
     const SPEEDS = {
-      slow:   { step: 650, ecart: 420, trickHold: 1100, chienHold: 3000, summaryHold: 2600 },
-      normal: { step: 340, ecart: 260, trickHold: 720,  chienHold: 2600, summaryHold: 1900 },
-      fast:   { step: 140, ecart: 140, trickHold: 380,  chienHold: 1400, summaryHold: 1300 },
-      turbo:  { step: 38,  ecart: 35,  trickHold: 120,  chienHold: 220,  summaryHold: 1050 },
-      x100:   { step: 0,   ecart: 0,   trickHold: 16,   chienHold: 16,   summaryHold: 16   },
+      slow:   { step: 650, discard: 420, trickHold: 1100, dogHold: 3000, summaryHold: 2600 },
+      normal: { step: 340, discard: 260, trickHold: 720,  dogHold: 2600, summaryHold: 1900 },
+      fast:   { step: 140, discard: 140, trickHold: 380,  dogHold: 1400, summaryHold: 1300 },
+      turbo:  { step: 38,  discard: 35,  trickHold: 120,  dogHold: 220,  summaryHold: 1050 },
+      x100:   { step: 0,   discard: 0,   trickHold: 16,   dogHold: 16,   summaryHold: 16   },
     };
     const timing = SPEEDS[speedParam] || SPEEDS.normal;
 
@@ -3254,9 +3261,14 @@
     const stopAfterRound = Number.isFinite(parsedStop) && parsedStop > 0 ? Math.floor(parsedStop) : 0;
     const urlFeltOverride = params.get("felt") && VALID_FELTS.has(params.get("felt")) ? params.get("felt") : null;
     const initialFelt = urlFeltOverride || (() => { try { const v = localStorage.getItem("tarot_felt"); return VALID_FELTS.has(v) ? v : null; } catch { return null; } })() || "green";
-    const defaultDeck = window.TarotCards?.DEFAULT_THEME || "classique";
-    const urlDeckOverride = params.get("deck") && window.TarotCards?.THEMES.some(t => t.id === params.get("deck")) ? params.get("deck") : null;
-    const initialDeck = urlDeckOverride || (() => { try { return localStorage.getItem("tarot_deck"); } catch { return null; } })() || defaultDeck;
+    const defaultDeck = window.TarotCards?.DEFAULT_THEME || "classic";
+    const normalizeDeckParam = (raw) => {
+      if (!raw) return null;
+      const mapped = raw === "classique" ? "classic" : raw;
+      return window.TarotCards?.THEMES.some(t => t.id === mapped) ? mapped : null;
+    };
+    const urlDeckOverride = normalizeDeckParam(params.get("deck"));
+    const initialDeck = urlDeckOverride || normalizeDeckParam((() => { try { return localStorage.getItem("tarot_deck"); } catch { return null; } })()) || defaultDeck;
     const rawDiff = params.get("difficulty") || params.get("level") || (() => { try { return localStorage.getItem("tarot_difficulty"); } catch { return null; } })() || "normal";
     const initialDifficulty = VALID_DIFFS.has(rawDiff) ? rawDiff : "normal";
     const initialNumPlayers = (() => {
@@ -3275,8 +3287,8 @@
       if (urlHintsOverride !== null) return urlHintsOverride === "1";
       try { return localStorage.getItem("tarot_hints") !== "0"; } catch { return true; }
     })();
-    const initialViewMode = params.get("view") === "duplicate" ? "duplicate" : "real";
-    const initialPanelTab = URL_PANEL_TO_TAB[params.get("panel") || ""] || null;
+    const initialViewMode = params.get("view") === "duplicate" ? "duplicate" : "game";
+    const initialPanelTab = normalizePanelTab(params.get("panel") || "");
     const rawStatsFilter = params.get("statsFilter") || "all";
     const initialStatsFilter = VALID_STATS_FILTERS.has(rawStatsFilter) ? rawStatsFilter : "all";
     const initialStatsMatchId = (params.get("match") || "").trim() || null;
@@ -3303,7 +3315,7 @@
       mode: urlTableParam ? "shared" : "solo",
       tableId: urlTableParam || "",
       wsConnectedOnce: false,
-      viewMode: initialViewMode, // "real" | "duplicate" (always available toggle!)
+      viewMode: initialViewMode, // "game" | "duplicate" (always available toggle!)
       ws: null,
       reconnectTimer: null,
       sessionId: null,
@@ -3315,12 +3327,12 @@
       showHints: initialShowHints,
       busy: false,
       showingTrickHold: null,
-      showingChien: null,
-      chienDismissResolve: null,
+      showingDog: null,
+      dogDismissResolve: null,
       showingSummary: null,
       recordingFinished: false,
       timer: null,
-      selectedEcartIds: [],
+      selectedDiscardIds: [],
       cardTheme: initialDeck,
       difficulty: initialDifficulty,
       numPlayers: initialNumPlayers,
@@ -3334,17 +3346,17 @@
     const appEl = document.getElementById("app");
     const handEl = document.getElementById("hand");
     const trickEl = document.getElementById("trick-zone");
-    const chienEl = document.getElementById("chien-zone");
+    const dogEl = document.getElementById("dog-zone");
     const turnPill = document.getElementById("turn-pill");
     const bidDock = document.getElementById("bid-dock");
     const bidChoices = document.getElementById("bid-choices");
-    const ecartDock = document.getElementById("ecart-dock");
+    const discardDock = document.getElementById("discard-dock");
     const btnAutoplay = document.getElementById("btn-autoplay");
     const woodDrawer = document.getElementById("wood-drawer");
     const woodToggle = document.getElementById("wood-toggle");
     const woodBackdrop = document.getElementById("wood-backdrop");
     let woodDirty = true;
-    let activeWoodTab = initialPanelTab || "donne";
+    let activeWoodTab = initialPanelTab || "result";
     let isApplyingPopstate = false;
 
     function syncUrlState({ push = false } = {}) {
@@ -3377,7 +3389,7 @@
 
         const isPanelOpen = !woodDrawer.classList.contains("collapsed");
         if (isPanelOpen) {
-          next.set("panel", TAB_TO_URL_PANEL[activeWoodTab] || "result");
+          next.set("panel", activeWoodTab || "result");
         }
         if (ui.viewMode === "duplicate") next.set("view", "duplicate");
         if (isPanelOpen && activeWoodTab === "stats") {
@@ -3434,7 +3446,7 @@
     // Persistent DOM caches to eliminate flicker and animation replays across renders
     const trickCardNodes = new Map();
     const handCardNodes = new Map();
-    const ecartSlotNodes = [];
+    const discardSlotNodes = [];
     const scoreRowNodes = [];
     let handLayoutMode = null; // "one" | "two"
     let handRowTopEl = null;
@@ -3442,7 +3454,7 @@
     let lastAutoPlayIconState = null;
     let lastBidKey = "";
     let lastSummaryKey = "";
-    let lastChienRenderKey = "";
+    let lastDogRenderKey = "";
 
     function applyFelt(felt) {
       appEl.dataset.felt = felt;
@@ -3472,20 +3484,21 @@
           node.dataset.deckTheme = key;
         }
       }
-      for (const slot of ecartSlotNodes) {
+      for (const slot of discardSlotNodes) {
         if (slot._card && slot.dataset.deckTheme !== key) {
           slot.innerHTML = renderCardFaceHtml(slot._card);
           slot.dataset.deckTheme = key;
         }
       }
-      if (ui.showingChien) {
-        renderChien(ui.showingChien, !ui.autoPlay);
+      if (ui.showingDog) {
+        renderDog(ui.showingDog, !ui.autoPlay);
       }
     }
 
     function applyCardTheme(themeId) {
-      const fallback = window.TarotCards?.DEFAULT_THEME || "classique";
-      const valid = window.TarotCards?.THEMES.some(t => t.id === themeId) ? themeId : fallback;
+      const valid = window.TarotCards?.normalizeThemeId
+        ? window.TarotCards.normalizeThemeId(themeId)
+        : (themeId === "classique" ? "classic" : (themeId || "classic"));
       ui.cardTheme = valid;
       appEl.dataset.deck = valid;
       try { localStorage.setItem("tarot_deck", valid); } catch {}
@@ -3529,13 +3542,14 @@
       box.innerHTML = "";
       const frag = document.createDocumentFragment();
       for (const theme of window.TarotCards.THEMES) {
+        const nameText = theme.id === "classic" ? t("deck_name_classic") : theme.label;
         const subText = t(`deck_sub_${theme.id}`) || theme.sub;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "deck-opt" + (theme.id === ui.cardTheme ? " active" : "");
         btn.dataset.deck = theme.id;
-        btn.title = `${theme.label} — ${subText}`;
-        btn.innerHTML = `${window.TarotCards.renderThemePreviewHtml(theme.id, ui.lang)}<span class="deck-opt-name">${theme.label}</span><span class="deck-opt-sub">${subText}</span>`;
+        btn.title = `${nameText} — ${subText}`;
+        btn.innerHTML = `${window.TarotCards.renderThemePreviewHtml(theme.id, ui.lang)}<span class="deck-opt-name">${nameText}</span><span class="deck-opt-sub">${subText}</span>`;
         btn.onclick = () => applyCardTheme(theme.id);
         frag.appendChild(btn);
       }
@@ -3577,8 +3591,8 @@
       lastAutoPlayIconState = null;
       lastBidKey = "";
       lastSummaryKey = "";
-      lastChienRenderKey = "";
-      ecartDock.dataset.modeKey = "";
+      lastDogRenderKey = "";
+      discardDock.dataset.modeKey = "";
       turnPill.dataset.waitKey = "";
       if (typeof syncTableJoinUi === "function") syncTableJoinUi();
       if (ui.snap) {
@@ -3735,7 +3749,7 @@
       return exposedStep < cardW * 0.60;
     }
 
-    function getOrCreateHandCardEl(card, isEcartMode, showHintState, isPlayable, isSelectedEcart, onTap) {
+    function getOrCreateHandCardEl(card, isDiscardMode, showHintState, isPlayable, isSelectedDiscard, onTap) {
       let entry = handCardNodes.get(card.id);
       if (!entry) {
         const div = document.createElement("div");
@@ -3753,20 +3767,20 @@
           entry.el.dataset.deckTheme = cardRenderKey();
         }
       }
-      if (isEcartMode) {
+      if (isDiscardMode) {
         entry.el.classList.remove("playable");
-        entry.el.classList.toggle("selected-ecart", isSelectedEcart);
-        entry.el.classList.toggle("ecart-idle", isPlayable && !isSelectedEcart);
+        entry.el.classList.toggle("selected-discard", isSelectedDiscard);
+        entry.el.classList.toggle("discard-idle", isPlayable && !isSelectedDiscard);
         entry.el.classList.toggle("unplayable", !isPlayable);
       } else {
-        entry.el.classList.remove("selected-ecart", "ecart-idle");
+        entry.el.classList.remove("selected-discard", "discard-idle");
         entry.el.classList.toggle("playable", showHintState && isPlayable);
         entry.el.classList.toggle("unplayable", showHintState && !isPlayable);
       }
       return entry.el;
     }
 
-    function reconcileHand(cards, useTwoRows, isEcartMode, showHintState, isPlayableFn, onTap, selectedSet = null) {
+    function reconcileHand(cards, useTwoRows, isDiscardMode, showHintState, isPlayableFn, onTap, selectedSet = null) {
       const keepIds = new Set(cards.map(c => c.id));
       for (const [id, entry] of handCardNodes.entries()) {
         if (!keepIds.has(id)) {
@@ -3803,14 +3817,14 @@
       if (useTwoRows) {
         handLayoutMode = "two";
         const split = Math.ceil(cards.length / 2);
-        const topNodes = cards.slice(0, split).map(c => getOrCreateHandCardEl(c, isEcartMode, showHintState, isPlayableFn(c), Boolean(selectedSet && selectedSet.has(c.id)), onTap));
-        const bottomNodes = cards.slice(split).map(c => getOrCreateHandCardEl(c, isEcartMode, showHintState, isPlayableFn(c), Boolean(selectedSet && selectedSet.has(c.id)), onTap));
+        const topNodes = cards.slice(0, split).map(c => getOrCreateHandCardEl(c, isDiscardMode, showHintState, isPlayableFn(c), Boolean(selectedSet && selectedSet.has(c.id)), onTap));
+        const bottomNodes = cards.slice(split).map(c => getOrCreateHandCardEl(c, isDiscardMode, showHintState, isPlayableFn(c), Boolean(selectedSet && selectedSet.has(c.id)), onTap));
         reconcileChildren(handRowTopEl, topNodes);
         reconcileChildren(handRowBottomEl, bottomNodes);
         reconcileChildren(handEl, [handRowTopEl, handRowBottomEl]);
       } else {
         handLayoutMode = "one";
-        const nodes = cards.map(c => getOrCreateHandCardEl(c, isEcartMode, showHintState, isPlayableFn(c), Boolean(selectedSet && selectedSet.has(c.id)), onTap));
+        const nodes = cards.map(c => getOrCreateHandCardEl(c, isDiscardMode, showHintState, isPlayableFn(c), Boolean(selectedSet && selectedSet.has(c.id)), onTap));
         reconcileChildren(handRowBottomEl, nodes);
         reconcileChildren(handEl, [handRowBottomEl]);
       }
@@ -4183,7 +4197,7 @@
     }
 
     function setSummaryViewMode(mode, { syncUrl = true } = {}) {
-      ui.viewMode = mode === "duplicate" ? "duplicate" : "real";
+      ui.viewMode = mode === "duplicate" ? "duplicate" : "game";
       document.querySelectorAll(".mode-switch-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.view === ui.viewMode);
       });
@@ -4278,20 +4292,20 @@
       }
 
       // 2. Fin de donne / Fin de partie : Chien, Écart, Mains de la donne et Plis de la donne
-      const chien = Array.isArray(sum.initialChien) ? sum.initialChien : [];
-      const ecart = Array.isArray(sum.ecartCards) ? sum.ecartCards : [];
-      if (chien.length > 0) {
+      const dog = Array.isArray(sum.initialChien) ? sum.initialChien : [];
+      const discard = Array.isArray(sum.ecartCards) ? sum.ecartCards : [];
+      if (dog.length > 0) {
         parts.push(`
           <div class="extra-box">
-            <div class="extra-head"><span>${t("chien")}</span><span class="extra-count-pill">${t("cards_count", { n: chien.length })}</span></div>
-            <div class="mini-card-strip">${chien.map((c) => `<div class="mini-card">${renderCardFaceHtml(c)}</div>`).join("")}</div>
+            <div class="extra-head"><span>${t("dog")}</span><span class="extra-count-pill">${t("cards_count", { n: dog.length })}</span></div>
+            <div class="mini-card-strip">${dog.map((c) => `<div class="mini-card">${renderCardFaceHtml(c)}</div>`).join("")}</div>
           </div>`);
       }
-      if (ecart.length > 0) {
+      if (discard.length > 0) {
         parts.push(`
           <div class="extra-box">
-            <div class="extra-head"><span>${t("ecart")}</span><span class="extra-count-pill">${t("cards_count", { n: ecart.length })}</span></div>
-            <div class="mini-card-strip">${ecart.map((c) => `<div class="mini-card">${renderCardFaceHtml(c)}</div>`).join("")}</div>
+            <div class="extra-head"><span>${t("discard")}</span><span class="extra-count-pill">${t("cards_count", { n: discard.length })}</span></div>
+            <div class="mini-card-strip">${discard.map((c) => `<div class="mini-card">${renderCardFaceHtml(c)}</div>`).join("")}</div>
           </div>`);
       }
 
@@ -4575,48 +4589,48 @@
     window.addEventListener("pointerdown", resetIdleActivity, { passive: true });
     window.addEventListener("keydown", resetIdleActivity, { passive: true });
 
-    function dismissChienEarly() {
+    function dismissDogEarly() {
       if (ui.mode === "shared") {
         sendWs({ type: "dismiss_chien" });
         return;
       }
-      if (ui.chienDismissResolve) {
-        const fn = ui.chienDismissResolve;
-        ui.chienDismissResolve = null;
+      if (ui.dogDismissResolve) {
+        const fn = ui.dogDismissResolve;
+        ui.dogDismissResolve = null;
         fn();
       }
     }
-    chienEl.onclick = dismissChienEarly;
+    dogEl.onclick = dismissDogEarly;
 
-    function renderChien(cards, showClickHint) {
+    function renderDog(cards, showClickHint) {
       if (!cards || cards.length === 0) {
-        if (lastChienRenderKey !== "") {
-          lastChienRenderKey = "";
-          chienEl.classList.remove("visible");
-          chienEl.innerHTML = "";
+        if (lastDogRenderKey !== "") {
+          lastDogRenderKey = "";
+          dogEl.classList.remove("visible");
+          dogEl.innerHTML = "";
         }
         return;
       }
       const key = `${ui.lang}:${ui.cardTheme}:${showClickHint ? 1 : 0}:${cards.map(c => c.id).join(",")}`;
-      chienEl.classList.add("visible");
-      if (lastChienRenderKey === key) return;
-      lastChienRenderKey = key;
-      chienEl.innerHTML = "";
+      dogEl.classList.add("visible");
+      if (lastDogRenderKey === key) return;
+      lastDogRenderKey = key;
+      dogEl.innerHTML = "";
       const row = document.createElement("div");
-      row.className = "chien-cards-row";
+      row.className = "dog-cards-row";
       cards.forEach((c, idx) => {
         const div = document.createElement("div");
-        div.className = "chien-card";
+        div.className = "dog-card";
         div.style.setProperty("--i", String(idx));
         div.innerHTML = renderCardFaceHtml(c);
         row.appendChild(div);
       });
-      chienEl.appendChild(row);
+      dogEl.appendChild(row);
       if (showClickHint) {
         const hint = document.createElement("div");
-        hint.className = "chien-hint-pill";
-        hint.textContent = t("chien_click_hint");
-        chienEl.appendChild(hint);
+        hint.className = "dog-hint-pill";
+        hint.textContent = t("dog_click_hint");
+        dogEl.appendChild(hint);
       }
     }
 
@@ -4631,15 +4645,15 @@
       const perspective = typeof s.perspectiveSeat === "number" ? s.perspectiveSeat : (mySeat ?? 0);
       const isMyTurn = mySeat !== null && s.currentPlayer === mySeat;
       const activeTrickHold = ui.mode === "shared" ? s.justCompletedTrick : ui.showingTrickHold;
-      const activeChien = ui.mode === "shared" ? s.revealedChien : ui.showingChien;
-      const isChienShown = Array.isArray(activeChien) && activeChien.length > 0;
+      const activeDog = ui.mode === "shared" ? s.revealedChien : ui.showingDog;
+      const isDogShown = Array.isArray(activeDog) && activeDog.length > 0;
       const activeSummary = ui.mode === "shared" ? s.roundSummary : ui.showingSummary;
       const myAutoPlay = ui.mode === "shared" ? Boolean(s.myAutoPlay) : ui.autoPlay;
 
-      renderChien(isChienShown ? activeChien : null, !myAutoPlay);
+      renderDog(isDogShown ? activeDog : null, !myAutoPlay);
 
-      const isMyEcart = s.phase === "discard" && isMyTurn && !activeSummary && !isChienShown;
-      appEl.dataset.mode = isMyEcart ? "tarot_ecart" : "tarot_play";
+      const isMyDiscard = s.phase === "discard" && isMyTurn && !activeSummary && !isDogShown;
+      appEl.dataset.mode = isMyDiscard ? "tarot_discard" : "tarot_play";
       btnAutoplay.classList.toggle("active", myAutoPlay);
       if (lastAutoPlayIconState !== `${myAutoPlay}:${ui.lang}`) {
         lastAutoPlayIconState = `${myAutoPlay}:${ui.lang}`;
@@ -4650,7 +4664,7 @@
       if (activeSummary) {
         if (!lastHadSummary) {
           lastHadSummary = true;
-          setWoodTab("donne");
+          setWoodTab("result");
           setWoodOpen(true);
         }
       } else if (lastHadSummary) {
@@ -4713,71 +4727,71 @@
         renderPill(seatKey, pillText, isPassPill);
       });
 
-      // === MODE 1: MY ÉCART (lift selected cards + "Faites votre écart" -> "Chelem | OK") ===
-      if (isMyEcart) {
+      // === MODE 1: MY DISCARD (lift selected cards + "Make your discard" -> "Slam | OK") ===
+      if (isMyDiscard) {
         bidDock.classList.remove("visible");
         lastBidKey = "";
         renderTrick([], null);
         appEl.dataset.twoRows = "1";
         ui.lastTwoRows = true;
 
-        // Keep only card IDs still present & écartable in hand
+        // Keep only card IDs still present & discardable in hand
         const handMap = new Map(s.southHand.map(c => [c.id, c]));
-        ui.selectedEcartIds = ui.selectedEcartIds.filter(id => {
+        ui.selectedDiscardIds = ui.selectedDiscardIds.filter(id => {
           const c = handMap.get(id);
           return c && c.playable;
         });
         const needed = Math.max(0, s.chienSize - (s.ecartCount ?? s.ecartCards.length));
-        if (ui.selectedEcartIds.length > needed) {
-          ui.selectedEcartIds = ui.selectedEcartIds.slice(0, needed);
+        if (ui.selectedDiscardIds.length > needed) {
+          ui.selectedDiscardIds = ui.selectedDiscardIds.slice(0, needed);
         }
-        const selectedSet = new Set(ui.selectedEcartIds);
+        const selectedSet = new Set(ui.selectedDiscardIds);
 
         turnPill.style.display = "none";
 
         if (!myAutoPlay) {
-          ecartDock.classList.add("visible");
-          const isReady = ui.selectedEcartIds.length === needed && needed > 0;
-          const ecartDockKey = isReady ? "ready" : "prompt";
-          if (ecartDock.dataset.modeKey !== ecartDockKey) {
-            ecartDock.dataset.modeKey = ecartDockKey;
-            ecartDock.innerHTML = "";
+          discardDock.classList.add("visible");
+          const isReady = ui.selectedDiscardIds.length === needed && needed > 0;
+          const discardDockKey = isReady ? "ready" : "prompt";
+          if (discardDock.dataset.modeKey !== discardDockKey) {
+            discardDock.dataset.modeKey = discardDockKey;
+            discardDock.innerHTML = "";
             if (isReady) {
-              const submitEcart = (declareChelem = false) => {
-                if (ui.busy || ui.selectedEcartIds.length !== needed) return;
-                const actions = ui.selectedEcartIds.map((cardId, idx, arr) => (
+              const submitDiscard = (declareChelem = false) => {
+                if (ui.busy || ui.selectedDiscardIds.length !== needed) return;
+                const actions = ui.selectedDiscardIds.map((cardId, idx, arr) => (
                   declareChelem && idx === arr.length - 1
                     ? { type: "discard_card", cardId, declareChelem: true }
                     : { type: "discard_card", cardId }
                 ));
-                ui.selectedEcartIds = [];
+                ui.selectedDiscardIds = [];
                 sendHumanActions(actions);
               };
-              const btnChelem = document.createElement("button");
-              btnChelem.className = "bid-choice";
-              btnChelem.textContent = t("bid_chelem");
-              btnChelem.onclick = () => submitEcart(true);
+              const btnSlam = document.createElement("button");
+              btnSlam.className = "bid-choice";
+              btnSlam.textContent = t("bid_chelem");
+              btnSlam.onclick = () => submitDiscard(true);
 
               const btnOk = document.createElement("button");
               btnOk.className = "bid-choice";
               btnOk.textContent = "OK";
-              btnOk.onclick = () => submitEcart(false);
+              btnOk.onclick = () => submitDiscard(false);
 
-              ecartDock.appendChild(btnChelem);
-              ecartDock.appendChild(btnOk);
+              discardDock.appendChild(btnSlam);
+              discardDock.appendChild(btnOk);
             } else {
               const prompt = document.createElement("div");
-              prompt.className = "ecart-prompt-pill";
+              prompt.className = "discard-prompt-pill";
               prompt.textContent = t("make_discard");
-              ecartDock.appendChild(prompt);
+              discardDock.appendChild(prompt);
             }
           }
         } else {
-          ecartDock.classList.remove("visible");
-          ecartDock.dataset.modeKey = "";
+          discardDock.classList.remove("visible");
+          discardDock.dataset.modeKey = "";
         }
 
-        const onEcartTap = (cardEl, c) => {
+        const onDiscardTap = (cardEl, c) => {
           if (myAutoPlay || ui.busy) return;
           if (!c.playable) {
             cardEl.classList.remove("shake");
@@ -4789,25 +4803,25 @@
           clearTimeout(warnPillTimer);
           warnPillTimer = null;
           if (selectedSet.has(c.id)) {
-            ui.selectedEcartIds = ui.selectedEcartIds.filter(id => id !== c.id);
-          } else if (ui.selectedEcartIds.length < needed) {
-            ui.selectedEcartIds = [...ui.selectedEcartIds, c.id];
+            ui.selectedDiscardIds = ui.selectedDiscardIds.filter(id => id !== c.id);
+          } else if (ui.selectedDiscardIds.length < needed) {
+            ui.selectedDiscardIds = [...ui.selectedDiscardIds, c.id];
           }
           render();
         };
 
-        reconcileHand(s.southHand, true, true, ui.showHints, (c) => c.playable, onEcartTap, selectedSet);
+        reconcileHand(s.southHand, true, true, ui.showHints, (c) => c.playable, onDiscardTap, selectedSet);
         syncDebugHook();
         return;
       }
 
-      // Not in my écart -> clear selection & hide écart dock
-      ui.selectedEcartIds = [];
-      ecartDock.classList.remove("visible");
-      ecartDock.dataset.modeKey = "";
+      // Not in my discard -> clear selection & hide discard dock
+      ui.selectedDiscardIds = [];
+      discardDock.classList.remove("visible");
+      discardDock.dataset.modeKey = "";
 
       // === MODE 2: BIDDING & PLAY ===
-      if (isChienShown) {
+      if (isDogShown) {
         renderTrick([], null);
       } else if (activeTrickHold) {
         renderTrick(activeTrickHold.cards, activeTrickHold.winnerId);
@@ -4816,7 +4830,7 @@
       }
 
       // Bidding OR 5-player Call King dock when it is my turn
-      const showBidDock = (s.phase === "bidding" || s.phase === "call_king") && isMyTurn && !activeSummary && !isChienShown;
+      const showBidDock = (s.phase === "bidding" || s.phase === "call_king") && isMyTurn && !activeSummary && !isDogShown;
       bidDock.classList.toggle("visible", showBidDock);
       // If waiting for ANOTHER connected human (e.g. an idle PC tab while on mobile), show clear pill + 1-tap IA handover
       const waitingOtherHuman =
@@ -4947,18 +4961,18 @@
       }
 
       // Player's own hand (auto 2 rows when card count would cause misstaps, 1 row otherwise)
-      const chienIdSet = isChienShown ? new Set(activeChien.map(c => c.id)) : null;
+      const dogIdSet = isDogShown ? new Set(activeDog.map(c => c.id)) : null;
       const myCards = isHoldLastTrick
         ? []
-        : chienIdSet
-          ? s.southHand.filter(c => !chienIdSet.has(c.id))
+        : dogIdSet
+          ? s.southHand.filter(c => !dogIdSet.has(c.id))
           : s.southHand;
       const useTwoRows = shouldUseTwoRows(myCards.length);
       appEl.dataset.twoRows = useTwoRows ? "1" : "0";
       ui.lastTwoRows = useTwoRows;
 
       const onPlayTap = (cardEl, c) => {
-        if (myAutoPlay || ui.busy || s.phase !== "play" || !isMyTurn || activeTrickHold || isChienShown) return;
+        if (myAutoPlay || ui.busy || s.phase !== "play" || !isMyTurn || activeTrickHold || isDogShown) return;
         if (!c.playable) {
           cardEl.classList.remove("shake");
           void cardEl.offsetWidth;
@@ -4971,8 +4985,8 @@
         sendHumanAction({ type: "play_card", cardId: c.id });
       };
 
-      const showPlayHints = ui.showHints && s.phase !== "bidding" && !isChienShown;
-      const canPlayNow = s.phase === "play" && isMyTurn && !myAutoPlay && !activeTrickHold && !isChienShown;
+      const showPlayHints = ui.showHints && s.phase !== "bidding" && !isDogShown;
+      const canPlayNow = s.phase === "play" && isMyTurn && !myAutoPlay && !activeTrickHold && !isDogShown;
       reconcileHand(
         myCards,
         useTwoRows,
@@ -5290,27 +5304,27 @@
       saveActiveSession();
 
       const zeroHolds = speedParam === "x100" && !ui.animations;
-      const effChienHold = zeroHolds ? 0 : timing.chienHold;
+      const effDogHold = zeroHolds ? 0 : timing.dogHold;
       const effTrickHold = zeroHolds ? 0 : timing.trickHold;
       const effSummaryHold = zeroHolds ? 0 : timing.summaryHold;
 
       if (revealedChien && revealedChien.length > 0 && (!zeroHolds || !ui.autoPlay)) {
-        ui.showingChien = revealedChien;
+        ui.showingDog = revealedChien;
         render();
         await new Promise((resolve) => {
           let t = null;
           const finish = () => {
             if (t) clearTimeout(t);
-            ui.chienDismissResolve = null;
+            ui.dogDismissResolve = null;
             resolve();
           };
-          ui.chienDismissResolve = finish;
-          // Auto-dismiss ONLY in Auto IA mode; otherwise stay open until the player clicks the chien!
+          ui.dogDismissResolve = finish;
+          // Auto-dismiss ONLY in Auto AI mode; otherwise stay open until the player clicks the dog!
           if (ui.autoPlay) {
-            t = setTimeout(finish, effChienHold);
+            t = setTimeout(finish, effDogHold);
           }
         });
-        ui.showingChien = null;
+        ui.showingDog = null;
         if (epoch !== ui.actionEpoch) return;
       }
 
@@ -5420,7 +5434,7 @@
       clearTimeout(ui.timer);
       if (!ui.snap || ui.snap.isGameOver || ui.showingSummary || ui.recordingFinished) return;
       if (!ui.autoPlay && ui.snap.currentPlayer === 0) return;
-      const delay = ui.snap.phase === "discard" ? timing.ecart : timing.step;
+      const delay = ui.snap.phase === "discard" ? timing.discard : timing.step;
       ui.timer = setTimeout(() => stepAiOnce(), delay);
     }
 
@@ -5444,9 +5458,9 @@
       }
       clearTimeout(ui.timer);
       ui.actionEpoch++;
-      if (ui.chienDismissResolve) { const fn = ui.chienDismissResolve; ui.chienDismissResolve = null; fn(); }
+      if (ui.dogDismissResolve) { const fn = ui.dogDismissResolve; ui.dogDismissResolve = null; fn(); }
       ui.busy = true;
-      ui.showingChien = null;
+      ui.showingDog = null;
       ui.showingTrickHold = null;
       ui.showingSummary = null;
       ui.recordingFinished = false;
@@ -5501,9 +5515,9 @@
       if (ui.mode === "shared") leaveSharedTable();
       clearTimeout(ui.timer);
       ui.actionEpoch++;
-      if (ui.chienDismissResolve) { const fn = ui.chienDismissResolve; ui.chienDismissResolve = null; fn(); }
+      if (ui.dogDismissResolve) { const fn = ui.dogDismissResolve; ui.dogDismissResolve = null; fn(); }
       ui.busy = true;
-      ui.showingChien = null;
+      ui.showingDog = null;
       ui.showingTrickHold = null;
       ui.showingSummary = null;
       ui.recordingFinished = false;
@@ -5560,14 +5574,14 @@
       if (!ui.sessionId) return;
       clearTimeout(ui.timer);
       ui.actionEpoch++;
-      if (ui.chienDismissResolve) { const fn = ui.chienDismissResolve; ui.chienDismissResolve = null; fn(); }
-      // Pause Auto IA if user manually rewinds a trick so they can play their new choice
+      if (ui.dogDismissResolve) { const fn = ui.dogDismissResolve; ui.dogDismissResolve = null; fn(); }
+      // Pause Auto AI if user manually rewinds a trick so they can play their new choice
       if (ui.autoPlay) ui.autoPlay = false;
       ui.busy = true;
-      ui.showingChien = null;
+      ui.showingDog = null;
       ui.showingTrickHold = null;
       ui.showingSummary = null;
-      ui.selectedEcartIds = [];
+      ui.selectedDiscardIds = [];
       setWoodOpen(false);
       try {
         const snap = window.TarotLocalEngine
@@ -5593,10 +5607,10 @@
       if (!ui.sessionId) return;
       clearTimeout(ui.timer);
       ui.actionEpoch++;
-      if (ui.chienDismissResolve) { const fn = ui.chienDismissResolve; ui.chienDismissResolve = null; fn(); }
+      if (ui.dogDismissResolve) { const fn = ui.dogDismissResolve; ui.dogDismissResolve = null; fn(); }
       const poppedRoundNum = ui.showingSummary?.roundNumber ?? null;
       ui.busy = true;
-      ui.showingChien = null;
+      ui.showingDog = null;
       ui.showingTrickHold = null;
       ui.showingSummary = null;
       ui.recordingFinished = false;
@@ -5697,7 +5711,7 @@
       render();
       syncUrlState();
       if (ui.autoPlay) {
-        if (ui.chienDismissResolve) dismissChienEarly();
+        if (ui.dogDismissResolve) dismissDogEarly();
         if (ui.showingSummary && !ui.snap?.isGameOver) {
           ui.showingSummary = null;
           if (window.TarotLocalEngine?.clearPendingSummary) {
@@ -5763,8 +5777,8 @@
       isApplyingPopstate = true;
       try {
         const sp = new URLSearchParams(window.location.search);
-        const targetTab = URL_PANEL_TO_TAB[sp.get("panel") || ""] || null;
-        const targetView = sp.get("view") === "duplicate" ? "duplicate" : "real";
+        const targetTab = normalizePanelTab(sp.get("panel") || "");
+        const targetView = sp.get("view") === "duplicate" ? "duplicate" : "game";
         const targetFilter = VALID_STATS_FILTERS.has(sp.get("statsFilter") || "") ? sp.get("statsFilter") : "all";
         const targetMatch = (sp.get("match") || "").trim() || null;
         const rawPopLang = (sp.get("lang") || "").toLowerCase().slice(0, 2);
@@ -5875,7 +5889,7 @@
           cachedFeltW = rect.width;
           cachedFeltH = rect.height;
         }
-        if (!ui.snap || appEl.dataset.mode === "tarot_ecart") return;
+        if (!ui.snap || appEl.dataset.mode === "tarot_discard") return;
         const nextTwoRows = shouldUseTwoRows(ui.snap.southHand?.length ?? 0);
         if (nextTwoRows !== ui.lastTwoRows) render();
       }).observe(handEl.parentElement);

@@ -7,14 +7,19 @@
 (function () {
   "use strict";
 
-  const DEFAULT_THEME = "classique";
+  const DEFAULT_THEME = "classic";
 
   const THEMES = [
-    { id: "classique",   label: "Classique",   sub: "Tarot Français" },
+    { id: "classic",     label: "Classic",     sub: "French Tarot" },
     { id: "constructiv", label: "Constructiv", sub: "Avant-Garde" },
-    { id: "justtype",    label: "Just Type",   sub: "Typo Géante" },
+    { id: "justtype",    label: "Just Type",   sub: "Giant Type" },
     { id: "moma",        label: "MoMA Tokyo",  sub: "Igarashi / Mod" },
   ];
+
+  function normalizeThemeId(themeId) {
+    if (themeId === "classique") return "classic";
+    return THEMES.some((t) => t.id === themeId) ? themeId : DEFAULT_THEME;
+  }
 
   const TAROT_ASSET_VER = "2";
 
@@ -179,7 +184,7 @@
   // illustrations Grimaud haute résolution redressées et détourées
   // sur papier blanc pur #FFFFFF (sans tampons, mentions ni cadres).
   // ============================================================
-  function renderClassique(c) {
+  function renderClassic(c) {
     const bg = "#ffffff";
     const border = "#cfd3da";
 
@@ -434,7 +439,7 @@
   }
 
   const RENDERERS = {
-    classique:   renderClassique,
+    classic:     renderClassic,
     constructiv: renderConstructiv,
     justtype:    renderJustType,
     moma:        renderMoma,
@@ -443,7 +448,7 @@
   const svgCache = new Map();
 
   function renderCardSvg(card, themeId, lang = "fr") {
-    const theme = RENDERERS[themeId] ? themeId : DEFAULT_THEME;
+    const theme = normalizeThemeId(themeId);
     const normLang = lang === "en" ? "en" : "fr";
     const parsed = parseCard(card);
     const key = `${theme}:${normLang}:${parsed.id}`;
@@ -458,8 +463,9 @@
   }
 
   function renderThemePreviewHtml(themeId, lang = "fr") {
-    const c1 = renderCardSvg("t-atout-21", themeId, lang);
-    const c2 = renderCardSvg("t-14-hearts", themeId, lang);
+    const theme = normalizeThemeId(themeId);
+    const c1 = renderCardSvg("t-atout-21", theme, lang);
+    const c2 = renderCardSvg("t-14-hearts", theme, lang);
     return `<div class="deck-thumb"><span class="deck-thumb-c1">${c1}</span><span class="deck-thumb-c2">${c2}</span></div>`;
   }
 
@@ -514,6 +520,7 @@
   window.TarotCards = {
     DEFAULT_THEME,
     THEMES,
+    normalizeThemeId,
     CLASSIC_IMAGE_URLS,
     preloadClassiqueImages,
     parseCard,
