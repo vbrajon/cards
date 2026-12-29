@@ -50,8 +50,7 @@
     /* ============================================================
        STRICT PWA INSTALL GATE (shown exclusively when NOT installed)
        ============================================================ */
-    body.needs-install .app,
-    body.needs-install .modal-backdrop {
+    body.needs-install .app {
       display: none !important;
     }
 
@@ -487,327 +486,6 @@
       padding: 6.5px 18px;
     }
 
-    /* === Round End / Victory Overlay === */
-    .summary-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(5, 14, 9, 0.68);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 42;
-      padding: 12px;
-    }
-    .summary-overlay.visible { display: flex; animation: fadeIn 0.2s ease; }
-    .summary-card {
-      width: min(520px, 95%);
-      max-height: 94%;
-      overflow-y: auto;
-      background: linear-gradient(180deg, rgba(19, 32, 24, 0.97) 0%, rgba(11, 20, 15, 0.98) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-top: 3px solid var(--gold);
-      border-radius: 18px;
-      padding: 13px 16px 14px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .summary-card.tone-win   { border-top-color: #22c55e; }
-    .summary-card.tone-loss  { border-top-color: #ef4444; }
-    .summary-card.tone-final { border-top-color: #f8d87c; }
-
-    .summary-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .summary-status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: rgba(232, 198, 112, 0.18);
-      color: var(--gold);
-      border: 1px solid rgba(232, 198, 112, 0.35);
-    }
-    .summary-status-pill svg { width: 12px; height: 12px; display: block; }
-    .summary-card.tone-win .summary-status-pill {
-      background: rgba(34, 197, 94, 0.18);
-      color: #86efac;
-      border-color: rgba(74, 222, 128, 0.4);
-    }
-    .summary-card.tone-loss .summary-status-pill {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border-color: rgba(248, 113, 113, 0.4);
-    }
-    .summary-meta {
-      font-size: 11px;
-      font-weight: 700;
-      color: rgba(226, 232, 240, 0.68);
-    }
-
-    .summary-hero {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 10px 13px;
-    }
-    .summary-hero-left {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-      text-align: left;
-    }
-    .summary-title {
-      margin: 0;
-      font-size: 16.5px;
-      font-weight: 800;
-      color: #fff;
-      line-height: 1.2;
-    }
-    .summary-sub {
-      margin: 0;
-      font-size: 11.5px;
-      color: rgba(226, 232, 240, 0.76);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
-    }
-    .summary-bonus-chip {
-      display: inline-flex;
-      align-items: center;
-      padding: 1.5px 7px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 700;
-      background: rgba(232, 198, 112, 0.16);
-      color: #fde68a;
-      border: 1px solid rgba(232, 198, 112, 0.32);
-    }
-    .summary-hero-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 2px;
-      flex-shrink: 0;
-      text-align: right;
-    }
-    .summary-metric-main {
-      font-size: 17px;
-      font-weight: 900;
-      color: #fff;
-      line-height: 1.1;
-      font-variant-numeric: tabular-nums;
-    }
-    .summary-metric-main small {
-      font-size: 11px;
-      font-weight: 700;
-      color: rgba(226, 232, 240, 0.64);
-    }
-    .summary-metric-sub {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: rgba(226, 232, 240, 0.72);
-    }
-    .summary-diff {
-      padding: 1px 6px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 800;
-    }
-    .summary-diff.pos { background: rgba(34, 197, 94, 0.2); color: #86efac; }
-    .summary-diff.neg { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-
-    .summary-scores {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-    }
-    .summary-score-box {
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 11px;
-      padding: 7px 8px 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      text-align: left;
-    }
-    .summary-score-box.is-taker {
-      background: rgba(232, 198, 112, 0.08);
-      border-color: rgba(232, 198, 112, 0.32);
-    }
-    .summary-score-box.is-winner {
-      background: linear-gradient(180deg, rgba(248, 216, 124, 0.18), rgba(212, 155, 42, 0.08));
-      border-color: rgba(248, 216, 124, 0.62);
-    }
-    .summary-score-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-    }
-    .summary-score-box .nm {
-      font-size: 11px;
-      color: #e2e8f0;
-      font-weight: 800;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .summary-tag {
-      font-size: 8.5px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 1px 4.5px;
-      border-radius: 999px;
-      background: rgba(232, 198, 112, 0.22);
-      color: #fde68a;
-      flex-shrink: 0;
-    }
-    .summary-tag.rank { background: rgba(255, 255, 255, 0.12); color: #cbd5e1; }
-    .summary-score-box.is-winner .summary-tag.rank { background: #f8d87c; color: #231402; }
-    .summary-score-box .delta {
-      font-size: 15.5px;
-      font-weight: 900;
-      line-height: 1.1;
-      font-variant-numeric: tabular-nums;
-    }
-    .summary-score-box .delta.pos { color: #4ade80; }
-    .summary-score-box .delta.neg { color: #f87171; }
-    .summary-score-box .total-line {
-      font-size: 10px;
-      font-weight: 700;
-      color: rgba(203, 213, 225, 0.78);
-      display: flex;
-      justify-content: space-between;
-      font-variant-numeric: tabular-nums;
-    }
-    .summary-bar {
-      width: 100%;
-      height: 3.5px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-      margin-top: 1px;
-    }
-    .summary-bar > span {
-      display: block;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #4ade80, #f8d87c);
-      transition: width 0.35s ease;
-    }
-    .summary-duplicata {
-      display: none;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 10px;
-      background: rgba(232, 198, 112, 0.07);
-      border: 1px solid rgba(232, 198, 112, 0.28);
-      border-radius: 12px;
-      padding: 8px 12px;
-    }
-    .summary-duplicata.visible { display: grid; }
-    .dup-col { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-    .dup-col.right { align-items: flex-end; text-align: right; }
-    .dup-col-label {
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: rgba(226, 232, 240, 0.65);
-    }
-    .dup-col-score {
-      font-size: 16px;
-      font-weight: 900;
-      line-height: 1.15;
-      font-variant-numeric: tabular-nums;
-    }
-    .dup-col-score.pos { color: #4ade80; }
-    .dup-col-score.neg { color: #f87171; }
-    .dup-col-score.neu { color: #e2e8f0; }
-    .dup-col-detail {
-      font-size: 10px;
-      font-weight: 600;
-      color: rgba(203, 213, 225, 0.78);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 155px;
-    }
-    .dup-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      text-align: center;
-    }
-    .dup-diff-badge {
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-    .dup-diff-badge.better { background: rgba(34, 197, 94, 0.22); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.45); }
-    .dup-diff-badge.equal  { background: rgba(232, 198, 112, 0.2); color: #fde68a; border: 1px solid rgba(232, 198, 112, 0.4); }
-    .dup-diff-badge.worse  { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.4); }
-    .dup-cumul {
-      font-size: 9.5px;
-      font-weight: 700;
-      color: rgba(226, 232, 240, 0.72);
-      white-space: nowrap;
-    }
-
-    .summary-footer {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      padding-top: 1px;
-    }
-    .summary-btn {
-      border: none;
-      background: linear-gradient(180deg, #f8d87c, #d49b2a);
-      color: #231402;
-      font-size: 13px;
-      font-weight: 800;
-      padding: 8px 22px;
-      border-radius: 999px;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(212, 155, 42, 0.32);
-      transition: transform 0.12s ease, filter 0.15s ease;
-    }
-    .summary-btn.secondary {
-      background: rgba(255, 255, 255, 0.1);
-      color: #f1f5f9;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      box-shadow: none;
-    }
-    .summary-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
-    .summary-btn:active { transform: translateY(0); }
-
     /* === South Hand (Reference-matched card proportions, tucked bottom edge) === */
     .hand-container {
       position: absolute;
@@ -1160,12 +838,6 @@
       margin: 0;
       text-align: center;
     }
-    .sheet-subline {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #6b7280;
-      margin: -4px 0 0 2px;
-    }
 
     /* Simple Partie / Duplicate IA toggle inside Résultat & Scores sheets */
     .mode-switch {
@@ -1206,10 +878,6 @@
       display: none;
     }
     .replay-pill-btn.visible { display: inline-flex; align-items: center; gap: 4px; }
-    .replay-pill-btn.undo-btn {
-      background: #2563eb;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.26);
-    }
     .replay-pill-btn.subtle-btn {
       background: rgba(0, 0, 0, 0.08);
       color: #374151;
@@ -1375,14 +1043,6 @@
       padding: 2px 9px;
       border-radius: 999px;
       font-variant-numeric: tabular-nums;
-    }
-    .mini-trick-row {
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      padding: 4px 0 2px;
     }
     .mini-trick-slot {
       display: flex;
@@ -1723,228 +1383,9 @@
       flex-shrink: 0;
     }
 
-    /* Compact 3-option segmented control for Joueurs (3/4/5) */
+    /* Compact 3-option segmented control for Players (3/4/5) */
     .wood-seg.wood-seg-3 { grid-template-columns: repeat(3, 1fr); }
 
-    .wood-card {
-      background: #fff;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-    .wood-label {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: #6b7280;
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; }
-    .score-col { background: #f3f4f6; border-radius: 8px; padding: 6px 4px; }
-    .score-team { font-size: 10.5px; font-weight: 700; color: #6b7280; }
-    .score-val  { font-size: 18px; font-weight: 900; color: #111827; line-height: 1.2; }
-    .score-sub  { font-size: 10px; color: #15803d; font-weight: 700; }
-
-    .player-scores-list {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    .ps-row {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      background: #fff;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      border-radius: 10px;
-      padding: 8px 5px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #111827;
-      white-space: nowrap;
-      position: relative;
-    }
-    .ps-row.is-taker { border-color: #d97706; background: #fffbeb; }
-    .ps-row.is-winner { border-color: #16a34a; background: #f0fdf4; }
-    .ps-name-row { display: inline-flex; align-items: center; gap: 4px; }
-    .ps-tag {
-      font-size: 8.5px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 1px 4px;
-      border-radius: 999px;
-      background: #fef3c7;
-      color: #92400e;
-    }
-    .ps-row.is-winner .ps-tag { background: #dcfce7; color: #166534; }
-    .ps-delta {
-      font-size: 11px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.1;
-    }
-    .ps-delta.pos { color: #15803d; }
-    .ps-delta.neg { color: #b91c1c; }
-    .ps-row .pos-pill {
-      display: inline-block;
-      min-width: 50px;
-      text-align: center;
-      padding: 3.5px 9px;
-      border-radius: 7px;
-      background: #65c247;
-      color: #fff;
-      font-size: 13px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-    .ps-row .neg-pill {
-      display: inline-block;
-      min-width: 50px;
-      text-align: center;
-      padding: 3.5px 9px;
-      border-radius: 7px;
-      background: #cf3d32;
-      color: #fff;
-      font-size: 13px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* End-of-round summary inside the Wooden Scores Sheet */
-    .wood-status-pill {
-      display: none;
-      align-items: center;
-      gap: 4px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      padding: 2.5px 8px;
-      border-radius: 999px;
-    }
-    .wood-status-pill svg { width: 11px; height: 11px; display: block; }
-    .wood-status-pill.visible { display: inline-flex; }
-    .wood-status-pill.tone-win   { background: #dcfce7; color: #166534; }
-    .wood-status-pill.tone-loss  { background: #fee2e2; color: #991b1b; }
-    .wood-status-pill.tone-final { background: #fef3c7; color: #92400e; }
-
-    .wood-round-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: #fff;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      border-left: 3.5px solid #248836;
-      border-radius: 10px;
-      padding: 8px 11px;
-    }
-    .wood-round-banner.visible { display: flex; }
-    .wood-round-banner.tone-loss  { border-left-color: #cf3d32; }
-    .wood-round-banner.tone-final { border-left-color: #d97706; }
-    .wood-rb-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .wood-rb-title { font-size: 13px; font-weight: 800; color: #111827; line-height: 1.2; }
-    .wood-rb-sub { font-size: 10.5px; color: #4b5563; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-    .wood-rb-chip {
-      font-size: 9.5px;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: #fef3c7;
-      color: #92400e;
-    }
-    .wood-rb-right { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; text-align: right; }
-    .wood-rb-pts { font-size: 14px; font-weight: 900; color: #111827; font-variant-numeric: tabular-nums; line-height: 1.15; }
-    .wood-rb-pts small { font-size: 10.5px; font-weight: 700; color: #6b7280; }
-    .wood-rb-meta { font-size: 10.5px; font-weight: 700; color: #6b7280; display: flex; align-items: center; gap: 5px; }
-    .wood-rb-diff { padding: 0.5px 5px; border-radius: 5px; font-size: 10px; font-weight: 800; }
-    .wood-rb-diff.pos { background: #dcfce7; color: #166534; }
-    .wood-rb-diff.neg { background: #fee2e2; color: #991b1b; }
-
-    .wood-dup-box {
-      display: none;
-      background: #fff;
-      border: 1px solid rgba(59, 130, 246, 0.24);
-      border-radius: 10px;
-      padding: 7px 10px;
-    }
-    .wood-dup-box.visible { display: block; }
-    .wood-dup-prompt {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 11px;
-      font-weight: 600;
-      color: #374151;
-    }
-    .wood-dup-compare-btn {
-      border: 1px solid rgba(37, 99, 235, 0.35);
-      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
-      color: #1d4ed8;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 5px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .wood-dup-compare-btn:hover { filter: brightness(0.97); }
-    .wood-dup-compare-btn:disabled { opacity: 0.55; cursor: default; }
-    .wood-dup-grid {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 8px;
-    }
-    .wood-dup-col { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-    .wood-dup-col.right { text-align: right; align-items: flex-end; }
-    .wood-dup-lbl { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; }
-    .wood-dup-sc { font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
-    .wood-dup-sc.pos { color: #15803d; }
-    .wood-dup-sc.neg { color: #b91c1c; }
-    .wood-dup-sc.neu { color: #374151; }
-    .wood-dup-det { font-size: 10px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .wood-dup-mid { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-    .wood-dup-badge {
-      padding: 2.5px 8px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-    .wood-dup-badge.better { background: #dcfce7; color: #166534; }
-    .wood-dup-badge.worse  { background: #fee2e2; color: #991b1b; }
-    .wood-dup-badge.equal  { background: #e5e7eb; color: #374151; }
-    .wood-dup-cumul { font-size: 9.5px; font-weight: 700; color: #6b7280; white-space: nowrap; }
-
-    .wood-summary-actions {
-      display: none;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: auto;
-      padding-top: 2px;
-    }
-    .wood-summary-actions.visible { display: flex; }
-    .wood-btn.primary {
-      background: linear-gradient(180deg, #35a849 0%, #248836 100%);
-      color: #fff;
-      border-color: transparent;
-      padding: 8px 16px;
-    }
-
-    .contract-main { font-size: 14px; font-weight: 800; color: #111827; }
-    .contract-who { font-size: 11.5px; color: #6b7280; font-weight: 600; }
-
-    .wood-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .wood-seg {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1953,9 +1394,6 @@
       border: 1px solid rgba(0, 0, 0, 0.08);
       border-radius: 10px;
       padding: 3px;
-    }
-    .wood-seg.wood-seg-2 {
-      grid-template-columns: repeat(2, 1fr);
     }
     .wood-seg button {
       border: none;
@@ -1997,50 +1435,12 @@
     .wood-btn:hover { filter: brightness(0.97); }
     .wood-btn:active { transform: scale(0.98); }
 
-    .wood-btn svg, .wood-handle svg, .modal-close svg {
+    .wood-btn svg, .wood-handle svg {
       width: 14px;
       height: 14px;
       flex-shrink: 0;
       display: block;
     }
-    .wood-handle svg { width: 14px; height: 14px; }
-    .modal-close { display: flex; align-items: center; justify-content: center; }
-
-    /* === Settings Modal (scoped inside .app so it rotates cleanly in forced-landscape portrait) === */
-    .modal-backdrop {
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.56);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 200;
-      padding: 12px;
-    }
-    .modal-backdrop.open { display: flex; animation: fadeIn 0.16s ease; }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    .modal-sheet {
-      width: min(460px, 92cqw);
-      max-height: min(92cqh, 92dvh);
-      overflow-y: auto;
-      background: rgba(20, 24, 29, 0.96);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 18px;
-      padding: 16px 18px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-    }
-    .modal-head { display: flex; align-items: center; justify-content: space-between; }
-    .modal-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
-    .modal-close { width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(255,255,255,0.1); color: #e5e7eb; font-size: 14px; cursor: pointer; }
-    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13.5px; color: #d1d5db; }
-    .setting-block { display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; color: #d1d5db; }
-    .seg { display: inline-flex; background: rgba(255,255,255,0.08); border-radius: 999px; padding: 2px; gap: 2px; }
-    .seg button { border: none; background: transparent; color: #9ca3af; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .seg button.active { background: #16a34a; color: #fff; }
     .swatches { display: flex; gap: 8px; }
     .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.22); cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease; }
     .swatch.active { border-color: #fde68a; transform: scale(1.12); box-shadow: 0 0 0 2px rgba(253, 230, 138, 0.35); }
@@ -2177,67 +1577,6 @@
       color: #14532d;
       box-shadow: 0 0 0 1.5px rgba(36, 136, 54, 0.25);
     }
-    .wood-join-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-    .wood-input {
-      flex: 1;
-      min-width: 0;
-      border: 1px solid rgba(0, 0, 0, 0.16);
-      background: #ffffff;
-      color: #111827;
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 7px 10px;
-      border-radius: 9px;
-      outline: none;
-      user-select: text;
-      -webkit-user-select: text;
-    }
-    .wood-input:focus { border-color: #248836; box-shadow: 0 0 0 2px rgba(36, 136, 54, 0.18); }
-    .wood-join-btn { flex-shrink: 0; padding: 7px 12px; font-size: 12px; }
-    .modal-join-row { display: flex; gap: 6px; align-items: center; }
-    .modal-input {
-      flex: 1;
-      min-width: 0;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(255, 255, 255, 0.08);
-      color: #f9fafb;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 7px 10px;
-      border-radius: 9px;
-      outline: none;
-      user-select: text;
-      -webkit-user-select: text;
-    }
-    .modal-input::placeholder { color: rgba(255, 255, 255, 0.45); }
-    .modal-join-btn {
-      border: none;
-      background: #16a34a;
-      color: #fff;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 7px 13px;
-      border-radius: 9px;
-      cursor: pointer;
-    }
-    .modal-join-btn.leave { background: #dc2626; }
-    .wood-btn.leave {
-      background: linear-gradient(180deg, #ef4444, #b91c1c);
-      color: #fff;
-      border-color: transparent;
-    }
-    .table-status-badge {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: none;
-      letter-spacing: 0;
-      color: #16a34a;
-    }
-    .table-status-badge.warn { color: #b45309; }
 
     /* Suppress CSS transitions/animations when disabled in Options or during phone rotation */
     html.no-anim *,
@@ -2252,11 +1591,6 @@
     .app[data-anim="0"] .dog-card,
     .app[data-anim="0"] .dog-hint-pill {
       opacity: 1 !important;
-    }
-    .app[data-anim="0"] .summary-overlay,
-    .app[data-anim="0"] .modal-backdrop {
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
     }
 
     /* === Force Landscape Orientation on Mobile Portrait (no blocking rotate message!) === */
@@ -2318,7 +1652,7 @@
   </main>
 
   <!-- 2. FULL-BLEED LIVE TAROT TABLE -->
-  <div class="app" id="app" data-mode="tarot_play" data-deck="tarot" data-felt="green" data-players="4">
+  <div class="app" id="app" data-mode="tarot_play" data-deck="classic" data-felt="green" data-players="4">
     <div class="felt">
       <!-- Compass Seats (3, 4 & 5 player support) -->
       <div class="seat seat-north" id="seat-north">
@@ -2540,78 +1874,6 @@
         </div>
       </div>
     </div>
-
-    <!-- Settings Modal (inside .app so it rotates with forced landscape on mobile) -->
-    <div class="modal-backdrop" id="settings-modal">
-      <div class="modal-sheet">
-        <div class="modal-head">
-          <h2 data-i18n="modal_title">Réglages Tarot</h2>
-          <button class="modal-close" id="btn-close-settings" data-i18n-aria="btn_close" aria-label="Fermer">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
-          </button>
-        </div>
-        <div class="setting-row">
-          <span data-i18n="opt_language">Langue</span>
-          <div class="seg" id="seg-lang">
-            <button type="button" data-lang-opt="fr">Français</button>
-            <button type="button" data-lang-opt="en">English</button>
-          </div>
-        </div>
-        <div class="setting-row">
-          <span data-i18n="modal_players">Joueurs</span>
-          <div class="seg" id="seg-num-players">
-            <button type="button" data-players-opt="3" data-i18n="players_short_3">3J</button>
-            <button type="button" data-players-opt="4" class="active" data-i18n="players_short_4">4J</button>
-            <button type="button" data-players-opt="5" data-i18n="players_short_5">5J</button>
-          </div>
-        </div>
-        <div class="setting-row">
-          <span data-i18n="opt_ai_level">Niveau IA</span>
-          <div class="seg" id="seg-difficulty">
-            <button data-diff="novice" data-i18n="diff_novice">Débutant</button>
-            <button data-diff="normal" class="active" data-i18n="diff_normal">Club</button>
-            <button data-diff="expert" data-i18n="diff_expert">Expert</button>
-            <button data-diff="master" data-i18n="diff_master">Maître</button>
-          </div>
-        </div>
-        <div class="setting-row">
-          <span data-i18n="opt_felt_color">Couleur du tapis</span>
-          <div class="swatches">
-            <button class="swatch s-green active" data-felt="green" data-i18n-title="felt_green" title="Vert"></button>
-            <button class="swatch s-blue" data-felt="blue" data-i18n-title="felt_blue" title="Bleu"></button>
-            <button class="swatch s-red" data-felt="burgundy" data-i18n-title="felt_burgundy" title="Bordeaux"></button>
-          </div>
-        </div>
-        <div class="setting-block">
-          <span data-i18n="modal_card_design">Design des cartes</span>
-          <div class="deck-picker" id="modal-deck-picker"></div>
-        </div>
-        <div class="setting-row">
-          <span data-i18n="modal_lift_playable">Surélever les cartes jouables</span>
-          <div class="seg">
-            <button id="seg-hint-on" class="active" data-i18n="yes">Oui</button>
-            <button id="seg-hint-off" data-i18n="no">Non</button>
-          </div>
-        </div>
-        <div class="setting-row">
-          <span data-i18n="modal_animations">Animations</span>
-          <div class="seg" id="seg-animations">
-            <button type="button" data-anim-opt="1" class="active" data-i18n="yes">Oui</button>
-            <button type="button" data-anim-opt="0" data-i18n="no">Non</button>
-          </div>
-        </div>
-        <div class="setting-block">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span data-i18n="modal_mp_table">Table multijoueur</span>
-            <span class="table-status-badge" id="modal-table-status" data-i18n="mp_local_solo">Solo local</span>
-          </div>
-          <div class="modal-join-row">
-            <input type="text" class="modal-input" id="modal-table-name" data-i18n-placeholder="mp_table_placeholder" placeholder="Nom de table (ex: salon)" autocomplete="off" />
-            <button type="button" class="modal-join-btn" id="btn-modal-join" data-i18n="mp_join">Rejoindre</button>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 
   <script>
@@ -2827,24 +2089,8 @@
         felt_green: "Tapis Vert",
         felt_blue: "Tapis Bleu",
         felt_burgundy: "Tapis Bordeaux",
-        modal_title: "Réglages Tarot",
-        btn_close: "Fermer",
-        modal_players: "Joueurs",
-        modal_card_design: "Design des cartes",
-        modal_lift_playable: "Surélever les cartes jouables",
-        modal_animations: "Animations",
-        modal_mp_table: "Table multijoueur",
-        mp_local_solo: "Solo local",
-        mp_table_placeholder: "Nom de table (ex: salon)",
-        mp_join: "Rejoindre",
-        mp_leave: "Quitter",
-        mp_enter_table: "Entrez un nom de table",
-        mp_connecting: "Connexion à « {table} »…",
         mp_reconnecting: "Reconnexion « {table} »…",
         mp_server_required: "Serveur requis (mode solo)",
-        mp_table_badge: "Table « {table} » · {humans}/{total}",
-        yes: "Oui",
-        no: "Non",
         your_turn: "À vous de jouer",
         waiting_for: "En attente de {name}",
         yield_ai: "Passer en IA",
@@ -2870,8 +2116,6 @@
         bidding: "Enchères",
         contract: "Contrat",
         points_won: "Points faits",
-        oudlers: "Bouts",
-        trick: "Pli",
         result: "Résultat",
         won_pill: "Réussi",
         lost_pill: "Chuté",
@@ -2993,24 +2237,8 @@
         felt_green: "Green Felt",
         felt_blue: "Blue Felt",
         felt_burgundy: "Burgundy Felt",
-        modal_title: "Tarot Settings",
-        btn_close: "Close",
-        modal_players: "Players",
-        modal_card_design: "Card Design",
-        modal_lift_playable: "Lift playable cards",
-        modal_animations: "Animations",
-        modal_mp_table: "Multiplayer Table",
-        mp_local_solo: "Local Solo",
-        mp_table_placeholder: "Table name (e.g. room1)",
-        mp_join: "Join",
-        mp_leave: "Leave",
-        mp_enter_table: "Enter a table name",
-        mp_connecting: "Connecting to “{table}”…",
         mp_reconnecting: "Reconnecting “{table}”…",
         mp_server_required: "Server required (solo mode)",
-        mp_table_badge: "Table “{table}” · {humans}/{total}",
-        yes: "Yes",
-        no: "No",
         your_turn: "Your turn",
         waiting_for: "Waiting for {name}",
         yield_ai: "Switch to AI",
@@ -3036,8 +2264,6 @@
         bidding: "Bidding",
         contract: "Contract",
         points_won: "Points Won",
-        oudlers: "Oudlers",
-        trick: "Trick",
         result: "Result",
         won_pill: "Won",
         lost_pill: "Lost",
@@ -3106,8 +2332,7 @@
     };
 
     function t(key, vars = null) {
-      const lang = (typeof ui === "object" && ui && ui.lang) ? ui.lang : initialLang;
-      const dict = I18N[lang] || I18N.fr;
+      const dict = I18N[ui.lang] || I18N.fr;
       let str = dict[key] ?? I18N.fr[key] ?? key;
       if (vars) {
         for (const [k, v] of Object.entries(vars)) {
@@ -3235,7 +2460,6 @@
     const VALID_STATS_FILTERS = new Set(["all", "3", "4", "5"]);
     const VALID_TABS = new Set(["result", "scores", "stats", "options"]);
     function normalizePanelTab(raw) {
-      if (raw === "donne") return "result";
       return VALID_TABS.has(raw) ? raw : null;
     }
 
@@ -3251,7 +2475,6 @@
     const timing = SPEEDS[speedParam] || SPEEDS.normal;
 
     const urlTableParam = (params.get("table") || "").trim();
-    const savedTableName = (() => { try { return localStorage.getItem("tarot_table_name") || ""; } catch { return ""; } })();
     const playerNameParam = params.get("name") || "";
     const parsedSeed = params.get("seed") !== null ? Number(params.get("seed")) : NaN;
     const urlSeed = Number.isFinite(parsedSeed) ? Math.floor(parsedSeed) : null;
@@ -3261,21 +2484,19 @@
     const stopAfterRound = Number.isFinite(parsedStop) && parsedStop > 0 ? Math.floor(parsedStop) : 0;
     const urlFeltOverride = params.get("felt") && VALID_FELTS.has(params.get("felt")) ? params.get("felt") : null;
     const initialFelt = urlFeltOverride || (() => { try { const v = localStorage.getItem("tarot_felt"); return VALID_FELTS.has(v) ? v : null; } catch { return null; } })() || "green";
-    const defaultDeck = window.TarotCards?.DEFAULT_THEME || "classic";
-    const normalizeDeckParam = (raw) => {
-      if (!raw) return null;
-      const mapped = raw === "classique" ? "classic" : raw;
-      return window.TarotCards?.THEMES.some(t => t.id === mapped) ? mapped : null;
-    };
+    const defaultDeck = TarotCards.DEFAULT_THEME;
+    const normalizeDeckParam = (raw) => (
+      raw && TarotCards.THEMES.some(t => t.id === raw) ? raw : null
+    );
     const urlDeckOverride = normalizeDeckParam(params.get("deck"));
     const initialDeck = urlDeckOverride || normalizeDeckParam((() => { try { return localStorage.getItem("tarot_deck"); } catch { return null; } })()) || defaultDeck;
-    const rawDiff = params.get("difficulty") || params.get("level") || (() => { try { return localStorage.getItem("tarot_difficulty"); } catch { return null; } })() || "normal";
+    const rawDiff = params.get("difficulty") || (() => { try { return localStorage.getItem("tarot_difficulty"); } catch { return null; } })() || "normal";
     const initialDifficulty = VALID_DIFFS.has(rawDiff) ? rawDiff : "normal";
     const initialNumPlayers = (() => {
       const pRaw = Number(params.get("players") || (() => { try { return localStorage.getItem("tarot_num_players"); } catch { return ""; } })());
       return pRaw === 3 || pRaw === 5 ? pRaw : 4;
     })();
-    const urlAnimOverride = params.get("anim") === "0" || params.get("noanim") === "1"
+    const urlAnimOverride = params.get("anim") === "0"
       ? "0"
       : (params.get("anim") === "1" ? "1" : null);
     const initialAnimations = (() => {
@@ -3446,9 +2667,6 @@
     // Persistent DOM caches to eliminate flicker and animation replays across renders
     const trickCardNodes = new Map();
     const handCardNodes = new Map();
-    const discardSlotNodes = [];
-    const scoreRowNodes = [];
-    let handLayoutMode = null; // "one" | "two"
     let handRowTopEl = null;
     let handRowBottomEl = null;
     let lastAutoPlayIconState = null;
@@ -3467,7 +2685,7 @@
     }
 
     function renderCardFaceHtml(card) {
-      return window.TarotCards ? window.TarotCards.renderCardSvg(card, ui.cardTheme, ui.lang) : "";
+      return TarotCards.renderCardSvg(card, ui.cardTheme, ui.lang);
     }
 
     function refreshMountedCardFaces() {
@@ -3484,21 +2702,13 @@
           node.dataset.deckTheme = key;
         }
       }
-      for (const slot of discardSlotNodes) {
-        if (slot._card && slot.dataset.deckTheme !== key) {
-          slot.innerHTML = renderCardFaceHtml(slot._card);
-          slot.dataset.deckTheme = key;
-        }
-      }
       if (ui.showingDog) {
         renderDog(ui.showingDog, !ui.autoPlay);
       }
     }
 
     function applyCardTheme(themeId) {
-      const valid = window.TarotCards?.normalizeThemeId
-        ? window.TarotCards.normalizeThemeId(themeId)
-        : (themeId === "classique" ? "classic" : (themeId || "classic"));
+      const valid = TarotCards.normalizeThemeId(themeId);
       ui.cardTheme = valid;
       appEl.dataset.deck = valid;
       try { localStorage.setItem("tarot_deck", valid); } catch {}
@@ -3522,9 +2732,6 @@
     function applyAnimations(enabled) {
       ui.animations = Boolean(enabled);
       appEl.dataset.anim = ui.animations ? "1" : "0";
-      document.querySelectorAll("[data-anim-opt]").forEach(btn => {
-        btn.classList.toggle("active", (btn.dataset.animOpt === "1") === ui.animations);
-      });
       const miniToggle = document.getElementById("btn-anim-toggle");
       if (miniToggle) {
         miniToggle.classList.toggle("active", ui.animations);
@@ -3534,14 +2741,13 @@
     }
 
     function ensureDeckPicker(containerId, forceRebuild = false) {
-      if (!window.TarotCards) return;
       const box = document.getElementById(containerId);
       if (!box) return;
       if (!forceRebuild && box.dataset.ready === "1") return;
       box.dataset.ready = "1";
       box.innerHTML = "";
       const frag = document.createDocumentFragment();
-      for (const theme of window.TarotCards.THEMES) {
+      for (const theme of TarotCards.THEMES) {
         const nameText = theme.id === "classic" ? t("deck_name_classic") : theme.label;
         const subText = t(`deck_sub_${theme.id}`) || theme.sub;
         const btn = document.createElement("button");
@@ -3549,7 +2755,7 @@
         btn.className = "deck-opt" + (theme.id === ui.cardTheme ? " active" : "");
         btn.dataset.deck = theme.id;
         btn.title = `${nameText} — ${subText}`;
-        btn.innerHTML = `${window.TarotCards.renderThemePreviewHtml(theme.id, ui.lang)}<span class="deck-opt-name">${nameText}</span><span class="deck-opt-sub">${subText}</span>`;
+        btn.innerHTML = `${TarotCards.renderThemePreviewHtml(theme.id, ui.lang)}<span class="deck-opt-name">${nameText}</span><span class="deck-opt-sub">${subText}</span>`;
         btn.onclick = () => applyCardTheme(theme.id);
         frag.appendChild(btn);
       }
@@ -3579,14 +2785,8 @@
       document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
         el.setAttribute("aria-label", t(el.dataset.i18nAria));
       });
-      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
-        el.placeholder = t(el.dataset.i18nPlaceholder);
-      });
-      // Rebuild localized deck pickers if already mounted
-      for (const id of ["wood-deck-picker", "modal-deck-picker"]) {
-        const box = document.getElementById(id);
-        if (box && box.dataset.ready === "1") ensureDeckPicker(id, true);
-      }
+      const deckPicker = document.getElementById("wood-deck-picker");
+      if (deckPicker && deckPicker.dataset.ready === "1") ensureDeckPicker("wood-deck-picker", true);
       refreshMountedCardFaces();
       lastAutoPlayIconState = null;
       lastBidKey = "";
@@ -3594,7 +2794,6 @@
       lastDogRenderKey = "";
       discardDock.dataset.modeKey = "";
       turnPill.dataset.waitKey = "";
-      if (typeof syncTableJoinUi === "function") syncTableJoinUi();
       if (ui.snap) {
         woodDirty = true;
         render();
@@ -3724,10 +2923,6 @@
       }, 1500);
     }
 
-    const ICON_CROWN = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 12.2 1.2 4.8l3.5 2.7L8 3l3.3 4.5 3.5-2.7-.8 7.4z"/><rect x="2" y="13" width="12" height="1.4" rx="0.6"/></svg>';
-    const ICON_CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4 6.5 11.6 12.8 4.8"/></svg>';
-    const ICON_CROSS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4.2 4.2 11.8 11.8M11.8 4.2 4.2 11.8"/></svg>';
-
     function formatPts(n) {
       return Number.isInteger(n) ? String(n) : n.toFixed(1);
     }
@@ -3815,7 +3010,6 @@
       }
 
       if (useTwoRows) {
-        handLayoutMode = "two";
         const split = Math.ceil(cards.length / 2);
         const topNodes = cards.slice(0, split).map(c => getOrCreateHandCardEl(c, isDiscardMode, showHintState, isPlayableFn(c), Boolean(selectedSet && selectedSet.has(c.id)), onTap));
         const bottomNodes = cards.slice(split).map(c => getOrCreateHandCardEl(c, isDiscardMode, showHintState, isPlayableFn(c), Boolean(selectedSet && selectedSet.has(c.id)), onTap));
@@ -3823,7 +3017,6 @@
         reconcileChildren(handRowBottomEl, bottomNodes);
         reconcileChildren(handEl, [handRowTopEl, handRowBottomEl]);
       } else {
-        handLayoutMode = "one";
         const nodes = cards.map(c => getOrCreateHandCardEl(c, isDiscardMode, showHintState, isPlayableFn(c), Boolean(selectedSet && selectedSet.has(c.id)), onTap));
         reconcileChildren(handRowBottomEl, nodes);
         reconcileChildren(handEl, [handRowBottomEl]);
@@ -4271,14 +3464,10 @@
 
       const parts = [];
 
-      // 1. En cours de partie uniquement : Atouts tombés + Derniers plis (du plus récent au 1er, scrollable)
+      // 1. In-game: Played Trumps + Recent Tricks (newest first, scrollable)
       if (!sum) {
         parts.push(renderFallenTrumpsBox(s.fallenTrumps, Boolean(s.excusePlayed)));
-        const liveTricks = Array.isArray(s.completedTricks) && s.completedTricks.length > 0
-          ? s.completedTricks
-          : (Array.isArray(s.lastTrick) && s.lastTrick.length > 0
-              ? [{ trickNumber: s.tricksPlayed || 1, winnerId: s.lastTrickWinner, cards: s.lastTrick }]
-              : []);
+        const liveTricks = Array.isArray(s.completedTricks) ? s.completedTricks : [];
         const totalTricks = s.totalTricksPerRound || 0;
         parts.push(renderAllTricksBox(s, liveTricks, perspective, {
           title: t("recent_tricks"),
@@ -4358,17 +3547,9 @@
       const isDupView = ui.viewMode === "duplicate";
 
       if (replayBtn) {
-        if (sum) {
-          replayBtn.textContent = t("btn_replay_deal");
-          replayBtn.classList.remove("undo-btn");
-          replayBtn.disabled = false;
-          replayBtn.classList.add("visible");
-        } else {
-          replayBtn.textContent = t("btn_undo_trick");
-          replayBtn.classList.remove("undo-btn");
-          replayBtn.disabled = false;
-          replayBtn.classList.add("visible");
-        }
+        replayBtn.textContent = sum ? t("btn_replay_deal") : t("btn_undo_trick");
+        replayBtn.disabled = false;
+        replayBtn.classList.add("visible");
       }
 
       const kvCols = `<colgroup><col style="width:36%"/><col style="width:32%"/><col style="width:32%"/></colgroup>`;
@@ -4999,64 +4180,14 @@
       syncDebugHook();
     }
 
-    // === SHARED MULTIPLAYER WEBSOCKET TRANSPORT (MANUAL JOIN VIA OPTIONS) ===
-    const joinInputs = [
-      document.getElementById("wood-table-name"),
-      document.getElementById("modal-table-name"),
-    ].filter(Boolean);
-    const joinButtons = [
-      document.getElementById("btn-join-table"),
-      document.getElementById("btn-modal-join"),
-    ].filter(Boolean);
-    const tableStatusEls = [
-      document.getElementById("wood-table-status"),
-      document.getElementById("modal-table-status"),
-    ].filter(Boolean);
-
-    function syncTableJoinUi(statusText, isWarn = false) {
-      const joined = ui.mode === "shared" && ui.tableId;
-      for (const inp of joinInputs) {
-        if (joined && inp.value !== ui.tableId) inp.value = ui.tableId;
-        inp.disabled = Boolean(joined);
-      }
-      for (const btn of joinButtons) {
-        btn.textContent = joined ? t("mp_leave") : t("mp_join");
-        btn.classList.toggle("leave", Boolean(joined));
-      }
-      const label = statusText ?? (
-        joined
-          ? t("mp_table_badge", { table: ui.tableId, humans: ui.snap?.humanCount ?? 1, total: ui.snap?.numPlayers ?? 4 })
-          : t("mp_local_solo")
-      );
-      for (const el of tableStatusEls) {
-        el.textContent = label;
-        el.classList.toggle("warn", isWarn);
-      }
-    }
-
-    for (const inp of joinInputs) {
-      inp.value = urlTableParam || savedTableName;
-      inp.addEventListener("input", () => {
-        for (const other of joinInputs) {
-          if (other !== inp) other.value = inp.value;
-        }
-      });
-      inp.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          if (ui.mode === "shared") leaveSharedTable();
-          else joinSharedTable(inp.value);
-        }
-      });
-    }
-
+    // === SHARED MULTIPLAYER WEBSOCKET TRANSPORT (?table=<name>) ===
     function sendWs(payload) {
       if (ui.ws && ui.ws.readyState === WebSocket.OPEN) {
         ui.ws.send(JSON.stringify(payload));
       }
     }
 
-    function leaveSharedTable(reasonText, isWarn = false) {
+    function leaveSharedTable(reasonText) {
       clearTimeout(ui.reconnectTimer);
       ui.reconnectTimer = null;
       const oldWs = ui.ws;
@@ -5072,33 +4203,11 @@
           oldWs.close();
         } catch {}
       }
-      syncTableJoinUi(reasonText || t("mp_local_solo"), isWarn);
+      if (reasonText) showWarnPill(reasonText);
       syncUrlState();
       if (!ui.snap || ui.snap.tableId) {
         startNewMatch();
       }
-    }
-
-    function joinSharedTable(rawName) {
-      const cleaned = String(rawName || "").trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
-      if (!cleaned) {
-        syncTableJoinUi(t("mp_enter_table"), true);
-        joinInputs[0]?.focus();
-        return;
-      }
-      try { localStorage.setItem("tarot_table_name", cleaned); } catch {}
-      clearTimeout(ui.timer);
-      clearTimeout(ui.reconnectTimer);
-      if (ui.ws) {
-        try { ui.ws.onclose = null; ui.ws.close(); } catch {}
-        ui.ws = null;
-      }
-      ui.mode = "shared";
-      ui.tableId = cleaned;
-      ui.wsConnectedOnce = false;
-      syncTableJoinUi(t("mp_connecting", { table: cleaned }), false);
-      syncUrlState();
-      connectSharedTable();
     }
 
     function connectSharedTable() {
@@ -5111,7 +4220,7 @@
       try {
         ws = new WebSocket(`${proto}//${location.host}/ws/tarot?${qs.toString()}`);
       } catch {
-        leaveSharedTable(t("mp_server_required"), true);
+        leaveSharedTable(t("mp_server_required"));
         return;
       }
       ui.ws = ws;
@@ -5136,13 +4245,10 @@
               ui.numPlayers = msg.state.numPlayers;
               syncNumPlayersUi(msg.state.numPlayers);
             }
-            syncTableJoinUi();
             render();
             syncUrlState();
           } else if (msg.type === "error" && msg.message) {
-            turnPill.style.display = "inline-flex";
-            turnPill.className = "turn-pill warn";
-            turnPill.textContent = msg.message;
+            showWarnPill(msg.message);
           }
         } catch {}
       };
@@ -5151,11 +4257,10 @@
         if (ui.ws === ws) ui.ws = null;
         if (ui.mode !== "shared") return;
         if (!ui.wsConnectedOnce) {
-          // Static host (e.g., GitHub Pages) without WebSocket backend: cleanly return to local Solo!
-          leaveSharedTable(t("mp_server_required"), true);
+          leaveSharedTable(t("mp_server_required"));
           return;
         }
-        syncTableJoinUi(t("mp_reconnecting", { table: ui.tableId }), true);
+        showWarnPill(t("mp_reconnecting", { table: ui.tableId }));
         ui.reconnectTimer = setTimeout(connectSharedTable, 1200);
       };
 
@@ -5164,29 +4269,13 @@
       };
     }
 
-    for (const btn of joinButtons) {
-      btn.onclick = () => {
-        if (ui.mode === "shared") {
-          leaveSharedTable();
-        } else {
-          const val = joinInputs.find(i => i.value.trim())?.value || "";
-          joinSharedTable(val);
-        }
-      };
-    }
-    syncTableJoinUi();
-
     // === ACTIVE SOLO SESSION AUTO-SAVE / RESUME (localStorage) ===
     const ACTIVE_SESSION_KEY = "tarot_active_session_v1";
 
-    function clearActiveSession() {
-      try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch {}
-    }
-
     function saveActiveSession() {
-      if (ui.mode !== "solo" || !window.TarotLocalEngine?.exportSession) return;
+      if (ui.mode !== "solo") return;
       try {
-        const exported = window.TarotLocalEngine.exportSession();
+        const exported = TarotLocalEngine.exportSession();
         if (!exported) return;
         const payload = {
           v: 1,
@@ -5202,7 +4291,7 @@
     }
 
     function tryRestoreActiveSession() {
-      if (ui.mode !== "solo" || stopAfterRound > 0 || !window.TarotLocalEngine?.importSession) return false;
+      if (ui.mode !== "solo" || stopAfterRound > 0) return false;
       try {
         const raw = localStorage.getItem(ACTIVE_SESSION_KEY);
         if (!raw) return false;
@@ -5216,7 +4305,7 @@
         // Do not auto-restore a finished game_over match unless its seed was explicitly requested
         if (st.phase === "game_over" && urlSeed === null) return false;
 
-        const snap = window.TarotLocalEngine.importSession(saved.session);
+        const snap = TarotLocalEngine.importSession(saved.session);
         if (!snap) return false;
         ui.sessionId = snap.sessionId;
         ui.numPlayers = snap.numPlayers;
@@ -5356,9 +4445,7 @@
           if (effSummaryHold > 0) await sleep(effSummaryHold);
           if (epoch !== ui.actionEpoch) return;
           ui.showingSummary = null;
-          if (window.TarotLocalEngine?.clearPendingSummary) {
-            ui.snap = window.TarotLocalEngine.clearPendingSummary();
-          }
+          ui.snap = TarotLocalEngine.clearPendingSummary();
           saveActiveSession();
           render();
         } else {
@@ -5380,14 +4467,7 @@
       if (ui.busy || !ui.sessionId) return;
       ui.busy = true;
       try {
-        const nextSnap = window.TarotLocalEngine
-          ? window.TarotLocalEngine.applyActions(actions)
-          : await (await fetch(`/api/tarot/${ui.sessionId}/action`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ actions }),
-            })).json();
-        await handleServerUpdate(nextSnap);
+        await handleServerUpdate(TarotLocalEngine.applyActions(actions));
       } finally {
         ui.busy = false;
       }
@@ -5401,14 +4481,7 @@
       if (ui.busy || !ui.sessionId) return;
       ui.busy = true;
       try {
-        const nextSnap = window.TarotLocalEngine
-          ? window.TarotLocalEngine.applyActions([action])
-          : await (await fetch(`/api/tarot/${ui.sessionId}/action`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ action }),
-            })).json();
-        await handleServerUpdate(nextSnap);
+        await handleServerUpdate(TarotLocalEngine.applyActions([action]));
       } finally {
         ui.busy = false;
       }
@@ -5420,10 +4493,7 @@
       if (!ui.autoPlay && ui.snap.currentPlayer === 0) return;
       ui.busy = true;
       try {
-        const nextSnap = window.TarotLocalEngine
-          ? window.TarotLocalEngine.stepAi()
-          : await (await fetch(`/api/tarot/${ui.sessionId}/step`, { method: "POST" })).json();
-        await handleServerUpdate(nextSnap);
+        await handleServerUpdate(TarotLocalEngine.stepAi());
       } finally {
         ui.busy = false;
       }
@@ -5467,25 +4537,13 @@
       if (!opts.keepPanel) setWoodOpen(false);
       try {
         const seed = customSeed ?? Math.floor(Math.random() * 100000);
-        const snap = window.TarotLocalEngine
-          ? window.TarotLocalEngine.createMatch({
-              seed,
-              numPlayers: nextPlayers,
-              maxRounds: urlRounds,
-              targetScore: 0,
-              difficulty: nextDiff,
-            })
-          : await (await fetch("/api/tarot/new", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                seed,
-                numPlayers: nextPlayers,
-                maxRounds: urlRounds,
-                targetScore: 0,
-                difficulty: nextDiff,
-              }),
-            })).json();
+        const snap = TarotLocalEngine.createMatch({
+          seed,
+          numPlayers: nextPlayers,
+          maxRounds: urlRounds,
+          targetScore: 0,
+          difficulty: nextDiff,
+        });
         ui.sessionId = snap.sessionId;
         ui.currentMatchId = `m_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
         ui.currentMatchStartedAt = Date.now();
@@ -5511,7 +4569,7 @@
     }
 
     async function replaySavedRound(match, round) {
-      if (!match || !round || !round.replayData || !window.TarotLocalEngine) return;
+      if (!match || !round || !round.replayData) return;
       if (ui.mode === "shared") leaveSharedTable();
       clearTimeout(ui.timer);
       ui.actionEpoch++;
@@ -5539,7 +4597,7 @@
             deltas: [...(r.deltas || [])],
             ai: r.ai ?? null,
           }));
-        const snap = window.TarotLocalEngine.replaySavedRound({
+        const snap = TarotLocalEngine.replaySavedRound({
           seed: match.seed,
           numPlayers: nextPlayers,
           difficulty: nextDiff,
@@ -5584,10 +4642,7 @@
       ui.selectedDiscardIds = [];
       setWoodOpen(false);
       try {
-        const snap = window.TarotLocalEngine
-          ? window.TarotLocalEngine.undoLastCard()
-          : await (await fetch(`/api/tarot/${ui.sessionId}/undo-card`, { method: "POST" })).json();
-        ui.snap = snap;
+        ui.snap = TarotLocalEngine.undoLastCard();
         lastSummaryKey = "";
         render();
         syncUrlState();
@@ -5616,9 +4671,7 @@
       ui.recordingFinished = false;
       setWoodOpen(false);
       try {
-        const snap = window.TarotLocalEngine
-          ? window.TarotLocalEngine.replayRound()
-          : await (await fetch(`/api/tarot/${ui.sessionId}/replay-round`, { method: "POST" })).json();
+        const snap = TarotLocalEngine.replayRound();
         if (poppedRoundNum !== null) popLastRoundFromStats(poppedRoundNum);
         ui.snap = snap;
         lastSummaryKey = "";
@@ -5691,9 +4744,7 @@
         startNewMatch();
       } else {
         ui.showingSummary = null;
-        if (window.TarotLocalEngine?.clearPendingSummary) {
-          ui.snap = window.TarotLocalEngine.clearPendingSummary();
-        }
+        ui.snap = TarotLocalEngine.clearPendingSummary();
         saveActiveSession();
         setWoodOpen(false);
         lastSummaryKey = "";
@@ -5714,9 +4765,7 @@
         if (ui.dogDismissResolve) dismissDogEarly();
         if (ui.showingSummary && !ui.snap?.isGameOver) {
           ui.showingSummary = null;
-          if (window.TarotLocalEngine?.clearPendingSummary) {
-            ui.snap = window.TarotLocalEngine.clearPendingSummary();
-          }
+          ui.snap = TarotLocalEngine.clearPendingSummary();
           render();
         }
         scheduleNextAiStep();
@@ -5806,41 +4855,9 @@
       }
     });
 
-    const settingsModal = document.getElementById("settings-modal");
-    const btnOpenSettings = document.getElementById("btn-open-settings");
-    if (btnOpenSettings && settingsModal) {
-      btnOpenSettings.onclick = () => {
-        ensureDeckPicker("modal-deck-picker");
-        settingsModal.classList.add("open");
-      };
-    }
-    const btnCloseSettings = document.getElementById("btn-close-settings");
-    if (btnCloseSettings && settingsModal) btnCloseSettings.onclick = () => settingsModal.classList.remove("open");
-    if (settingsModal) settingsModal.onclick = (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); };
-
     const btnAnimToggle = document.getElementById("btn-anim-toggle");
     if (btnAnimToggle) btnAnimToggle.onclick = () => applyAnimations(!ui.animations);
-    document.querySelectorAll("[data-anim-opt]").forEach((btn) => {
-      btn.onclick = () => applyAnimations(btn.dataset.animOpt === "1");
-    });
 
-    const syncHintsUi = (enabled) => {
-      document.getElementById("seg-hint-on")?.classList.toggle("active", enabled);
-      document.getElementById("seg-hint-off")?.classList.toggle("active", !enabled);
-    };
-    syncHintsUi(ui.showHints);
-    document.getElementById("seg-hint-on").onclick = () => {
-      ui.showHints = true;
-      try { localStorage.setItem("tarot_hints", "1"); } catch {}
-      syncHintsUi(true);
-      render();
-    };
-    document.getElementById("seg-hint-off").onclick = () => {
-      ui.showHints = false;
-      try { localStorage.setItem("tarot_hints", "0"); } catch {}
-      syncHintsUi(false);
-      render();
-    };
     const syncDifficultyUi = (diff) => {
       document.querySelectorAll("[data-diff]").forEach((b) => {
         b.classList.toggle("active", b.dataset.diff === diff);
@@ -5848,7 +4865,7 @@
     };
     syncDifficultyUi(ui.difficulty);
     document.querySelectorAll("[data-diff]").forEach((btn) => {
-      btn.onclick = async () => {
+      btn.onclick = () => {
         const nextDiff = btn.dataset.diff || "normal";
         ui.difficulty = nextDiff;
         syncDifficultyUi(nextDiff);
@@ -5856,23 +4873,13 @@
         syncUrlState();
         if (ui.mode === "shared") {
           sendWs({ type: "set_difficulty", difficulty: nextDiff });
-        } else if (window.TarotLocalEngine) {
-          const snap = window.TarotLocalEngine.setDifficulty(nextDiff);
+        } else {
+          const snap = TarotLocalEngine.setDifficulty(nextDiff);
           if (snap) {
             ui.snap = snap;
             saveActiveSession();
             render();
           }
-        } else if (ui.sessionId) {
-          try {
-            const res = await fetch(`/api/tarot/${ui.sessionId}/difficulty`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ difficulty: nextDiff }),
-            });
-            ui.snap = await res.json();
-            render();
-          } catch {}
         }
       };
     });

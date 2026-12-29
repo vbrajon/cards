@@ -17,7 +17,6 @@
   ];
 
   function normalizeThemeId(themeId) {
-    if (themeId === "classique") return "classic";
     return THEMES.some((t) => t.id === themeId) ? themeId : DEFAULT_THEME;
   }
 

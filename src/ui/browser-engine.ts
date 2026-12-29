@@ -138,8 +138,6 @@ interface RoundSummaryInfo {
   deltas: number[];
   message: string;
   scores: number[];
-  lastTrick: { seat: string; playerId: number; card: SerializedTarotCard }[];
-  lastTrickWinner: number | null;
   completedTricks: CompletedTrickInfo[];
   fallenTrumps: number[];
   excusePlayed: boolean;
@@ -480,8 +478,6 @@ function applyAction(session: LocalSession, action: TarotAction) {
       deltas: roundDeltas,
       message: stripAnsi(roundEndEv.message),
       scores: [...next.scores],
-      lastTrick: session.justCompletedTrick?.cards ?? [],
-      lastTrickWinner: session.justCompletedTrick?.winnerId ?? null,
       completedTricks: serializeCompletedTricks(prev.completedTricks, n, fullCompletedTrickRaw),
       fallenTrumps: fallen.fallenTrumps,
       excusePlayed: fallen.excusePlayed,
@@ -566,16 +562,6 @@ function serialize(session: LocalSession) {
     card: cardToAsset(tp.card, false),
   }));
 
-  const liveLastTrick = s.lastTrick
-    ? s.lastTrick.map((tp) => ({
-        seat: seatKeyFor(tp.playerId, n),
-        playerId: tp.playerId,
-        card: cardToAsset(tp.card, false),
-      }))
-    : [];
-  const liveLastTrickWinner = s.lastTrick && s.lastTrick.length > 0
-    ? evaluateTarotTrickWinner(s.lastTrick).playerId
-    : null;
   const fallen = collectFallenTrumps(s.completedTricks, s.currentTrick);
 
   const attackHalf = s.attackCards.reduce((acc, c) => acc + tarotCardHalfPoints(c), 0);
@@ -629,8 +615,6 @@ function serialize(session: LocalSession) {
     chienSize: s.chienSize,
     currentTrick,
     justCompletedTrick: session.justCompletedTrick,
-    lastTrick: liveLastTrick,
-    lastTrickWinner: liveLastTrickWinner,
     completedTricks: serializeCompletedTricks(s.completedTricks, n),
     fallenTrumps: fallen.fallenTrumps,
     excusePlayed: fallen.excusePlayed,

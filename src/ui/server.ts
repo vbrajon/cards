@@ -136,8 +136,6 @@ export interface RoundSummaryInfo {
   deltas: number[];
   message: string;
   scores: number[];
-  lastTrick: { seat: string; playerId: number; card: SerializedTarotCard }[];
-  lastTrickWinner: number | null;
   completedTricks: CompletedTrickInfo[];
   fallenTrumps: number[];
   excusePlayed: boolean;
@@ -193,8 +191,6 @@ interface TarotSession {
   roundStartRngState: number;
   lastCompletedRoundStartState: TarotState | null;
   lastCompletedRoundStartRngState: number | null;
-  lastCompletedRoundEndState: TarotState | null;
-  preRoundDuplicate: DuplicateStats | null;
   undoStack: UndoEntry[];
 }
 
@@ -222,7 +218,6 @@ interface SharedTable {
   queuedRoundSummary: RoundSummaryInfo | null;
 }
 
-const sessions = new Map<string, TarotSession>();
 const tables = new Map<string, SharedTable>();
 
 function stripAnsi(text: string): string {
@@ -385,16 +380,6 @@ function serializeSessionForViewer(
       }
     : null;
 
-  const liveLastTrick = s.lastTrick
-    ? s.lastTrick.map((tp) => ({
-        seat: relativeSeatKey(tp.playerId, perspectiveSeat, n),
-        playerId: tp.playerId,
-        card: cardToAsset(tp.card, false),
-      }))
-    : [];
-  const liveLastTrickWinner = s.lastTrick && s.lastTrick.length > 0
-    ? evaluateTarotTrickWinner(s.lastTrick).playerId
-    : null;
   const fallen = collectFallenTrumps(s.completedTricks, s.currentTrick);
 
   const attackHalf = s.attackCards.reduce((acc, c) => acc + tarotCardHalfPoints(c), 0);
@@ -459,8 +444,6 @@ function serializeSessionForViewer(
     chienSize: s.chienSize,
     currentTrick,
     justCompletedTrick,
-    lastTrick: liveLastTrick,
-    lastTrickWinner: liveLastTrickWinner,
     completedTricks: serializeCompletedTricks(s.completedTricks, perspectiveSeat, n),
     fallenTrumps: fallen.fallenTrumps,
     excusePlayed: fallen.excusePlayed,
@@ -484,10 +467,6 @@ function serializeSessionForViewer(
     winner: TarotEngine.getWinner(s),
     stepCount: session.stepCount,
   };
-}
-
-function serializeSession(session: TarotSession) {
-  return serializeSessionForViewer(session, 0);
 }
 
 function buildViewerDuplicateStats(
@@ -676,8 +655,6 @@ function applySessionAction(session: TarotSession, action: TarotAction) {
     const roundStartRng = session.roundStartRngState;
     session.lastCompletedRoundStartState = roundStart;
     session.lastCompletedRoundStartRngState = roundStartRng;
-    session.lastCompletedRoundEndState = next;
-    session.preRoundDuplicate = session.duplicate;
     session.undoStack = [];
 
     const aiRound = res ? runAiMirrorRound(roundStart, next, session.difficulty) : null;
@@ -721,8 +698,6 @@ function applySessionAction(session: TarotSession, action: TarotAction) {
       deltas: roundDeltas,
       message: stripAnsi(roundEndEv.message),
       scores: [...next.scores],
-      lastTrick: session.justCompletedTrick?.cards ?? [],
-      lastTrickWinner: session.justCompletedTrick?.winnerId ?? null,
       completedTricks: serializeCompletedTricks(prev.completedTricks, 0, n, fullCompletedTrickRaw),
       fallenTrumps: fallen.fallenTrumps,
       excusePlayed: fallen.excusePlayed,
@@ -811,8 +786,6 @@ function createTarotSession(
     targetScore?: number;
     id?: string;
     difficulty?: TarotDifficulty;
-    duplicate?: boolean;
-    duplicata?: boolean;
   } = {},
 ): TarotSession {
   const seed = options.seed ?? Math.floor(Math.random() * 100000);
@@ -853,11 +826,8 @@ function createTarotSession(
     roundStartRngState: rng.getState(),
     lastCompletedRoundStartState: null,
     lastCompletedRoundStartRngState: null,
-    lastCompletedRoundEndState: null,
-    preRoundDuplicate: null,
     undoStack: [],
   };
-  sessions.set(id, session);
   return session;
 }
 
@@ -1255,108 +1225,6 @@ const server = Bun.serve<WsClientData>({
         roundNumber: table.session.state.roundNumber,
         currentPlayer: table.session.state.currentPlayer,
       });
-    }
-
-    // === SOLO / DUPLICATE / RECORDING TAROT ENGINE REST API ===
-    if (pathname === "/api/tarot/new" && req.method === "POST") {
-      let body: { seed?: number; numPlayers?: number; maxRounds?: number; targetScore?: number; difficulty?: TarotDifficulty } = {};
-      try {
-        body = (await req.json()) as typeof body;
-      } catch {}
-      const session = createTarotSession(body);
-      return jsonResponse(serializeSession(session));
-    }
-
-    const matchSession = pathname.match(/^\/api\/tarot\/([^/]+)(\/(action|step|replay-round|undo-card|compare-ai|difficulty))?$/);
-    if (matchSession) {
-      const sid = matchSession[1]!;
-      const sub = matchSession[3];
-      const session = sessions.get(sid);
-      if (!session) return jsonResponse({ error: "Session introuvable" }, 404);
-
-      if (!sub && req.method === "GET") {
-        return jsonResponse(serializeSession(session));
-      }
-
-      if (sub === "difficulty" && req.method === "POST") {
-        try {
-          const body = (await req.json()) as { difficulty?: string };
-          setSessionDifficulty(session, normalizeDifficulty(body.difficulty));
-          return jsonResponse(serializeSession(session));
-        } catch (err) {
-          return jsonResponse({ error: String(err) }, 400);
-        }
-      }
-
-      if (sub === "compare-ai" && req.method === "POST") {
-        return jsonResponse(serializeSession(session));
-      }
-
-      if (sub === "undo-card" && req.method === "POST") {
-        undoSessionLastCard(session, 0);
-        return jsonResponse(serializeSession(session));
-      }
-
-      if (sub === "replay-round" && req.method === "POST") {
-        const n = session.state.config.numPlayers;
-        const hadSummary = Boolean(session.pendingRoundSummary);
-        const targetState = hadSummary && session.lastCompletedRoundStartState
-          ? session.lastCompletedRoundStartState
-          : session.roundStartState;
-        const targetRngState = hadSummary && session.lastCompletedRoundStartRngState !== null
-          ? session.lastCompletedRoundStartRngState
-          : session.roundStartRngState;
-        if (hadSummary && session.roundHistory.length > 0) {
-          session.roundHistory.pop();
-        }
-        session.duplicate = buildViewerDuplicateStats(session.roundHistory, 0);
-        session.state = targetState;
-        session.roundStartState = targetState;
-        session.roundStartRngState = targetRngState;
-        session.rng = SeededRNG.fromState(targetRngState);
-        session.playerBids = Array(n).fill(null);
-        session.justCompletedTrick = null;
-        session.revealedChien = null;
-        session.pendingRoundSummary = null;
-        session.undoStack = [];
-        session.lastEvent = null;
-        return jsonResponse(serializeSession(session));
-      }
-
-      if (sub === "action" && req.method === "POST") {
-        try {
-          const body = (await req.json()) as { action?: TarotAction; actions?: TarotAction[] };
-          const list = Array.isArray(body.actions) ? body.actions : body.action ? [body.action] : [];
-          let revealedChien: SerializedTarotCard[] | null = null;
-          for (const a of list) {
-            applySessionAction(session, a);
-            if (session.revealedChien) revealedChien = session.revealedChien;
-          }
-          autoCompleteAiDiscard(session, (pid) => pid !== 0);
-          if (revealedChien) session.revealedChien = revealedChien;
-          return jsonResponse(serializeSession(session));
-        } catch (err) {
-          return jsonResponse({ error: String(err) }, 400);
-        }
-      }
-
-      if (sub === "step" && req.method === "POST") {
-        if (!TarotEngine.isGameOver(session.state)) {
-          if (session.state.phase === "discard") {
-            autoCompleteAiDiscard(session, () => true);
-          } else {
-            const p = session.state.currentPlayer;
-            const view = TarotEngine.getPlayerView(session.state, p);
-            const legal = TarotEngine.getLegalActions(session.state, p);
-            const chosen = session.ais[p]!.chooseAction(view, legal, session.rng);
-            applySessionAction(session, chosen);
-            const revealedChien = session.revealedChien;
-            autoCompleteAiDiscard(session, (pid) => pid !== 0);
-            if (revealedChien) session.revealedChien = revealedChien;
-          }
-        }
-        return jsonResponse(serializeSession(session));
-      }
     }
 
     // === STATIC FILES (PWA UI) ===

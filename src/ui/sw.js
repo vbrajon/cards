@@ -1,4 +1,4 @@
-const CACHE = "cartes-pwa-v42";
+const CACHE = "cartes-pwa-v43";
 const TAROT_ASSET_VER = "2";
 const TAROT_IMAGES = [
   `./tarot/00_Excuse.webp?v=${TAROT_ASSET_VER}`,
