@@ -277,13 +277,25 @@ describe("Full-Match End-to-End Proofs (All 10 Eryod Soft Games)", () => {
         } else {
           snap = eng.stepAi();
         }
+        if (!snap.roundSummary && snap.phase === "play") {
+          expect(snap.completedTricks.length).toBe(snap.tricksPlayed);
+        }
         guard++;
       }
 
       expect(snap.roundSummary).not.toBeNull();
       const firstSummary = snap.roundSummary;
+      const expectedTricks = numPlayers === 3 ? 24 : numPlayers === 5 ? 15 : 18;
       expect(firstSummary.initialHands.length).toBe(numPlayers);
       expect(firstSummary.initialChien.length).toBe(numPlayers === 5 ? 3 : 6);
+      expect(firstSummary.completedTricks.length).toBe(expectedTricks);
+      expect(firstSummary.completedTricks[0].trickNumber).toBe(1);
+      expect(firstSummary.completedTricks[expectedTricks - 1].trickNumber).toBe(expectedTricks);
+      for (const tr of firstSummary.completedTricks) {
+        expect(tr.cards.length).toBe(numPlayers);
+        expect(tr.winnerId).toBeGreaterThanOrEqual(0);
+        expect(tr.winnerId).toBeLessThan(numPlayers);
+      }
       expect(Array.isArray(firstSummary.fallenTrumps)).toBe(true);
       expect(firstSummary.roundReplayData).toBeTruthy();
 
@@ -314,6 +326,80 @@ describe("Full-Match End-to-End Proofs (All 10 Eryod Soft Games)", () => {
       expect(savedSnap.roundNumber).toBe(1);
       expect(savedSnap.southHand.map((c: any) => c.id)).toEqual(firstSummary.initialHands[0].map((c: any) => c.id));
     }
+  });
+
+  test("Tarot Chelem declaration gives Taker first lead and applies +400/-200 scoring", async () => {
+    // 1. Declare Chelem via bid (Garde Sans + Chelem)
+    let st = TarotEngine.createInitialState({ numPlayers: 4, targetScore: 0, maxRounds: 2 }, 77);
+    const taker = st.currentPlayer;
+    st = TarotEngine.applyAction(st, { type: "bid", bid: "garde_sans", declareChelem: true }).state;
+    for (let i = 0; i < 3; i++) {
+      st = TarotEngine.applyAction(st, { type: "bid", bid: "pass" }).state;
+    }
+    expect(st.phase).toBe("play");
+    expect(st.chelemDeclared).toBe(true);
+    expect(st.currentPlayer).toBe(taker);
+
+    // Play out the round and confirm chelemDeclared & chelemBonus (+400 or -200) are applied
+    const ais = Array.from({ length: 4 }, () => new TarotAI("normal"));
+    const rng = new SeededRNG(99);
+    let guard = 0;
+    while (st.roundNumber === 1 && !TarotEngine.isGameOver(st) && guard < 200) {
+      const p = st.currentPlayer;
+      const legal = TarotEngine.getLegalActions(st, p);
+      const act = ais[p]!.chooseAction(TarotEngine.getPlayerView(st, p), legal, rng);
+      st = TarotEngine.applyAction(st, act).state;
+      guard++;
+    }
+    expect(st.lastRoundResult).not.toBeNull();
+    expect(st.lastRoundResult!.chelemDeclared).toBe(true);
+    expect([400, -200]).toContain(st.lastRoundResult!.chelemBonus);
+
+    // 2. Declare Chelem via final discard_card
+    let st2 = TarotEngine.createInitialState({ numPlayers: 4, targetScore: 0, maxRounds: 2 }, 88);
+    const taker2 = st2.currentPlayer;
+    st2 = TarotEngine.applyAction(st2, { type: "bid", bid: "prise" }).state;
+    for (let i = 0; i < 3; i++) {
+      st2 = TarotEngine.applyAction(st2, { type: "bid", bid: "pass" }).state;
+    }
+    expect(st2.phase).toBe("discard");
+    for (let d = 0; d < 6; d++) {
+      const legal = TarotEngine.getLegalActions(st2, taker2);
+      const cardId = (legal[0] as { type: "discard_card"; cardId: string }).cardId;
+      st2 = TarotEngine.applyAction(st2, { type: "discard_card", cardId, declareChelem: d === 5 }).state;
+    }
+    expect(st2.phase).toBe("play");
+    expect(st2.chelemDeclared).toBe(true);
+    expect(st2.currentPlayer).toBe(taker2);
+  });
+
+  test("Browser TarotLocalEngine exportSession & importSession preserve mid-deal state cleanly", async () => {
+    await import("./ui/browser-engine");
+    const eng = (globalThis as unknown as {
+      TarotLocalEngine: {
+        createMatch: (opts: Record<string, unknown>) => any;
+        stepAi: () => any;
+        exportSession: () => any;
+        importSession: (saved: any) => any;
+      };
+    }).TarotLocalEngine;
+
+    let snap = eng.createMatch({ seed: 31415, numPlayers: 4, difficulty: "normal" });
+    for (let i = 0; i < 35; i++) {
+      snap = eng.stepAi();
+      if (snap.tricksPlayed >= 4) break;
+    }
+    const exported = JSON.parse(JSON.stringify(eng.exportSession()));
+    expect(exported.v).toBe(1);
+
+    // Overwrite active session with a different match, then restore
+    eng.createMatch({ seed: 99999, numPlayers: 3, difficulty: "novice" });
+    const restored = eng.importSession(exported);
+    expect(restored.seed).toBe(31415);
+    expect(restored.numPlayers).toBe(4);
+    expect(restored.tricksPlayed).toBe(snap.tricksPlayed);
+    expect(restored.completedTricks.length).toBe(snap.completedTricks.length);
+    expect(restored.southHand.map((c: any) => c.id)).toEqual(snap.southHand.map((c: any) => c.id));
   });
 
   test("All 4 Tarot AI difficulty tiers (novice, normal, expert, master) complete full rounds cleanly", async () => {

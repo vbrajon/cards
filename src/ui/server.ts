@@ -80,6 +80,7 @@ export interface AiMirrorRoundInfo {
   unitScore: number;
   petitAuBoutSide: "attack" | "defense" | null;
   poigneeBonus: number;
+  chelemDeclared?: boolean;
   chelemBonus: number;
   deltas: number[];
 }
@@ -130,12 +131,14 @@ export interface RoundSummaryInfo {
   unitScore: number;
   petitAuBoutSide: "attack" | "defense" | null;
   poigneeBonus: number;
+  chelemDeclared?: boolean;
   chelemBonus: number;
   deltas: number[];
   message: string;
   scores: number[];
   lastTrick: { seat: string; playerId: number; card: SerializedTarotCard }[];
   lastTrickWinner: number | null;
+  completedTricks: CompletedTrickInfo[];
   fallenTrumps: number[];
   excusePlayed: boolean;
   initialHands: SerializedTarotCard[][];
@@ -309,6 +312,24 @@ function collectFallenTrumps(
   return { fallenTrumps: trumps, excusePlayed };
 }
 
+function serializeCompletedTricks(
+  completedTricks: readonly (readonly TrickPlay<TarotCard>[])[],
+  viewerSeat: number,
+  numPlayers: 3 | 4 | 5,
+  extraTrick?: readonly TrickPlay<TarotCard>[] | null,
+): CompletedTrickInfo[] {
+  const all = extraTrick ? [...completedTricks, extraTrick] : completedTricks;
+  return all.map((trick, idx) => ({
+    trickNumber: idx + 1,
+    winnerId: trick.length > 0 ? evaluateTarotTrickWinner(trick).playerId : 0,
+    cards: trick.map((tp) => ({
+      seat: relativeSeatKey(tp.playerId, viewerSeat, numPlayers),
+      playerId: tp.playerId,
+      card: cardToAsset(tp.card, false),
+    })),
+  }));
+}
+
 function serializeSessionForViewer(
   session: TarotSession,
   viewerSeat: number | null,
@@ -428,6 +449,7 @@ function serializeSessionForViewer(
     knownPartner: s.partnerRevealed || (viewerSeat !== null && s.partner === viewerSeat) ? s.partner : null,
     highestBid: s.highestBid,
     highestBidLabel: s.highestBid ? TAROT_BID_LABEL[s.highestBid] : null,
+    chelemDeclared: Boolean(s.chelemDeclared),
     playerNames: s.playerNames,
     scores: s.scores,
     handSizes: s.hands.map((h) => h.length),
@@ -439,6 +461,7 @@ function serializeSessionForViewer(
     justCompletedTrick,
     lastTrick: liveLastTrick,
     lastTrickWinner: liveLastTrickWinner,
+    completedTricks: serializeCompletedTricks(s.completedTricks, perspectiveSeat, n),
     fallenTrumps: fallen.fallenTrumps,
     excusePlayed: fallen.excusePlayed,
     revealedChien: session.revealedChien,
@@ -488,8 +511,16 @@ function buildViewerRoundSummary(
   seatIndex: number,
   dupStats: DuplicateStats,
 ): RoundSummaryInfo {
+  const n = (sum.deltas.length === 3 || sum.deltas.length === 5 ? sum.deltas.length : 4) as 3 | 4 | 5;
+  const completedTricks = sum.completedTricks.map((t) => ({
+    ...t,
+    cards: t.cards.map((tp) => ({
+      ...tp,
+      seat: relativeSeatKey(tp.playerId, seatIndex, n),
+    })),
+  }));
   const ai = sum.aiRound;
-  if (!ai) return { ...sum, duplicateStats: dupStats };
+  if (!ai) return { ...sum, completedTricks, duplicateStats: dupStats };
   const humanDelta = sum.deltas[seatIndex] ?? 0;
   const aiDelta = ai.deltas[seatIndex] ?? 0;
   const diff = humanDelta - aiDelta;
@@ -506,6 +537,7 @@ function buildViewerRoundSummary(
       : `Défense · ${ai.attackPoints}/${ai.threshold}`;
   return {
     ...sum,
+    completedTricks,
     duplicate: {
       humanDelta,
       aiDelta,
@@ -684,12 +716,14 @@ function applySessionAction(session: TarotSession, action: TarotAction) {
       unitScore: res?.unitScore ?? 0,
       petitAuBoutSide: res?.petitAuBoutSide ?? null,
       poigneeBonus: res?.poigneeBonus ?? 0,
+      chelemDeclared: Boolean(res?.chelemDeclared ?? prev.chelemDeclared),
       chelemBonus: res?.chelemBonus ?? 0,
       deltas: roundDeltas,
       message: stripAnsi(roundEndEv.message),
       scores: [...next.scores],
       lastTrick: session.justCompletedTrick?.cards ?? [],
       lastTrickWinner: session.justCompletedTrick?.winnerId ?? null,
+      completedTricks: serializeCompletedTricks(prev.completedTricks, 0, n, fullCompletedTrickRaw),
       fallenTrumps: fallen.fallenTrumps,
       excusePlayed: fallen.excusePlayed,
       initialHands: roundStart.hands.map((h) => h.map((c) => cardToAsset(c, false))),

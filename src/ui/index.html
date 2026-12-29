@@ -1136,8 +1136,11 @@
       flex-direction: column;
       gap: 10px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
     }
     .wood-pane { display: none; flex-direction: column; gap: 10px; min-height: 100%; padding-bottom: 6px; }
+    .wood-pane[data-pane="donne"] { flex-shrink: 0; padding-bottom: 12px; }
     .wood-pane.active { display: flex; }
     .sheet-head {
       display: grid;
@@ -1337,6 +1340,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      flex-shrink: 0;
     }
     .extra-box {
       background: #fff;
@@ -1346,6 +1350,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      flex-shrink: 0;
     }
     .extra-head {
       display: flex;
@@ -1384,7 +1389,7 @@
       gap: 5px;
     }
     .mini-card {
-      height: clamp(104px, 30cqh, 128px);
+      height: clamp(92px, 27cqh, 120px);
       aspect-ratio: 1 / 1.77;
       border-radius: 7px;
       overflow: hidden;
@@ -1468,6 +1473,125 @@
       font-weight: 600;
       text-align: center;
       padding: 10px 0;
+    }
+    .trumps-grid {
+      display: grid;
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .trump-chip {
+      height: 22px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f3f4f6;
+      color: #9ca3af;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    .trump-chip.oudler {
+      border-color: rgba(217, 119, 6, 0.45);
+      color: #b45309;
+      background: #fffbeb;
+    }
+    .trump-chip.fallen {
+      background: #15803d;
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .trump-chip.fallen.oudler {
+      background: #d97706;
+      color: #ffffff;
+    }
+    .share-icon-btn {
+      border: none;
+      background: rgba(0, 0, 0, 0.07);
+      color: #374151;
+      height: 24px;
+      min-width: 24px;
+      padding: 0 7px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .share-icon-btn:hover { background: rgba(0, 0, 0, 0.12); color: #111827; }
+    .share-icon-btn.copied { background: #dcfce7; color: #15803d; }
+    .share-icon-btn svg { width: 12px; height: 12px; display: block; flex-shrink: 0; }
+    .trick-hist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 2px 0;
+    }
+    .trick-hist-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .trick-hist-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #4b5563;
+    }
+    .trick-hist-num {
+      color: #374151;
+      font-variant-numeric: tabular-nums;
+    }
+    .trick-hist-winner {
+      font-size: 11px;
+      font-weight: 800;
+      color: #92400e;
+      background: #fef3c7;
+      padding: 1.5px 8px;
+      border-radius: 999px;
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .trick-hist-cards {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(8px, 2.6cqw, 14px);
+      flex-wrap: nowrap;
+    }
+    .trick-hist-cards .mini-trick-slot {
+      gap: 4px;
+      min-width: 0;
+    }
+    .trick-hist-cards .mini-card {
+      height: clamp(92px, 27cqh, 118px);
+      border-radius: 7px;
+    }
+    .trick-hist-cards .mini-trick-who {
+      font-size: 11.5px;
+      max-width: 78px;
+    }
+    .app[data-players="5"] .trick-hist-cards {
+      gap: clamp(4px, 1.5cqw, 10px);
+    }
+    .app[data-players="5"] .trick-hist-cards .mini-card {
+      height: clamp(72px, 21cqh, 94px);
+      border-radius: 6px;
+    }
+    .app[data-players="5"] .trick-hist-cards .mini-trick-who {
+      font-size: 10px;
+      max-width: 68px;
     }
 
     /* === Stats Tab (Table Master -> Detail View) === */
@@ -2170,24 +2294,24 @@
   <main class="install-gate" id="install-gate">
     <div class="install-card">
       <img class="install-icon" src="./icons/icon-192.png" alt="Tarot" />
-      <h1>Installer Tarot</h1>
-      <p class="lead">Ajoutez <strong>Tarot</strong> sur votre écran d'accueil pour jouer en plein écran paysage.</p>
-      <button class="install-cta" id="btn-native-install">Installer maintenant</button>
+      <h1 data-i18n="install_title">Installer Tarot</h1>
+      <p class="lead" data-i18n-html="install_lead">Ajoutez <strong>Tarot</strong> sur votre écran d'accueil pour jouer en plein écran paysage.</p>
+      <button class="install-cta" id="btn-native-install" data-i18n="install_cta">Installer maintenant</button>
       <div class="os-tabs" id="os-tabs">
         <button class="os-tab active" data-os="ios">iPhone / iPad</button>
         <button class="os-tab" data-os="android">Android</button>
       </div>
       <ol class="install-steps" id="steps-ios">
-        <li><span class="step-num">1</span><span>Ouvrez cette page dans <strong>Safari</strong> puis appuyez sur le bouton <strong>Partager</strong>.</span></li>
-        <li><span class="step-num">2</span><span>Touchez <strong>« Sur l'écran d'accueil »</strong> puis <strong>Ajouter</strong>.</span></li>
-        <li><span class="step-num">3</span><span>Lancez l'icône <strong>Tarot</strong> en mode paysage.</span></li>
+        <li><span class="step-num">1</span><span data-i18n-html="install_ios_1">Ouvrez cette page dans <strong>Safari</strong> puis appuyez sur le bouton <strong>Partager</strong>.</span></li>
+        <li><span class="step-num">2</span><span data-i18n-html="install_ios_2">Touchez <strong>« Sur l'écran d'accueil »</strong> puis <strong>Ajouter</strong>.</span></li>
+        <li><span class="step-num">3</span><span data-i18n-html="install_ios_3">Lancez l'icône <strong>Tarot</strong> en mode paysage.</span></li>
       </ol>
       <ol class="install-steps" id="steps-android" style="display:none">
-        <li><span class="step-num">1</span><span>Ouvrez cette page dans <strong>Chrome</strong> puis touchez le menu en haut à droite.</span></li>
-        <li><span class="step-num">2</span><span>Sélectionnez <strong>« Installer l'application »</strong>.</span></li>
-        <li><span class="step-num">3</span><span>Lancez l'icône <strong>Tarot</strong> en mode paysage.</span></li>
+        <li><span class="step-num">1</span><span data-i18n-html="install_and_1">Ouvrez cette page dans <strong>Chrome</strong> puis touchez le menu en haut à droite.</span></li>
+        <li><span class="step-num">2</span><span data-i18n-html="install_and_2">Sélectionnez <strong>« Installer l'application »</strong>.</span></li>
+        <li><span class="step-num">3</span><span data-i18n-html="install_and_3">Lancez l'icône <strong>Tarot</strong> en mode paysage.</span></li>
       </ol>
-      <p class="install-note">Mode aperçu bureau : ajoutez <code>?preview=1</code> à l'URL.</p>
+      <p class="install-note" data-i18n-html="install_note">Mode aperçu bureau : ajoutez <code>?preview=1</code> à l'URL.</p>
     </div>
   </main>
 
@@ -2247,7 +2371,7 @@
       <div class="trick-zone" id="trick-zone"></div>
 
       <!-- Revealed Chien (6 cards staggered in center after Petite / Garde) -->
-      <div class="chien-zone" id="chien-zone" title="Chien (cliquer pour continuer)"></div>
+      <div class="chien-zone" id="chien-zone" data-i18n-title="chien_title" title="Chien (cliquer pour continuer)"></div>
 
       <!-- Floating Bidding Dock -->
       <div class="bid-dock" id="bid-dock">
@@ -2270,75 +2394,78 @@
 
     <!-- Retractable Wooden Right Overlay Panel (2/3 width, slides over felt, collapsed by default) -->
     <div class="wood-drawer-wrap collapsed" id="wood-drawer">
-      <button class="wood-handle" id="wood-toggle" title="Panneau Scores" aria-label="Panneau Scores">
+      <button class="wood-handle" id="wood-toggle" data-i18n-title="panel_scores" data-i18n-aria="panel_scores" title="Panneau Scores" aria-label="Panneau Scores">
         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.5 2 3 8l9.5 6z"/></svg>
       </button>
       <div class="wood-panel-clip" id="wood-panel-clip">
         <div class="wood-panel">
           <div class="wood-nav">
             <div class="wood-tabs" id="wood-tabs">
-              <button class="wood-tab active" data-tab="donne">Résultat</button>
-              <button class="wood-tab" data-tab="scores">Scores</button>
-              <button class="wood-tab" data-tab="stats">Stats</button>
-              <button class="wood-tab" data-tab="options">Options</button>
+              <button class="wood-tab active" data-tab="donne" data-i18n="tab_result">Résultat</button>
+              <button class="wood-tab" data-tab="scores" data-i18n="tab_scores">Scores</button>
+              <button class="wood-tab" data-tab="stats" data-i18n="tab_stats">Stats</button>
+              <button class="wood-tab" data-tab="options" data-i18n="tab_options">Options</button>
             </div>
             <button class="wood-continue" id="wood-close-btn">
               <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.2 2.2 13.6 8l-9.4 5.8z"/></svg>
-              <span>Continuer</span>
+              <span data-i18n="btn_continue">Continuer</span>
             </button>
           </div>
 
           <div class="wood-sheet">
-            <!-- Tab 1: Résultat / Donne (Fixed 3 columns + Atouts tombés + Dernier pli + Chien/Écart/Mains) -->
+            <!-- Tab 1: Résultat / Donne -->
             <div class="wood-pane active" data-pane="donne">
               <div class="sheet-head">
                 <div class="sheet-head-left">
-                  <div class="mode-switch" role="tablist" aria-label="Vue">
-                    <button type="button" class="mode-switch-btn active" data-view="real">Partie</button>
-                    <button type="button" class="mode-switch-btn" data-view="duplicate">Duplicate IA</button>
+                  <div class="mode-switch" role="tablist" data-i18n-aria="view_label" aria-label="Vue">
+                    <button type="button" class="mode-switch-btn active" data-view="real" data-i18n="view_game">Partie</button>
+                    <button type="button" class="mode-switch-btn" data-view="duplicate" data-i18n="view_duplicate">Duplicate IA</button>
                   </div>
                 </div>
-                <h3 class="sheet-title" id="result-sheet-title">Résultat</h3>
+                <h3 class="sheet-title" id="result-sheet-title" data-i18n="tab_result">Résultat</h3>
                 <div class="sheet-head-right">
-                  <button type="button" class="replay-pill-btn" id="summary-replay-btn">Rejouer la donne</button>
+                  <button type="button" class="share-icon-btn" id="btn-share-result" data-i18n-title="btn_share" data-i18n-aria="btn_share" title="Partager" aria-label="Partager">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 9.2 9.2 6.8"/><path d="M5.6 6.4 4.1 7.9a2.8 2.8 0 0 0 4 4l1.5-1.5"/><path d="M10.4 9.6 11.9 8.1a2.8 2.8 0 0 0-4-4L6.4 5.6"/></svg>
+                  </button>
+                  <button type="button" class="replay-pill-btn" id="summary-replay-btn" data-i18n="btn_replay_deal">Rejouer la donne</button>
                 </div>
               </div>
               <div class="ref-table-wrap" id="result-table-wrap"></div>
               <div class="result-extras" id="result-extras"></div>
             </div>
 
-            <!-- Tab 2: Scores (Proportional columns + small deal numbers + Nouvelle partie button) -->
+            <!-- Tab 2: Scores -->
             <div class="wood-pane" data-pane="scores">
               <div class="sheet-head">
                 <div class="sheet-head-left">
-                  <div class="mode-switch" role="tablist" aria-label="Vue">
-                    <button type="button" class="mode-switch-btn active" data-view="real">Partie</button>
-                    <button type="button" class="mode-switch-btn" data-view="duplicate">Duplicate IA</button>
+                  <div class="mode-switch" role="tablist" data-i18n-aria="view_label" aria-label="Vue">
+                    <button type="button" class="mode-switch-btn active" data-view="real" data-i18n="view_game">Partie</button>
+                    <button type="button" class="mode-switch-btn" data-view="duplicate" data-i18n="view_duplicate">Duplicate IA</button>
                   </div>
                 </div>
-                <h3 class="sheet-title">Scores</h3>
+                <h3 class="sheet-title" data-i18n="tab_scores">Scores</h3>
                 <div class="sheet-head-right">
-                  <button type="button" class="replay-pill-btn visible" id="scores-new-match-btn">Nouvelle partie</button>
+                  <button type="button" class="replay-pill-btn visible" id="scores-new-match-btn" data-i18n="btn_new_match">Nouvelle partie</button>
                 </div>
               </div>
               <div class="ref-table-scroll" id="scores-table-wrap"></div>
               <div class="scores-total-bar" id="scores-total-bar"></div>
             </div>
 
-            <!-- Tab 3: Stats (Table of all matches -> click row for match detail & replay) -->
+            <!-- Tab 3: Stats -->
             <div class="wood-pane" data-pane="stats">
               <div class="sheet-head" id="stats-sheet-head">
                 <div class="sheet-head-left" id="stats-head-left">
-                  <div class="mode-switch" id="stats-filter-switch" role="tablist" aria-label="Filtrer par joueurs">
-                    <button type="button" class="stats-filter-btn active" data-stats-filter="all">Tout</button>
-                    <button type="button" class="stats-filter-btn" data-stats-filter="3">3J</button>
-                    <button type="button" class="stats-filter-btn" data-stats-filter="4">4J</button>
-                    <button type="button" class="stats-filter-btn" data-stats-filter="5">5J</button>
+                  <div class="mode-switch" id="stats-filter-switch" role="tablist" data-i18n-aria="stats_filter_aria" aria-label="Filtrer par joueurs">
+                    <button type="button" class="stats-filter-btn active" data-stats-filter="all" data-i18n="filter_all">Tout</button>
+                    <button type="button" class="stats-filter-btn" data-stats-filter="3" data-i18n="players_short_3">3J</button>
+                    <button type="button" class="stats-filter-btn" data-stats-filter="4" data-i18n="players_short_4">4J</button>
+                    <button type="button" class="stats-filter-btn" data-stats-filter="5" data-i18n="players_short_5">5J</button>
                   </div>
                 </div>
-                <h3 class="sheet-title" id="stats-sheet-title">Stats</h3>
+                <h3 class="sheet-title" id="stats-sheet-title" data-i18n="tab_stats">Stats</h3>
                 <div class="sheet-head-right" id="stats-head-right">
-                  <button type="button" class="replay-pill-btn subtle-btn" id="btn-clear-stats">Effacer</button>
+                  <button type="button" class="replay-pill-btn subtle-btn" id="btn-clear-stats" data-i18n="btn_clear">Effacer</button>
                 </div>
               </div>
               <div class="stats-kpis" id="stats-kpis"></div>
@@ -2349,49 +2476,59 @@
             <!-- Tab 4: Options -->
             <div class="wood-pane" data-pane="options">
               <div class="sheet-head">
-                <div class="sheet-head-left"></div>
-                <h3 class="sheet-title">Options</h3>
-                <div class="sheet-head-right"></div>
+                <div class="sheet-head-left">
+                  <div class="mode-switch" role="tablist" data-i18n-aria="opt_language" aria-label="Langue">
+                    <button type="button" class="lang-switch-btn" data-lang-opt="fr">FR</button>
+                    <button type="button" class="lang-switch-btn" data-lang-opt="en">EN</button>
+                  </div>
+                </div>
+                <h3 class="sheet-title" data-i18n="tab_options">Options</h3>
+                <div class="sheet-head-right">
+                  <button type="button" class="share-icon-btn" id="btn-share-options" data-i18n-title="btn_share" title="Partager">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 9.2 9.2 6.8"/><path d="M5.6 6.4 4.1 7.9a2.8 2.8 0 0 0 4 4l1.5-1.5"/><path d="M10.4 9.6 11.9 8.1a2.8 2.8 0 0 0-4-4L6.4 5.6"/></svg>
+                    <span data-i18n="btn_share">Partager</span>
+                  </button>
+                </div>
               </div>
               <div class="wood-row-3">
                 <button class="wood-btn" id="btn-autoplay">Auto IA</button>
                 <button class="wood-btn" id="btn-new">
                   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.7"/><path d="M13.5 3v3h-3"/></svg>
-                  <span>Nouvelle</span>
+                  <span data-i18n="btn_new">Nouvelle</span>
                 </button>
                 <button class="wood-btn" id="btn-replay-options">
                   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.4-3.5L3 6"/><path d="M3 2.8V6h3.2"/></svg>
-                  <span>Rejouer</span>
+                  <span data-i18n="btn_replay">Rejouer</span>
                 </button>
               </div>
               <div class="wood-section-label">
-                <span>Nombre de joueurs</span>
+                <span data-i18n="opt_players">Nombre de joueurs</span>
               </div>
               <div class="wood-seg wood-seg-3" id="wood-num-players">
-                <button type="button" data-players-opt="3">3 joueurs</button>
-                <button type="button" data-players-opt="4" class="active">4 joueurs</button>
-                <button type="button" data-players-opt="5">5 joueurs</button>
+                <button type="button" data-players-opt="3" data-i18n="players_3">3 joueurs</button>
+                <button type="button" data-players-opt="4" class="active" data-i18n="players_4">4 joueurs</button>
+                <button type="button" data-players-opt="5" data-i18n="players_5">5 joueurs</button>
               </div>
               <div class="wood-section-label">
-                <span>Niveau IA</span>
+                <span data-i18n="opt_ai_level">Niveau IA</span>
               </div>
               <div class="wood-seg" id="wood-difficulty">
-                <button type="button" data-diff="novice">Débutant</button>
-                <button type="button" data-diff="normal" class="active">Club</button>
-                <button type="button" data-diff="expert">Expert</button>
-                <button type="button" data-diff="master">Maître</button>
+                <button type="button" data-diff="novice" data-i18n="diff_novice">Débutant</button>
+                <button type="button" data-diff="normal" class="active" data-i18n="diff_normal">Club</button>
+                <button type="button" data-diff="expert" data-i18n="diff_expert">Expert</button>
+                <button type="button" data-diff="master" data-i18n="diff_master">Maître</button>
               </div>
               <div class="wood-section-label">
-                <span>Style des cartes</span>
+                <span data-i18n="opt_card_style">Style des cartes</span>
                 <div class="wood-style-controls">
-                  <button type="button" class="anim-mini-toggle active" id="btn-anim-toggle" title="Activer / désactiver les animations">
+                  <button type="button" class="anim-mini-toggle active" id="btn-anim-toggle" data-i18n-title="opt_anim_title" title="Activer / désactiver les animations">
                     <span class="anim-mini-dot" aria-hidden="true"></span>
                     <span>Anim</span>
                   </button>
-                  <div class="swatches" title="Couleur du tapis">
-                    <button class="swatch s-green active" data-felt="green" title="Tapis Vert"></button>
-                    <button class="swatch s-blue" data-felt="blue" title="Tapis Bleu"></button>
-                    <button class="swatch s-red" data-felt="burgundy" title="Tapis Bordeaux"></button>
+                  <div class="swatches" data-i18n-title="opt_felt_color" title="Couleur du tapis">
+                    <button class="swatch s-green active" data-felt="green" data-i18n-title="felt_green" title="Tapis Vert"></button>
+                    <button class="swatch s-blue" data-felt="blue" data-i18n-title="felt_blue" title="Tapis Bleu"></button>
+                    <button class="swatch s-red" data-felt="burgundy" data-i18n-title="felt_burgundy" title="Tapis Bordeaux"></button>
                   </div>
                 </div>
               </div>
@@ -2406,62 +2543,69 @@
     <div class="modal-backdrop" id="settings-modal">
       <div class="modal-sheet">
         <div class="modal-head">
-          <h2>Réglages Tarot</h2>
-          <button class="modal-close" id="btn-close-settings" aria-label="Fermer">
+          <h2 data-i18n="modal_title">Réglages Tarot</h2>
+          <button class="modal-close" id="btn-close-settings" data-i18n-aria="btn_close" aria-label="Fermer">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
           </button>
         </div>
         <div class="setting-row">
-          <span>Joueurs</span>
+          <span data-i18n="opt_language">Langue</span>
+          <div class="seg" id="seg-lang">
+            <button type="button" data-lang-opt="fr">Français</button>
+            <button type="button" data-lang-opt="en">English</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span data-i18n="modal_players">Joueurs</span>
           <div class="seg" id="seg-num-players">
-            <button type="button" data-players-opt="3">3J</button>
-            <button type="button" data-players-opt="4" class="active">4J</button>
-            <button type="button" data-players-opt="5">5J</button>
+            <button type="button" data-players-opt="3" data-i18n="players_short_3">3J</button>
+            <button type="button" data-players-opt="4" class="active" data-i18n="players_short_4">4J</button>
+            <button type="button" data-players-opt="5" data-i18n="players_short_5">5J</button>
           </div>
         </div>
         <div class="setting-row">
-          <span>Niveau IA</span>
+          <span data-i18n="opt_ai_level">Niveau IA</span>
           <div class="seg" id="seg-difficulty">
-            <button data-diff="novice">Débutant</button>
-            <button data-diff="normal" class="active">Club</button>
-            <button data-diff="expert">Expert</button>
-            <button data-diff="master">Maître</button>
+            <button data-diff="novice" data-i18n="diff_novice">Débutant</button>
+            <button data-diff="normal" class="active" data-i18n="diff_normal">Club</button>
+            <button data-diff="expert" data-i18n="diff_expert">Expert</button>
+            <button data-diff="master" data-i18n="diff_master">Maître</button>
           </div>
         </div>
         <div class="setting-row">
-          <span>Couleur du tapis</span>
+          <span data-i18n="opt_felt_color">Couleur du tapis</span>
           <div class="swatches">
-            <button class="swatch s-green active" data-felt="green" title="Vert"></button>
-            <button class="swatch s-blue" data-felt="blue" title="Bleu"></button>
-            <button class="swatch s-red" data-felt="burgundy" title="Bordeaux"></button>
+            <button class="swatch s-green active" data-felt="green" data-i18n-title="felt_green" title="Vert"></button>
+            <button class="swatch s-blue" data-felt="blue" data-i18n-title="felt_blue" title="Bleu"></button>
+            <button class="swatch s-red" data-felt="burgundy" data-i18n-title="felt_burgundy" title="Bordeaux"></button>
           </div>
         </div>
         <div class="setting-block">
-          <span>Design des cartes</span>
+          <span data-i18n="modal_card_design">Design des cartes</span>
           <div class="deck-picker" id="modal-deck-picker"></div>
         </div>
         <div class="setting-row">
-          <span>Surélever les cartes jouables</span>
+          <span data-i18n="modal_lift_playable">Surélever les cartes jouables</span>
           <div class="seg">
-            <button id="seg-hint-on" class="active">Oui</button>
-            <button id="seg-hint-off">Non</button>
+            <button id="seg-hint-on" class="active" data-i18n="yes">Oui</button>
+            <button id="seg-hint-off" data-i18n="no">Non</button>
           </div>
         </div>
         <div class="setting-row">
-          <span>Animations</span>
+          <span data-i18n="modal_animations">Animations</span>
           <div class="seg" id="seg-animations">
-            <button type="button" data-anim-opt="1" class="active">Oui</button>
-            <button type="button" data-anim-opt="0">Non</button>
+            <button type="button" data-anim-opt="1" class="active" data-i18n="yes">Oui</button>
+            <button type="button" data-anim-opt="0" data-i18n="no">Non</button>
           </div>
         </div>
         <div class="setting-block">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span>Table multijoueur</span>
-            <span class="table-status-badge" id="modal-table-status">Solo local</span>
+            <span data-i18n="modal_mp_table">Table multijoueur</span>
+            <span class="table-status-badge" id="modal-table-status" data-i18n="mp_local_solo">Solo local</span>
           </div>
           <div class="modal-join-row">
-            <input type="text" class="modal-input" id="modal-table-name" placeholder="Nom de table (ex: salon)" autocomplete="off" />
-            <button type="button" class="modal-join-btn" id="btn-modal-join">Rejoindre</button>
+            <input type="text" class="modal-input" id="modal-table-name" data-i18n-placeholder="mp_table_placeholder" placeholder="Nom de table (ex: salon)" autocomplete="off" />
+            <button type="button" class="modal-join-btn" id="btn-modal-join" data-i18n="mp_join">Rejoindre</button>
           </div>
         </div>
       </div>
@@ -2597,6 +2741,441 @@
     }
 
     // ============================================================
+    // 1B. LIGHTWEIGHT I18N (FR / EN, auto browser detection + ?lang=)
+    // ============================================================
+    const VALID_LANGS = new Set(["fr", "en"]);
+    function detectBrowserLang() {
+      const langs = Array.isArray(navigator.languages) && navigator.languages.length > 0
+        ? navigator.languages
+        : [navigator.language || "fr"];
+      for (const l of langs) {
+        const code = String(l || "").toLowerCase().slice(0, 2);
+        if (code === "fr") return "fr";
+        if (code === "en") return "en";
+      }
+      return "en";
+    }
+    const browserDefaultLang = detectBrowserLang();
+    const rawUrlLang = (params.get("lang") || "").toLowerCase().slice(0, 2);
+    const urlLangOverride = VALID_LANGS.has(rawUrlLang) ? rawUrlLang : null;
+    const savedLang = (() => {
+      try {
+        const v = localStorage.getItem("tarot_lang");
+        return VALID_LANGS.has(v) ? v : null;
+      } catch {
+        return null;
+      }
+    })();
+    const initialLang = urlLangOverride || savedLang || browserDefaultLang;
+
+    const I18N = {
+      fr: {
+        page_title: "Tarot Français — Moteur Live",
+        install_title: "Installer Tarot",
+        install_lead: "Ajoutez <strong>Tarot</strong> sur votre écran d'accueil pour jouer en plein écran paysage.",
+        install_cta: "Installer maintenant",
+        install_ios_1: "Ouvrez cette page dans <strong>Safari</strong> puis appuyez sur le bouton <strong>Partager</strong>.",
+        install_ios_2: "Touchez <strong>« Sur l'écran d'accueil »</strong> puis <strong>Ajouter</strong>.",
+        install_ios_3: "Lancez l'icône <strong>Tarot</strong> en mode paysage.",
+        install_and_1: "Ouvrez cette page dans <strong>Chrome</strong> puis touchez le menu en haut à droite.",
+        install_and_2: "Sélectionnez <strong>« Installer l'application »</strong>.",
+        install_and_3: "Lancez l'icône <strong>Tarot</strong> en mode paysage.",
+        install_note: "Mode aperçu bureau : ajoutez <code>?preview=1</code> à l'URL.",
+        chien_title: "Chien (cliquer pour continuer)",
+        chien_click_hint: "Cliquer pour continuer",
+        panel_scores: "Panneau Scores",
+        tab_result: "Résultat",
+        tab_scores: "Scores",
+        tab_stats: "Stats",
+        tab_options: "Options",
+        btn_continue: "Continuer",
+        view_label: "Vue",
+        view_game: "Partie",
+        view_duplicate: "Duplicate IA",
+        btn_replay_deal: "Rejouer la donne",
+        btn_undo_trick: "Rejouer le pli",
+        btn_new_match: "Nouvelle partie",
+        stats_filter_aria: "Filtrer par joueurs",
+        filter_all: "Tout",
+        players_short_3: "3J",
+        players_short_4: "4J",
+        players_short_5: "5J",
+        btn_clear: "Effacer",
+        btn_share: "Partager",
+        btn_copied: "Copié !",
+        played_trumps: "Atouts tombés",
+        excuse_short: "Exc",
+        chelem_row: "Chelem",
+        btn_autoplay: "Auto IA",
+        btn_new: "Nouvelle",
+        btn_replay: "Rejouer",
+        opt_language: "Langue",
+        opt_players: "Nombre de joueurs",
+        players_3: "3 joueurs",
+        players_4: "4 joueurs",
+        players_5: "5 joueurs",
+        opt_ai_level: "Niveau IA",
+        diff_novice: "Débutant",
+        diff_normal: "Club",
+        diff_expert: "Expert",
+        diff_master: "Maître",
+        opt_card_style: "Style des cartes",
+        opt_anim_title: "Activer / désactiver les animations",
+        opt_felt_color: "Couleur du tapis",
+        felt_green: "Tapis Vert",
+        felt_blue: "Tapis Bleu",
+        felt_burgundy: "Tapis Bordeaux",
+        modal_title: "Réglages Tarot",
+        btn_close: "Fermer",
+        modal_players: "Joueurs",
+        modal_card_design: "Design des cartes",
+        modal_lift_playable: "Surélever les cartes jouables",
+        modal_animations: "Animations",
+        modal_mp_table: "Table multijoueur",
+        mp_local_solo: "Solo local",
+        mp_table_placeholder: "Nom de table (ex: salon)",
+        mp_join: "Rejoindre",
+        mp_leave: "Quitter",
+        mp_enter_table: "Entrez un nom de table",
+        mp_connecting: "Connexion à « {table} »…",
+        mp_reconnecting: "Reconnexion « {table} »…",
+        mp_server_required: "Serveur requis (mode solo)",
+        mp_table_badge: "Table « {table} » · {humans}/{total}",
+        yes: "Oui",
+        no: "Non",
+        your_turn: "À vous de jouer",
+        waiting_for: "En attente de {name}",
+        yield_ai: "Passer en IA",
+        ally_pill: "Allié",
+        make_discard: "Faites votre écart",
+        bid_prise: "Petite",
+        bid_garde: "Garde",
+        bid_garde_sans: "Garde sans",
+        bid_garde_contre: "Garde contre",
+        bid_pass: "Passer",
+        bid_pass_pill: "Passe",
+        bid_pass_all: "Passe générale",
+        bid_chelem: "Chelem",
+        call_prompt: "Appelez un {rank}",
+        call_ai_prompt: "Appel de {name} (IA)...",
+        bid_ai_prompt: "Enchère de {name} (IA)...",
+        illegal_discard: "Carte non écartable",
+        illegal_move: "Coup non autorisé",
+        deal_title: "Donne #{n}",
+        game_over: "Fin de partie",
+        attack: "Attaque",
+        defense: "Défense",
+        bidding: "Enchères",
+        contract: "Contrat",
+        points_won: "Points faits",
+        oudlers: "Bouts",
+        trick: "Pli",
+        result: "Résultat",
+        won_pill: "Réussi",
+        lost_pill: "Chuté",
+        points_row: "Points",
+        petit_au_bout: "Petit au bout",
+        bonuses: "Primes",
+        you: "Vous",
+        you_south: "Vous (Sud)",
+        ref_ai: "IA Réf.",
+        deals: "Donnes",
+        total_score: "Score cumulé",
+        vs_ai: "Bilan vs IA",
+        vs_ai_short: "vs IA",
+        in_progress: "En cours",
+        tie: "Égalité",
+        role: "Rôle",
+        taker: "Preneur",
+        partner: "Partenaire",
+        attack_pts: "Pts attaque",
+        deal_score: "Score donne",
+        diff_vs_ai: "Écart vs IA",
+        diff_col: "Écart",
+        recent_tricks: "Derniers plis",
+        deal_tricks: "Plis de la donne",
+        trick_num: "Pli #{n}",
+        no_tricks: "Aucun pli joué",
+        chien: "Chien",
+        ecart: "Écart",
+        deal_hands: "Mains de la donne",
+        cards_count: "{n} cartes",
+        tricks_count_one: "{n} pli",
+        tricks_count_many: "{n} plis",
+        scores_empty_first: "En cours — 1re donne",
+        no_deals_done: "Aucune donne terminée",
+        stats_back: "‹ Retour",
+        stats_replay_match: "Rejouer partie",
+        stats_matches: "Parties",
+        stats_won_one: "{n} gagnée",
+        stats_won_many: "{n} gagnées",
+        stats_taken_pct: "{n}% prises",
+        stats_avg_score: "Score moy.",
+        stats_per_match: "par partie",
+        stats_dup_count: "{n} dup.",
+        stats_col_date: "Date",
+        stats_col_mode: "Mode",
+        stats_col_rank: "Rang",
+        stats_col_score: "Score",
+        stats_col_pts: "Pts",
+        stats_empty: "Aucune partie complète enregistrée",
+        stats_finished: "Terminée",
+        stats_dup_vs_ai: "Duplicate vs IA : {val}",
+        stats_confirm_clear: "Effacer tout l'historique des parties ?",
+        deck_sub_classique: "Tarot Français",
+        deck_sub_constructiv: "Avant-Garde",
+        deck_sub_justtype: "Typo Géante",
+        deck_sub_moma: "Igarashi / Mod",
+        reason_oudler: "Impossible d'écarter un Bout",
+        reason_king: "Impossible d'écarter un Roi",
+        reason_trump: "Impossible d'écarter un Atout",
+        reason_follow: "Vous devez fournir à {suit} ou couper à l'Atout",
+        reason_overtrump: "Vous devez monter à l'Atout (ou jouer l'Excuse)",
+        reason_called_suit: "Impossible d'entamer la couleur du Roi appelé sans le jouer",
+        reason_not_turn: "Ce n'est pas votre tour",
+      },
+      en: {
+        page_title: "French Tarot — Live Engine",
+        install_title: "Install Tarot",
+        install_lead: "Add <strong>Tarot</strong> to your home screen to play in fullscreen landscape.",
+        install_cta: "Install now",
+        install_ios_1: "Open this page in <strong>Safari</strong>, then tap the <strong>Share</strong> button.",
+        install_ios_2: "Tap <strong>“Add to Home Screen”</strong>, then <strong>Add</strong>.",
+        install_ios_3: "Launch the <strong>Tarot</strong> icon in landscape mode.",
+        install_and_1: "Open this page in <strong>Chrome</strong>, then tap the top-right menu.",
+        install_and_2: "Select <strong>“Install app”</strong>.",
+        install_and_3: "Launch the <strong>Tarot</strong> icon in landscape mode.",
+        install_note: "Desktop preview mode: add <code>?preview=1</code> to the URL.",
+        chien_title: "Dog (click to continue)",
+        chien_click_hint: "Click to continue",
+        panel_scores: "Scores Panel",
+        tab_result: "Result",
+        tab_scores: "Scores",
+        tab_stats: "Stats",
+        tab_options: "Options",
+        btn_continue: "Continue",
+        view_label: "View",
+        view_game: "Game",
+        view_duplicate: "AI Duplicate",
+        btn_replay_deal: "Replay Deal",
+        btn_undo_trick: "Undo Trick",
+        btn_new_match: "New Match",
+        stats_filter_aria: "Filter by players",
+        filter_all: "All",
+        players_short_3: "3P",
+        players_short_4: "4P",
+        players_short_5: "5P",
+        btn_clear: "Clear",
+        btn_share: "Share",
+        btn_copied: "Copied!",
+        played_trumps: "Played Trumps",
+        excuse_short: "Exc",
+        chelem_row: "Slam",
+        btn_autoplay: "Auto AI",
+        btn_new: "New",
+        btn_replay: "Replay",
+        opt_language: "Language",
+        opt_players: "Players",
+        players_3: "3 players",
+        players_4: "4 players",
+        players_5: "5 players",
+        opt_ai_level: "AI Level",
+        diff_novice: "Novice",
+        diff_normal: "Club",
+        diff_expert: "Expert",
+        diff_master: "Master",
+        opt_card_style: "Card Style",
+        opt_anim_title: "Toggle animations",
+        opt_felt_color: "Table Felt",
+        felt_green: "Green Felt",
+        felt_blue: "Blue Felt",
+        felt_burgundy: "Burgundy Felt",
+        modal_title: "Tarot Settings",
+        btn_close: "Close",
+        modal_players: "Players",
+        modal_card_design: "Card Design",
+        modal_lift_playable: "Lift playable cards",
+        modal_animations: "Animations",
+        modal_mp_table: "Multiplayer Table",
+        mp_local_solo: "Local Solo",
+        mp_table_placeholder: "Table name (e.g. room1)",
+        mp_join: "Join",
+        mp_leave: "Leave",
+        mp_enter_table: "Enter a table name",
+        mp_connecting: "Connecting to “{table}”…",
+        mp_reconnecting: "Reconnecting “{table}”…",
+        mp_server_required: "Server required (solo mode)",
+        mp_table_badge: "Table “{table}” · {humans}/{total}",
+        yes: "Yes",
+        no: "No",
+        your_turn: "Your turn",
+        waiting_for: "Waiting for {name}",
+        yield_ai: "Switch to AI",
+        ally_pill: "Partner",
+        make_discard: "Make your discard",
+        bid_prise: "Small",
+        bid_garde: "Guard",
+        bid_garde_sans: "Guard Without",
+        bid_garde_contre: "Guard Against",
+        bid_pass: "Pass",
+        bid_pass_pill: "Pass",
+        bid_pass_all: "All Pass",
+        bid_chelem: "Slam",
+        call_prompt: "Call a {rank}",
+        call_ai_prompt: "{name} calling (AI)...",
+        bid_ai_prompt: "{name} bidding (AI)...",
+        illegal_discard: "Card cannot be discarded",
+        illegal_move: "Illegal move",
+        deal_title: "Deal #{n}",
+        game_over: "Game Over",
+        attack: "Attack",
+        defense: "Defense",
+        bidding: "Bidding",
+        contract: "Contract",
+        points_won: "Points Won",
+        oudlers: "Oudlers",
+        trick: "Trick",
+        result: "Result",
+        won_pill: "Won",
+        lost_pill: "Lost",
+        points_row: "Score",
+        petit_au_bout: "Petit at End",
+        bonuses: "Bonuses",
+        you: "You",
+        you_south: "You (South)",
+        ref_ai: "Ref. AI",
+        deals: "Deals",
+        total_score: "Total Score",
+        vs_ai: "vs AI",
+        vs_ai_short: "vs AI",
+        in_progress: "In progress",
+        tie: "Tie",
+        role: "Role",
+        taker: "Taker",
+        partner: "Partner",
+        attack_pts: "Attack Pts",
+        deal_score: "Deal Score",
+        diff_vs_ai: "Diff vs AI",
+        diff_col: "Diff",
+        recent_tricks: "Recent Tricks",
+        deal_tricks: "Deal Tricks",
+        trick_num: "Trick #{n}",
+        no_tricks: "No tricks played",
+        chien: "Dog",
+        ecart: "Discard",
+        deal_hands: "Initial Hands",
+        cards_count: "{n} cards",
+        tricks_count_one: "{n} trick",
+        tricks_count_many: "{n} tricks",
+        scores_empty_first: "In progress — Deal 1",
+        no_deals_done: "No deals completed",
+        stats_back: "‹ Back",
+        stats_replay_match: "Replay Match",
+        stats_matches: "Matches",
+        stats_won_one: "{n} won",
+        stats_won_many: "{n} won",
+        stats_taken_pct: "{n}% won",
+        stats_avg_score: "Avg Score",
+        stats_per_match: "per match",
+        stats_dup_count: "{n} dup.",
+        stats_col_date: "Date",
+        stats_col_mode: "Mode",
+        stats_col_rank: "Rank",
+        stats_col_score: "Score",
+        stats_col_pts: "Pts",
+        stats_empty: "No completed matches saved",
+        stats_finished: "Finished",
+        stats_dup_vs_ai: "Duplicate vs AI: {val}",
+        stats_confirm_clear: "Clear all match history?",
+        deck_sub_classique: "French Tarot",
+        deck_sub_constructiv: "Avant-Garde",
+        deck_sub_justtype: "Giant Type",
+        deck_sub_moma: "Igarashi / Mod",
+        reason_oudler: "Cannot discard an Oudler",
+        reason_king: "Cannot discard a King",
+        reason_trump: "Cannot discard a Trump",
+        reason_follow: "Must follow {suit} or play a Trump",
+        reason_overtrump: "Must overtrump (or play the Excuse)",
+        reason_called_suit: "Cannot lead the called King's suit without playing it",
+        reason_not_turn: "Not your turn",
+      },
+    };
+
+    function t(key, vars = null) {
+      const lang = (typeof ui === "object" && ui && ui.lang) ? ui.lang : initialLang;
+      const dict = I18N[lang] || I18N.fr;
+      let str = dict[key] ?? I18N.fr[key] ?? key;
+      if (vars) {
+        for (const [k, v] of Object.entries(vars)) {
+          str = str.replaceAll(`{${k}}`, String(v));
+        }
+      }
+      return str;
+    }
+
+    function diffLabel(diff) {
+      return t(`diff_${diff || "normal"}`) || t("diff_normal");
+    }
+
+    function formatRankOrdinal(rank) {
+      if ((ui.lang || initialLang) === "en") {
+        if (rank === 1) return "1st";
+        if (rank === 2) return "2nd";
+        if (rank === 3) return "3rd";
+        return `${rank}th`;
+      }
+      return rank === 1 ? "1er" : `${rank}e`;
+    }
+
+    function localizeBid(raw) {
+      if (!raw) return "";
+      const clean = String(raw).replace(/ \(.*\)/, "").trim();
+      const map = {
+        "Passe": "bid_pass_pill",
+        "Passer": "bid_pass",
+        "Passe générale": "bid_pass_all",
+        "Petite": "bid_prise",
+        "Garde": "bid_garde",
+        "Garde Sans": "bid_garde_sans",
+        "Garde sans": "bid_garde_sans",
+        "Garde Contre": "bid_garde_contre",
+        "Garde contre": "bid_garde_contre",
+        "Chelem": "bid_chelem",
+      };
+      return map[clean] ? t(map[clean]) : clean;
+    }
+
+    function localizeSeatLabel(name) {
+      if (!name) return "";
+      const lang = ui.lang || initialLang;
+      if (lang === "fr") return name;
+      const map = {
+        "Sud": "South",
+        "Est": "East",
+        "Nord": "North",
+        "Ouest": "West",
+        "Nord-Est": "North-East",
+        "Nord-Ouest": "North-West",
+      };
+      return map[name] || name;
+    }
+
+    function localizeReason(reason, fallbackKey) {
+      if (!reason) return t(fallbackKey);
+      if ((ui.lang || initialLang) === "fr") return reason;
+      if (reason === "Impossible d'écarter un Bout") return t("reason_oudler");
+      if (reason === "Impossible d'écarter un Roi") return t("reason_king");
+      if (reason === "Impossible d'écarter un Atout") return t("reason_trump");
+      if (reason === "Carte non écartable") return t("illegal_discard");
+      if (reason === "Vous devez monter à l'Atout (ou jouer l'Excuse)") return t("reason_overtrump");
+      if (reason === "Impossible d'entamer la couleur du Roi appelé sans le jouer") return t("reason_called_suit");
+      if (reason === "Ce n'est pas votre tour") return t("reason_not_turn");
+      const m = reason.match(/^Vous devez fournir à (.+) ou couper à l'Atout$/);
+      if (m) return t("reason_follow", { suit: m[1] });
+      return reason;
+    }
+
+    // ============================================================
     // 2. LIVE TAROT ENGINE CLIENT (SHARED TABLE WS + SOLO FALLBACK)
     // ============================================================
     // Anti-clockwise French Tarot order (FFT) for 3, 4, and 5 players
@@ -2605,32 +3184,56 @@
       4: ["sud", "est", "nord", "ouest"],
       5: ["sud", "est", "nord-est", "nord-ouest", "ouest"],
     };
-    const COMPASS_LABELS_BY_COUNT = {
-      3: ["Sud", "Est", "Ouest"],
-      4: ["Sud", "Est", "Nord", "Ouest"],
-      5: ["Sud", "Est", "Nord-Est", "Nord-Ouest", "Ouest"],
+    const COMPASS_LABELS_BY_LANG = {
+      fr: {
+        3: ["Sud", "Est", "Ouest"],
+        4: ["Sud", "Est", "Nord", "Ouest"],
+        5: ["Sud", "Est", "Nord-Est", "Nord-Ouest", "Ouest"],
+      },
+      en: {
+        3: ["South", "East", "West"],
+        4: ["South", "East", "North", "West"],
+        5: ["South", "East", "North-East", "North-West", "West"],
+      },
     };
     const ALL_SEAT_KEYS = ["sud", "est", "nord", "nord-est", "nord-ouest", "ouest"];
-    const DEFAULT_COMPASS_SET = new Set(["Sud", "Est", "Nord", "Ouest", "Nord-Est", "Nord-Ouest"]);
+    const DEFAULT_COMPASS_SET = new Set([
+      "Sud", "Est", "Nord", "Ouest", "Nord-Est", "Nord-Ouest",
+      "South", "East", "North", "West", "North-East", "North-West",
+    ]);
     const SUIT_META = {
-      spades:   { sym: "♠\uFE0E", name: "Pique",   red: false },
-      hearts:   { sym: "♥\uFE0E", name: "Cœur",    red: true },
-      diamonds: { sym: "♦\uFE0E", name: "Carreau", red: true },
-      clubs:    { sym: "♣\uFE0E", name: "Trèfle",  red: false },
+      spades:   { sym: "♠\uFE0E", red: false },
+      hearts:   { sym: "♥\uFE0E", red: true },
+      diamonds: { sym: "♦\uFE0E", red: true },
+      clubs:    { sym: "♣\uFE0E", red: false },
     };
-    const RANK_CALL_LABELS = { 14: "Roi", 13: "Dame", 12: "Cavalier", 11: "Valet" };
-    const DIFF_LABELS = { novice: "Débutant", normal: "Club", expert: "Expert", master: "Maître" };
+    const RANK_CALL_LABELS_BY_LANG = {
+      fr: { 14: "Roi", 13: "Dame", 12: "Cavalier", 11: "Valet" },
+      en: { 14: "King", 13: "Queen", 12: "Knight", 11: "Jack" },
+    };
+    const RANK_SHORT_BY_LANG = {
+      fr: { 14: "R", 13: "D", 12: "C", 11: "V" },
+      en: { 14: "K", 13: "Q", 12: "N", 11: "J" },
+    };
     const DEFAULT_MAX_ROUNDS = 10;
     const FIXED_BID_OPTIONS = [
-      { bid: "prise", label: "Petite" },
-      { bid: "garde", label: "Garde" },
-      { bid: "garde_sans", label: "Garde sans" },
-      { bid: "garde_contre", label: "Garde contre" },
-      { bid: "pass", label: "Passer" },
-      { bid: "chelem", label: "Chelem" },
+      { bid: "prise", key: "bid_prise" },
+      { bid: "garde", key: "bid_garde" },
+      { bid: "garde_sans", key: "bid_garde_sans" },
+      { bid: "garde_contre", key: "bid_garde_contre" },
+      { bid: "pass", key: "bid_pass" },
+      { bid: "chelem", key: "bid_chelem" },
     ];
 
-    const speedParam = params.get("speed") || "normal";
+    const VALID_SPEEDS = new Set(["slow", "normal", "fast", "turbo", "x100"]);
+    const VALID_FELTS = new Set(["green", "blue", "burgundy"]);
+    const VALID_DIFFS = new Set(["novice", "normal", "expert", "master"]);
+    const VALID_STATS_FILTERS = new Set(["all", "3", "4", "5"]);
+    const TAB_TO_URL_PANEL = { donne: "result", scores: "scores", stats: "stats", options: "options" };
+    const URL_PANEL_TO_TAB = { result: "donne", donne: "donne", scores: "scores", stats: "stats", options: "options" };
+
+    const rawSpeed = params.get("speed") || "normal";
+    const speedParam = VALID_SPEEDS.has(rawSpeed) ? rawSpeed : "normal";
     const SPEEDS = {
       slow:   { step: 650, ecart: 420, trickHold: 1100, chienHold: 3000, summaryHold: 2600 },
       normal: { step: 340, ecart: 260, trickHold: 720,  chienHold: 2600, summaryHold: 1900 },
@@ -2643,23 +3246,43 @@
     const urlTableParam = (params.get("table") || "").trim();
     const savedTableName = (() => { try { return localStorage.getItem("tarot_table_name") || ""; } catch { return ""; } })();
     const playerNameParam = params.get("name") || "";
-    const urlSeed = params.get("seed") ? Number(params.get("seed")) : null;
-    const urlRounds = params.get("rounds") ? Math.max(1, Number(params.get("rounds"))) : DEFAULT_MAX_ROUNDS;
-    const stopAfterRound = params.get("stopAfterRound") ? Number(params.get("stopAfterRound")) : 0;
-    const initialFelt = params.get("felt") || (() => { try { return localStorage.getItem("tarot_felt"); } catch { return null; } })() || "green";
+    const parsedSeed = params.get("seed") !== null ? Number(params.get("seed")) : NaN;
+    const urlSeed = Number.isFinite(parsedSeed) ? Math.floor(parsedSeed) : null;
+    const parsedRounds = params.get("rounds") !== null ? Number(params.get("rounds")) : NaN;
+    const urlRounds = Number.isFinite(parsedRounds) && parsedRounds >= 1 ? Math.floor(parsedRounds) : DEFAULT_MAX_ROUNDS;
+    const parsedStop = params.get("stopAfterRound") !== null ? Number(params.get("stopAfterRound")) : NaN;
+    const stopAfterRound = Number.isFinite(parsedStop) && parsedStop > 0 ? Math.floor(parsedStop) : 0;
+    const urlFeltOverride = params.get("felt") && VALID_FELTS.has(params.get("felt")) ? params.get("felt") : null;
+    const initialFelt = urlFeltOverride || (() => { try { const v = localStorage.getItem("tarot_felt"); return VALID_FELTS.has(v) ? v : null; } catch { return null; } })() || "green";
     const defaultDeck = window.TarotCards?.DEFAULT_THEME || "classique";
-    const initialDeck = params.get("deck") || (() => { try { return localStorage.getItem("tarot_deck"); } catch { return null; } })() || defaultDeck;
-    const initialDifficulty = params.get("difficulty") || params.get("level") || (() => { try { return localStorage.getItem("tarot_difficulty"); } catch { return null; } })() || "normal";
+    const urlDeckOverride = params.get("deck") && window.TarotCards?.THEMES.some(t => t.id === params.get("deck")) ? params.get("deck") : null;
+    const initialDeck = urlDeckOverride || (() => { try { return localStorage.getItem("tarot_deck"); } catch { return null; } })() || defaultDeck;
+    const rawDiff = params.get("difficulty") || params.get("level") || (() => { try { return localStorage.getItem("tarot_difficulty"); } catch { return null; } })() || "normal";
+    const initialDifficulty = VALID_DIFFS.has(rawDiff) ? rawDiff : "normal";
     const initialNumPlayers = (() => {
       const pRaw = Number(params.get("players") || (() => { try { return localStorage.getItem("tarot_num_players"); } catch { return ""; } })());
       return pRaw === 3 || pRaw === 5 ? pRaw : 4;
     })();
+    const urlAnimOverride = params.get("anim") === "0" || params.get("noanim") === "1"
+      ? "0"
+      : (params.get("anim") === "1" ? "1" : null);
     const initialAnimations = (() => {
-      if (params.get("anim") === "0" || params.get("noanim") === "1") return false;
-      if (params.get("anim") === "1") return true;
+      if (urlAnimOverride !== null) return urlAnimOverride === "1";
       try { return localStorage.getItem("tarot_anim") !== "0"; } catch { return true; }
     })();
-    const INACTIVITY_PROMPT_MS = params.get("idleMs") ? Math.max(200, Number(params.get("idleMs"))) : 30000;
+    const urlHintsOverride = params.get("hints") === "0" ? "0" : (params.get("hints") === "1" ? "1" : null);
+    const initialShowHints = (() => {
+      if (urlHintsOverride !== null) return urlHintsOverride === "1";
+      try { return localStorage.getItem("tarot_hints") !== "0"; } catch { return true; }
+    })();
+    const initialViewMode = params.get("view") === "duplicate" ? "duplicate" : "real";
+    const initialPanelTab = URL_PANEL_TO_TAB[params.get("panel") || ""] || null;
+    const rawStatsFilter = params.get("statsFilter") || "all";
+    const initialStatsFilter = VALID_STATS_FILTERS.has(rawStatsFilter) ? rawStatsFilter : "all";
+    const initialStatsMatchId = (params.get("match") || "").trim() || null;
+    const parsedIdleMs = params.get("idleMs") !== null ? Number(params.get("idleMs")) : NaN;
+    const urlIdleMsOverride = Number.isFinite(parsedIdleMs) && parsedIdleMs >= 200 ? Math.floor(parsedIdleMs) : null;
+    const INACTIVITY_PROMPT_MS = urlIdleMsOverride ?? 30000;
 
     function getClientId() {
       try {
@@ -2680,7 +3303,7 @@
       mode: urlTableParam ? "shared" : "solo",
       tableId: urlTableParam || "",
       wsConnectedOnce: false,
-      viewMode: "real", // "real" | "duplicate" (always available toggle!)
+      viewMode: initialViewMode, // "real" | "duplicate" (always available toggle!)
       ws: null,
       reconnectTimer: null,
       sessionId: null,
@@ -2689,7 +3312,7 @@
       currentMatchRounds: [],
       snap: null,
       autoPlay: params.get("autoplay") === "1",
-      showHints: true,
+      showHints: initialShowHints,
       busy: false,
       showingTrickHold: null,
       showingChien: null,
@@ -2702,8 +3325,9 @@
       difficulty: initialDifficulty,
       numPlayers: initialNumPlayers,
       animations: initialAnimations,
-      statsFilter: "all",
-      selectedStatsMatchId: null,
+      lang: initialLang,
+      statsFilter: initialStatsFilter,
+      selectedStatsMatchId: initialPanelTab === "stats" ? initialStatsMatchId : null,
       actionEpoch: 0,
     };
 
@@ -2720,8 +3344,58 @@
     const woodToggle = document.getElementById("wood-toggle");
     const woodBackdrop = document.getElementById("wood-backdrop");
     let woodDirty = true;
-    let activeWoodTab = "donne";
-    const setWoodOpen = (open) => {
+    let activeWoodTab = initialPanelTab || "donne";
+    let isApplyingPopstate = false;
+
+    function syncUrlState({ push = false } = {}) {
+      if (isApplyingPopstate) return;
+      try {
+        const next = new URLSearchParams();
+        // Preserve explicit boot/test overrides when present
+        if (isPreviewBypass) next.set("preview", "1");
+        if (ui.mode === "shared" && ui.tableId) {
+          next.set("table", ui.tableId);
+        } else if (typeof ui.snap?.seed === "number" && Number.isFinite(ui.snap.seed)) {
+          next.set("seed", String(ui.snap.seed));
+        } else if (urlSeed !== null) {
+          next.set("seed", String(urlSeed));
+        }
+        if (playerNameParam) next.set("name", playerNameParam);
+        if (ui.numPlayers !== 4) next.set("players", String(ui.numPlayers));
+        if (ui.difficulty !== "normal") next.set("difficulty", ui.difficulty);
+        if (urlRounds !== DEFAULT_MAX_ROUNDS) next.set("rounds", String(urlRounds));
+        const activeAuto = ui.mode === "shared" ? Boolean(ui.snap?.myAutoPlay) : Boolean(ui.autoPlay);
+        if (activeAuto) next.set("autoplay", "1");
+        if (speedParam !== "normal") next.set("speed", speedParam);
+        if (stopAfterRound > 0) next.set("stopAfterRound", String(stopAfterRound));
+        if (urlIdleMsOverride !== null) next.set("idleMs", String(urlIdleMsOverride));
+        if (urlFeltOverride) next.set("felt", urlFeltOverride);
+        if (urlDeckOverride) next.set("deck", urlDeckOverride);
+        if (urlAnimOverride !== null) next.set("anim", urlAnimOverride);
+        if (urlHintsOverride !== null) next.set("hints", urlHintsOverride);
+        if (ui.lang !== browserDefaultLang || urlLangOverride !== null) next.set("lang", ui.lang);
+
+        const isPanelOpen = !woodDrawer.classList.contains("collapsed");
+        if (isPanelOpen) {
+          next.set("panel", TAB_TO_URL_PANEL[activeWoodTab] || "result");
+        }
+        if (ui.viewMode === "duplicate") next.set("view", "duplicate");
+        if (isPanelOpen && activeWoodTab === "stats") {
+          if (ui.statsFilter !== "all") next.set("statsFilter", ui.statsFilter);
+          if (ui.selectedStatsMatchId) next.set("match", ui.selectedStatsMatchId);
+        }
+
+        const qs = next.toString();
+        const nextSearch = qs ? `?${qs}` : "";
+        if (nextSearch === window.location.search) return;
+        const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
+        if (push) window.history.pushState(null, "", nextUrl);
+        else window.history.replaceState(null, "", nextUrl);
+      } catch {}
+    }
+
+    const setWoodOpen = (open, { syncUrl = true, push = false } = {}) => {
+      const wasOpen = !woodDrawer.classList.contains("collapsed");
       woodDrawer.classList.toggle("collapsed", !open);
       woodBackdrop.classList.toggle("open", open);
       if (open) {
@@ -2736,18 +3410,20 @@
           renderWoodScoresTable(ui.snap, activeSummary, perspective);
         }
       }
+      if (syncUrl) syncUrlState({ push: Boolean(push && open && !wasOpen) });
     };
-    const setWoodTab = (key) => {
+    const setWoodTab = (key, { syncUrl = true, resetStatsSelection = true } = {}) => {
       activeWoodTab = key;
       document.querySelectorAll(".wood-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === key));
       document.querySelectorAll(".wood-pane").forEach(p => p.classList.toggle("active", p.dataset.pane === key));
       if (key === "options") ensureDeckPicker("wood-deck-picker");
       if (key === "stats") {
-        ui.selectedStatsMatchId = null;
+        if (resetStatsSelection) ui.selectedStatsMatchId = null;
         renderStatsTab();
       }
       const sheet = document.querySelector(".wood-sheet");
       if (sheet) sheet.scrollTop = 0;
+      if (syncUrl) syncUrlState();
     };
     let lastHadSummary = false;
     let idlePromptTimer = null;
@@ -2766,6 +3442,7 @@
     let lastAutoPlayIconState = null;
     let lastBidKey = "";
     let lastSummaryKey = "";
+    let lastChienRenderKey = "";
 
     function applyFelt(felt) {
       appEl.dataset.felt = felt;
@@ -2773,8 +3450,37 @@
       try { localStorage.setItem("tarot_felt", felt); } catch {}
     }
 
+    function cardRenderKey() {
+      return `${ui.cardTheme}:${ui.lang}`;
+    }
+
     function renderCardFaceHtml(card) {
-      return window.TarotCards ? window.TarotCards.renderCardSvg(card, ui.cardTheme) : "";
+      return window.TarotCards ? window.TarotCards.renderCardSvg(card, ui.cardTheme, ui.lang) : "";
+    }
+
+    function refreshMountedCardFaces() {
+      const key = cardRenderKey();
+      for (const entry of handCardNodes.values()) {
+        if (entry.el.dataset.deckTheme !== key) {
+          entry.el.innerHTML = renderCardFaceHtml(entry.card);
+          entry.el.dataset.deckTheme = key;
+        }
+      }
+      for (const node of trickCardNodes.values()) {
+        if (node._card && node.dataset.deckTheme !== key) {
+          node.innerHTML = renderCardFaceHtml(node._card);
+          node.dataset.deckTheme = key;
+        }
+      }
+      for (const slot of ecartSlotNodes) {
+        if (slot._card && slot.dataset.deckTheme !== key) {
+          slot.innerHTML = renderCardFaceHtml(slot._card);
+          slot.dataset.deckTheme = key;
+        }
+      }
+      if (ui.showingChien) {
+        renderChien(ui.showingChien, !ui.autoPlay);
+      }
     }
 
     function applyCardTheme(themeId) {
@@ -2786,28 +3492,7 @@
       document.querySelectorAll(".deck-opt").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.deck === valid);
       });
-      // Re-render live hand & trick cards immediately without remounting nodes
-      for (const entry of handCardNodes.values()) {
-        if (entry.el.dataset.deckTheme !== valid) {
-          entry.el.innerHTML = renderCardFaceHtml(entry.card);
-          entry.el.dataset.deckTheme = valid;
-        }
-      }
-      for (const node of trickCardNodes.values()) {
-        if (node._card && node.dataset.deckTheme !== valid) {
-          node.innerHTML = renderCardFaceHtml(node._card);
-          node.dataset.deckTheme = valid;
-        }
-      }
-      for (const slot of ecartSlotNodes) {
-        if (slot._card && slot.dataset.deckTheme !== valid) {
-          slot.innerHTML = renderCardFaceHtml(slot._card);
-          slot.dataset.deckTheme = valid;
-        }
-      }
-      if (ui.showingChien) {
-        renderChien(ui.showingChien, !ui.autoPlay);
-      }
+      refreshMountedCardFaces();
       lastSummaryKey = "";
       if (ui.snap && !woodDrawer.classList.contains("collapsed")) {
         const mySeat = getMySeat(ui.snap);
@@ -2835,23 +3520,75 @@
       try { localStorage.setItem("tarot_anim", ui.animations ? "1" : "0"); } catch {}
     }
 
-    function ensureDeckPicker(containerId) {
+    function ensureDeckPicker(containerId, forceRebuild = false) {
       if (!window.TarotCards) return;
       const box = document.getElementById(containerId);
-      if (!box || box.dataset.ready === "1") return;
+      if (!box) return;
+      if (!forceRebuild && box.dataset.ready === "1") return;
       box.dataset.ready = "1";
+      box.innerHTML = "";
       const frag = document.createDocumentFragment();
       for (const theme of window.TarotCards.THEMES) {
+        const subText = t(`deck_sub_${theme.id}`) || theme.sub;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "deck-opt" + (theme.id === ui.cardTheme ? " active" : "");
         btn.dataset.deck = theme.id;
-        btn.title = `${theme.label} — ${theme.sub}`;
-        btn.innerHTML = `${window.TarotCards.renderThemePreviewHtml(theme.id)}<span class="deck-opt-name">${theme.label}</span><span class="deck-opt-sub">${theme.sub}</span>`;
+        btn.title = `${theme.label} — ${subText}`;
+        btn.innerHTML = `${window.TarotCards.renderThemePreviewHtml(theme.id, ui.lang)}<span class="deck-opt-name">${theme.label}</span><span class="deck-opt-sub">${subText}</span>`;
         btn.onclick = () => applyCardTheme(theme.id);
         frag.appendChild(btn);
       }
       box.appendChild(frag);
+    }
+
+    function applyLanguage(lang, { persist = true, syncUrl = true } = {}) {
+      const nextLang = VALID_LANGS.has(lang) ? lang : browserDefaultLang;
+      ui.lang = nextLang;
+      document.documentElement.lang = nextLang;
+      document.title = t("page_title");
+      if (persist) {
+        try { localStorage.setItem("tarot_lang", nextLang); } catch {}
+      }
+      document.querySelectorAll("[data-lang-opt]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.langOpt === nextLang);
+      });
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        setText(el, t(el.dataset.i18n));
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+        el.innerHTML = t(el.dataset.i18nHtml);
+      });
+      document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+        el.title = t(el.dataset.i18nTitle);
+      });
+      document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+        el.setAttribute("aria-label", t(el.dataset.i18nAria));
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        el.placeholder = t(el.dataset.i18nPlaceholder);
+      });
+      // Rebuild localized deck pickers if already mounted
+      for (const id of ["wood-deck-picker", "modal-deck-picker"]) {
+        const box = document.getElementById(id);
+        if (box && box.dataset.ready === "1") ensureDeckPicker(id, true);
+      }
+      refreshMountedCardFaces();
+      lastAutoPlayIconState = null;
+      lastBidKey = "";
+      lastSummaryKey = "";
+      lastChienRenderKey = "";
+      ecartDock.dataset.modeKey = "";
+      turnPill.dataset.waitKey = "";
+      if (typeof syncTableJoinUi === "function") syncTableJoinUi();
+      if (ui.snap) {
+        woodDirty = true;
+        render();
+        if (!woodDrawer.classList.contains("collapsed") && activeWoodTab === "stats") {
+          renderStatsTab();
+        }
+      }
+      if (syncUrl) syncUrlState();
     }
 
     applyFelt(initialFelt);
@@ -2908,15 +3645,15 @@
       if (el && el.textContent !== text) el.textContent = text;
     }
 
-    function renderPill(seatKey, text) {
+    function renderPill(seatKey, text, isPass = false) {
       const el = document.getElementById("pill-" + seatKey);
-      const nextKey = text || "";
+      const nextKey = `${text || ""}:${isPass ? 1 : 0}`;
       if (el.dataset.pillKey === nextKey) return;
       el.dataset.pillKey = nextKey;
       el.innerHTML = "";
       if (!text) return;
       const d = document.createElement("div");
-      d.className = "bid-pill " + (text === "Passe" ? "pass" : "contract");
+      d.className = "bid-pill " + (isPass ? "pass" : "contract");
       d.textContent = text;
       el.appendChild(d);
     }
@@ -2937,14 +3674,14 @@
           }
           div._card = tc.card;
           div.innerHTML = renderCardFaceHtml(tc.card);
-          div.dataset.deckTheme = ui.cardTheme;
+          div.dataset.deckTheme = cardRenderKey();
           trickCardNodes.set(key, div);
           trickEl.appendChild(div);
         } else {
-          if (div.dataset.deckTheme !== ui.cardTheme) {
+          if (div.dataset.deckTheme !== cardRenderKey()) {
             div._card = tc.card;
             div.innerHTML = renderCardFaceHtml(tc.card);
-            div.dataset.deckTheme = ui.cardTheme;
+            div.dataset.deckTheme = cardRenderKey();
           }
           for (const s of ALL_SEAT_KEYS) {
             div.classList.toggle("pos-" + s, s === tc.seat);
@@ -3004,16 +3741,16 @@
         const div = document.createElement("div");
         div.className = "hand-card";
         div.innerHTML = renderCardFaceHtml(card);
-        div.dataset.deckTheme = ui.cardTheme;
+        div.dataset.deckTheme = cardRenderKey();
         entry = { el: div, card, onTap };
         div.onclick = () => entry.onTap(div, entry.card);
         handCardNodes.set(card.id, entry);
       } else {
         entry.card = card;
         entry.onTap = onTap;
-        if (entry.el.dataset.deckTheme !== ui.cardTheme) {
+        if (entry.el.dataset.deckTheme !== cardRenderKey()) {
           entry.el.innerHTML = renderCardFaceHtml(card);
-          entry.el.dataset.deckTheme = ui.cardTheme;
+          entry.el.dataset.deckTheme = cardRenderKey();
         }
       }
       if (isEcartMode) {
@@ -3088,14 +3825,16 @@
       const n = getNumPlayers(s);
       const raw = s.playerNames?.[seatIdx] || "";
       if (!raw || DEFAULT_COMPASS_SET.has(raw)) {
-        const labels = COMPASS_LABELS_BY_COUNT[n] || COMPASS_LABELS_BY_COUNT[4];
+        const byCount = COMPASS_LABELS_BY_LANG[ui.lang] || COMPASS_LABELS_BY_LANG.fr;
+        const labels = byCount[n] || byCount[4];
         return labels[((seatIdx - perspective) % n + n) % n];
       }
       return raw;
     }
     function formatCalledCardShort(cc) {
       if (!cc) return "";
-      const r = cc.rank === 14 ? "R" : cc.rank === 13 ? "D" : cc.rank === 12 ? "C" : "V";
+      const map = RANK_SHORT_BY_LANG[ui.lang] || RANK_SHORT_BY_LANG.fr;
+      const r = map[cc.rank] || map[11];
       const sym = SUIT_META[cc.suit]?.sym || "";
       return `${r}${sym}`;
     }
@@ -3189,7 +3928,7 @@
         numPlayers: n,
         maxRounds: s.maxRounds || DEFAULT_MAX_ROUNDS,
         difficulty: s.difficulty || ui.difficulty || "normal",
-        playerNames: [...(s.playerNames || COMPASS_LABELS_BY_COUNT[n])],
+        playerNames: [...(s.playerNames || COMPASS_LABELS_BY_LANG.fr[n])],
         completed: true,
         scores,
         winnerSeats,
@@ -3249,17 +3988,20 @@
           backBtn.type = "button";
           backBtn.id = "btn-stats-back";
           backBtn.className = "stats-back-btn";
-          backBtn.innerHTML = "‹ Retour";
           backBtn.onclick = () => {
             ui.selectedStatsMatchId = null;
             renderStatsTab();
+            syncUrlState();
           };
           headLeft.appendChild(backBtn);
         }
-        if (backBtn) backBtn.style.display = "inline-flex";
+        if (backBtn) {
+          backBtn.textContent = t("stats_back");
+          backBtn.style.display = "inline-flex";
+        }
 
-        const diffLbl = DIFF_LABELS[selectedMatch.difficulty] || "Club";
-        setText(titleEl, `${selectedMatch.numPlayers}J · ${diffLbl}`);
+        const diffLbl = diffLabel(selectedMatch.difficulty);
+        setText(titleEl, `${t(`players_short_${selectedMatch.numPlayers}`)} · ${diffLbl}`);
 
         // Replay full match button in right header
         let replayMatchBtn = document.getElementById("btn-stats-replay-match");
@@ -3268,10 +4010,10 @@
           replayMatchBtn.type = "button";
           replayMatchBtn.id = "btn-stats-replay-match";
           replayMatchBtn.className = "replay-pill-btn";
-          replayMatchBtn.textContent = "Rejouer partie";
           headRight.appendChild(replayMatchBtn);
         }
         if (replayMatchBtn) {
+          replayMatchBtn.textContent = t("stats_replay_match");
           replayMatchBtn.classList.add("visible");
           replayMatchBtn.onclick = () => replaySavedMatch(selectedMatch);
         }
@@ -3286,7 +4028,7 @@
           const isTop = sc === maxSc && sc > 0;
           return `
             <div class="stats-detail-seat">
-              <div class="stats-detail-seat-name">${nm}</div>
+              <div class="stats-detail-seat-name">${localizeSeatLabel(nm)}</div>
               <div class="stats-detail-seat-val">${isTop ? `<span class="cell-pill win" style="min-width:44px">${sc}</span>` : sc}</div>
             </div>`;
         }).join("");
@@ -3294,8 +4036,9 @@
         // Deals detail table
         const rounds = Array.isArray(selectedMatch.rounds) ? selectedMatch.rounds : [];
         const cols = `<colgroup><col class="col-num"/><col style="width:20%"/><col style="width:20%"/><col style="width:17%"/><col style="width:18%"/><col style="width:19%"/></colgroup>`;
+        const detailHead = `<thead><tr><th class="col-num">#</th><th>${t("taker")}</th><th>${t("contract")}</th><th>${t("stats_col_pts")}</th><th>${t("stats_col_score")}</th><th></th></tr></thead>`;
         if (rounds.length === 0) {
-          tableWrap.innerHTML = `<table class="ref-table stats-table">${cols}<thead><tr><th class="col-num">#</th><th>Preneur</th><th>Contrat</th><th>Pts</th><th>Score</th><th></th></tr></thead><tbody><tr><td colspan="6" class="scores-empty">Aucune donne terminée</td></tr></tbody></table>`;
+          tableWrap.innerHTML = `<table class="ref-table stats-table">${cols}${detailHead}<tbody><tr><td colspan="6" class="scores-empty">${t("no_deals_done")}</td></tr></tbody></table>`;
         } else {
           const rowsHtml = rounds.map((r, idx) => {
             const dVal = r.humanDelta ?? 0;
@@ -3303,17 +4046,17 @@
             const ptsStr = `${formatPts(r.attackPoints)}/${r.threshold}`;
             return `<tr>
               <td class="col-num">${r.roundNumber}</td>
-              <td>${r.takerName || "—"}</td>
-              <td>${r.bidLabel || "—"}</td>
+              <td>${localizeSeatLabel(r.takerName) || "—"}</td>
+              <td>${localizeBid(r.bidLabel) || "—"}</td>
               <td>${ptsStr}</td>
               <td><span class="cell-pill ${dCls}" style="min-width:46px;padding:2.5px 7px;font-size:11.5px">${dVal > 0 ? "+" : ""}${dVal}</span></td>
-              <td><button type="button" class="stats-mini-btn" data-replay-round-idx="${idx}" ${r.replayData ? "" : "disabled"}>Rejouer</button></td>
+              <td><button type="button" class="stats-mini-btn" data-replay-round-idx="${idx}" ${r.replayData ? "" : "disabled"}>${t("btn_replay")}</button></td>
             </tr>`;
           }).join("");
           tableWrap.innerHTML = `
             <table class="ref-table stats-table">
               ${cols}
-              <thead><tr><th class="col-num">#</th><th>Preneur</th><th>Contrat</th><th>Pts</th><th>Score</th><th></th></tr></thead>
+              ${detailHead}
               <tbody>${rowsHtml}</tbody>
             </table>`;
           tableWrap.querySelectorAll("[data-replay-round-idx]").forEach((btn) => {
@@ -3328,10 +4071,12 @@
         if (detailBar) {
           const dupRounds = rounds.filter((r) => typeof r.aiDelta === "number");
           const dupDiff = dupRounds.reduce((acc, r) => acc + ((r.humanDelta ?? 0) - (r.aiDelta ?? 0)), 0);
-          const dupStr = dupRounds.length > 0 ? `Duplicate vs IA : ${dupDiff > 0 ? "+" : ""}${dupDiff}` : "";
+          const dupStr = dupRounds.length > 0
+            ? t("stats_dup_vs_ai", { val: `${dupDiff > 0 ? "+" : ""}${dupDiff}` })
+            : "";
           const statusStr = selectedMatch.completed
-            ? `Terminée · ${selectedMatch.humanRank === 1 ? "1er" : `${selectedMatch.humanRank}e`}`
-            : `En cours · ${rounds.length}/${selectedMatch.maxRounds || 10}`;
+            ? `${t("stats_finished")} · ${formatRankOrdinal(selectedMatch.humanRank)}`
+            : `${t("in_progress")} · ${rounds.length}/${selectedMatch.maxRounds || 10}`;
           detailBar.style.display = "flex";
           detailBar.innerHTML = `<span>${formatShortDate(selectedMatch.updatedAt || selectedMatch.startedAt)} · ${statusStr}</span><span>${dupStr}</span>`;
         }
@@ -3346,7 +4091,7 @@
       if (filterSwitch) filterSwitch.style.display = "inline-flex";
       if (clearBtn) clearBtn.classList.toggle("visible", allMatches.length > 0);
       if (detailBar) detailBar.style.display = "none";
-      setText(titleEl, "Stats");
+      setText(titleEl, t("tab_stats"));
 
       const filtered = ui.statsFilter === "all"
         ? allMatches
@@ -3371,33 +4116,34 @@
       kpiWrap.className = "stats-kpis";
       kpiWrap.innerHTML = `
         <div class="stats-kpi">
-          <div class="stats-kpi-lbl">Parties</div>
+          <div class="stats-kpi-lbl">${t("stats_matches")}</div>
           <div class="stats-kpi-val">${filtered.length}</div>
-          <div class="stats-kpi-sub">${wins} gagnée${wins > 1 ? "s" : ""}</div>
+          <div class="stats-kpi-sub">${t(wins > 1 ? "stats_won_many" : "stats_won_one", { n: wins })}</div>
         </div>
         <div class="stats-kpi">
-          <div class="stats-kpi-lbl">Donnes</div>
+          <div class="stats-kpi-lbl">${t("deals")}</div>
           <div class="stats-kpi-val">${allRounds.length}</div>
-          <div class="stats-kpi-sub">${humanTaken.length > 0 ? `${takeRate}% prises` : "—"}</div>
+          <div class="stats-kpi-sub">${humanTaken.length > 0 ? t("stats_taken_pct", { n: takeRate }) : "—"}</div>
         </div>
         <div class="stats-kpi">
-          <div class="stats-kpi-lbl">Score moy.</div>
+          <div class="stats-kpi-lbl">${t("stats_avg_score")}</div>
           <div class="stats-kpi-val ${avgCls}">${avgMatchScore > 0 ? "+" : ""}${avgMatchScore}</div>
-          <div class="stats-kpi-sub">par partie</div>
+          <div class="stats-kpi-sub">${t("stats_per_match")}</div>
         </div>
         <div class="stats-kpi">
-          <div class="stats-kpi-lbl">vs IA</div>
+          <div class="stats-kpi-lbl">${t("vs_ai_short")}</div>
           <div class="stats-kpi-val ${dupCls}">${dupDiff > 0 ? "+" : ""}${dupDiff}</div>
-          <div class="stats-kpi-sub">${dupRounds.length} dup.</div>
+          <div class="stats-kpi-sub">${t("stats_dup_count", { n: dupRounds.length })}</div>
         </div>`;
 
       const masterCols = `<colgroup><col style="width:24%"/><col style="width:22%"/><col style="width:13%"/><col style="width:16%"/><col style="width:20%"/><col style="width:5%"/></colgroup>`;
+      const masterHead = `<thead><tr><th>${t("stats_col_date")}</th><th>${t("stats_col_mode")}</th><th>${t("stats_col_rank")}</th><th>${t("vs_ai_short")}</th><th>${t("stats_col_score")}</th><th></th></tr></thead>`;
       if (filtered.length === 0) {
         tableWrap.innerHTML = `
           <table class="ref-table stats-table">
             ${masterCols}
-            <thead><tr><th>Date</th><th>Mode</th><th>Rang</th><th>vs IA</th><th>Score</th><th></th></tr></thead>
-            <tbody><tr><td colspan="6" class="scores-empty">Aucune partie complète enregistrée</td></tr></tbody>
+            ${masterHead}
+            <tbody><tr><td colspan="6" class="scores-empty">${t("stats_empty")}</td></tr></tbody>
           </table>`;
         return;
       }
@@ -3405,14 +4151,14 @@
       const rowsHtml = filtered.map((m) => {
         const mySc = m.scores?.[0] ?? 0;
         const scCls = mySc > 0 ? "win" : mySc < 0 ? "loss" : "eq";
-        const rankStr = m.humanRank === 1 ? "1er" : `${m.humanRank}e`;
-        const diffLbl = DIFF_LABELS[m.difficulty] || "Club";
+        const rankStr = formatRankOrdinal(m.humanRank);
+        const diffLbl = diffLabel(m.difficulty);
         const mDupRounds = (m.rounds || []).filter((r) => typeof r.aiDelta === "number");
         const mDupDiff = mDupRounds.reduce((acc, r) => acc + ((r.humanDelta ?? 0) - (r.aiDelta ?? 0)), 0);
         const dupStr = mDupRounds.length > 0 ? `${mDupDiff > 0 ? "+" : ""}${mDupDiff}` : "—";
         return `<tr class="stats-row-click" data-match-id="${m.id}">
           <td>${formatShortDate(m.updatedAt || m.startedAt)}</td>
-          <td>${m.numPlayers}J · ${diffLbl}</td>
+          <td>${t(`players_short_${m.numPlayers}`)} · ${diffLbl}</td>
           <td>${rankStr}</td>
           <td>${dupStr}</td>
           <td><span class="cell-pill ${scCls}" style="min-width:50px;padding:2.5px 8px;font-size:11.5px">${mySc > 0 ? "+" : ""}${mySc}</span></td>
@@ -3423,7 +4169,7 @@
       tableWrap.innerHTML = `
         <table class="ref-table stats-table">
           ${masterCols}
-          <thead><tr><th>Date</th><th>Mode</th><th>Rang</th><th>vs IA</th><th>Score</th><th></th></tr></thead>
+          ${masterHead}
           <tbody>${rowsHtml}</tbody>
         </table>`;
 
@@ -3431,17 +4177,78 @@
         tr.onclick = () => {
           ui.selectedStatsMatchId = tr.dataset.matchId || null;
           renderStatsTab();
+          syncUrlState({ push: true });
         };
       });
     }
 
-    function setSummaryViewMode(mode) {
+    function setSummaryViewMode(mode, { syncUrl = true } = {}) {
       ui.viewMode = mode === "duplicate" ? "duplicate" : "real";
       document.querySelectorAll(".mode-switch-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.view === ui.viewMode);
       });
       lastSummaryKey = "";
       render();
+      if (syncUrl) syncUrlState();
+    }
+
+    function renderAllTricksBox(s, tricks, perspective, { title, countLabel, newestFirst = false }) {
+      const rawList = Array.isArray(tricks) ? tricks : [];
+      const list = newestFirst ? [...rawList].reverse() : rawList;
+      const badge = countLabel ? `<span class="extra-count-pill">${countLabel}</span>` : "";
+      if (list.length === 0) {
+        return `
+          <div class="extra-box">
+            <div class="extra-head"><span>${title}</span>${badge}</div>
+            <div class="extra-empty">${t("no_tricks")}</div>
+          </div>`;
+      }
+      const itemsHtml = list.map((trick, idx) => {
+        const trickNum = trick.trickNumber ?? (newestFirst ? list.length - idx : idx + 1);
+        const winnerId = trick.winnerId;
+        const winnerName = winnerId !== null && winnerId !== undefined
+          ? displaySeatName(s, winnerId, perspective)
+          : "";
+        const cardsHtml = (trick.cards || []).map((tp) => {
+          const isWin = winnerId === tp.playerId;
+          const nm = displaySeatName(s, tp.playerId, perspective);
+          return `
+            <div class="mini-trick-slot${isWin ? " is-winner" : ""}">
+              <div class="mini-card${isWin ? " winner" : ""}">${renderCardFaceHtml(tp.card)}</div>
+              <span class="mini-trick-who">${nm}</span>
+            </div>`;
+        }).join("");
+        return `
+          <div class="trick-hist-item">
+            <div class="trick-hist-head">
+              <span class="trick-hist-num">${t("trick_num", { n: trickNum })}</span>
+              ${winnerName ? `<span class="trick-hist-winner">${winnerName}</span>` : ""}
+            </div>
+            <div class="trick-hist-cards">${cardsHtml}</div>
+          </div>`;
+      }).join("");
+      return `
+        <div class="extra-box">
+          <div class="extra-head"><span>${title}</span>${badge}</div>
+          <div class="trick-hist-list">${itemsHtml}</div>
+        </div>`;
+    }
+
+    function renderFallenTrumpsBox(fallenTrumps, excusePlayed) {
+      const fallenSet = new Set(Array.isArray(fallenTrumps) ? fallenTrumps : []);
+      const countText = `${fallenSet.size} / 21${excusePlayed ? ` · ${t("excuse_short")}` : ""}`;
+      const chips = [];
+      for (let num = 1; num <= 21; num++) {
+        const isFallen = fallenSet.has(num);
+        const isOudler = num === 1 || num === 21;
+        chips.push(`<span class="trump-chip${isFallen ? " fallen" : ""}${isOudler ? " oudler" : ""}">${num}</span>`);
+      }
+      chips.push(`<span class="trump-chip oudler${excusePlayed ? " fallen" : ""}">${t("excuse_short")}</span>`);
+      return `
+        <div class="extra-box">
+          <div class="extra-head"><span>${t("played_trumps")}</span><span class="extra-count-pill">${countText}</span></div>
+          <div class="trumps-grid">${chips.join("")}</div>
+        </div>`;
     }
 
     function renderWoodResultExtras(s, sum, perspective) {
@@ -3450,53 +4257,40 @@
 
       const parts = [];
 
-      // 1. En cours de partie uniquement : Dernier pli (grand format)
+      // 1. En cours de partie uniquement : Atouts tombés + Derniers plis (du plus récent au 1er, scrollable)
       if (!sum) {
-        const lastTrick = s.lastTrick || [];
-        const lastTrickWinner = s.lastTrickWinner;
-        if (lastTrick.length > 0) {
-          const trickHtml = lastTrick.map((tp) => {
-            const isWin = lastTrickWinner === tp.playerId;
-            const nm = displaySeatName(s, tp.playerId, perspective);
-            return `
-              <div class="mini-trick-slot${isWin ? " is-winner" : ""}">
-                <div class="mini-card${isWin ? " winner" : ""}">${renderCardFaceHtml(tp.card)}</div>
-                <span class="mini-trick-who">${nm}</span>
-              </div>`;
-          }).join("");
-          parts.push(`
-            <div class="extra-box">
-              <div class="extra-head">
-                <span>Dernier pli</span>
-                ${lastTrickWinner !== null && lastTrickWinner !== undefined ? `<span class="extra-count-pill">${displaySeatName(s, lastTrickWinner, perspective)}</span>` : ""}
-              </div>
-              <div class="mini-trick-row">${trickHtml}</div>
-            </div>`);
-        } else {
-          parts.push(`
-            <div class="extra-box">
-              <div class="extra-head"><span>Dernier pli</span></div>
-              <div class="extra-empty">Aucun pli joué</div>
-            </div>`);
-        }
+        parts.push(renderFallenTrumpsBox(s.fallenTrumps, Boolean(s.excusePlayed)));
+        const liveTricks = Array.isArray(s.completedTricks) && s.completedTricks.length > 0
+          ? s.completedTricks
+          : (Array.isArray(s.lastTrick) && s.lastTrick.length > 0
+              ? [{ trickNumber: s.tricksPlayed || 1, winnerId: s.lastTrickWinner, cards: s.lastTrick }]
+              : []);
+        const totalTricks = s.totalTricksPerRound || 0;
+        parts.push(renderAllTricksBox(s, liveTricks, perspective, {
+          title: t("recent_tricks"),
+          countLabel: liveTricks.length > 0
+            ? (totalTricks > 0 ? `${liveTricks.length} / ${totalTricks}` : `${liveTricks.length}`)
+            : "",
+          newestFirst: true,
+        }));
         extras.innerHTML = parts.join("");
         return;
       }
 
-      // 2. Fin de donne / Fin de partie : Chien, Écart (pleine largeur) et Mains de la donne (grand format)
+      // 2. Fin de donne / Fin de partie : Chien, Écart, Mains de la donne et Plis de la donne
       const chien = Array.isArray(sum.initialChien) ? sum.initialChien : [];
       const ecart = Array.isArray(sum.ecartCards) ? sum.ecartCards : [];
       if (chien.length > 0) {
         parts.push(`
           <div class="extra-box">
-            <div class="extra-head"><span>Chien</span><span class="extra-count-pill">${chien.length} cartes</span></div>
+            <div class="extra-head"><span>${t("chien")}</span><span class="extra-count-pill">${t("cards_count", { n: chien.length })}</span></div>
             <div class="mini-card-strip">${chien.map((c) => `<div class="mini-card">${renderCardFaceHtml(c)}</div>`).join("")}</div>
           </div>`);
       }
       if (ecart.length > 0) {
         parts.push(`
           <div class="extra-box">
-            <div class="extra-head"><span>Écart</span><span class="extra-count-pill">${ecart.length} cartes</span></div>
+            <div class="extra-head"><span>${t("ecart")}</span><span class="extra-count-pill">${t("cards_count", { n: ecart.length })}</span></div>
             <div class="mini-card-strip">${ecart.map((c) => `<div class="mini-card">${renderCardFaceHtml(c)}</div>`).join("")}</div>
           </div>`);
       }
@@ -3510,9 +4304,9 @@
           const cards = initHands[seatIdx] || [];
           const nm = displaySeatName(s, seatIdx, perspective);
           const roleTag = seatIdx === sum.taker
-            ? `<span class="mini-role-tag">Preneur</span>`
+            ? `<span class="mini-role-tag">${t("taker")}</span>`
             : (sum.partner !== null && sum.partner !== undefined && seatIdx === sum.partner
-                ? `<span class="mini-role-tag partner">Partenaire</span>`
+                ? `<span class="mini-role-tag partner">${t("partner")}</span>`
                 : "");
           return `
             <div class="mini-hand-block">
@@ -3524,9 +4318,18 @@
         }).join("");
         parts.push(`
           <div class="extra-box">
-            <div class="extra-head"><span>Mains de la donne</span><span class="extra-count-pill">${initHands[0]?.length || 0} cartes</span></div>
+            <div class="extra-head"><span>${t("deal_hands")}</span><span class="extra-count-pill">${t("cards_count", { n: initHands[0]?.length || 0 })}</span></div>
             <div class="mini-fan-wrap">${handsHtml}</div>
           </div>`);
+      }
+
+      const doneTricks = Array.isArray(sum.completedTricks) ? sum.completedTricks : [];
+      if (doneTricks.length > 0) {
+        parts.push(renderAllTricksBox(s, doneTricks, perspective, {
+          title: t("deal_tricks"),
+          countLabel: t(doneTricks.length > 1 ? "tricks_count_many" : "tricks_count_one", { n: doneTricks.length }),
+          newestFirst: false,
+        }));
       }
 
       extras.innerHTML = parts.join("");
@@ -3542,14 +4345,12 @@
 
       if (replayBtn) {
         if (sum) {
-          // Green "Rejouer la donne" button at end of round & end of match
-          replayBtn.textContent = "Rejouer la donne";
+          replayBtn.textContent = t("btn_replay_deal");
           replayBtn.classList.remove("undo-btn");
           replayBtn.disabled = false;
           replayBtn.classList.add("visible");
         } else {
-          // Green "Rejouer le pli" button ALWAYS visible & active during the deal!
-          replayBtn.textContent = "Rejouer le pli";
+          replayBtn.textContent = t("btn_undo_trick");
           replayBtn.classList.remove("undo-btn");
           replayBtn.disabled = false;
           replayBtn.classList.add("visible");
@@ -3559,24 +4360,25 @@
       const kvCols = `<colgroup><col style="width:36%"/><col style="width:32%"/><col style="width:32%"/></colgroup>`;
 
       if (!sum) {
-        setText(titleEl, `Donne #${s.roundNumber}`);
-        const takerLabel = s.taker !== null ? displaySeatName(s, s.taker, perspective) : "Attaque";
-        const bidShort = s.highestBidLabel ? s.highestBidLabel.replace(/ \(.*\)/, "") : "Enchères";
+        setText(titleEl, t("deal_title", { n: s.roundNumber }));
+        const takerLabel = s.taker !== null ? displaySeatName(s, s.taker, perspective) : t("attack");
+        const bidShort = s.highestBidLabel ? localizeBid(s.highestBidLabel) : t("bidding");
         const calledShort = s.calledCard ? ` · ${formatCalledCardShort(s.calledCard)}` : "";
+        const chelemShort = s.chelemDeclared ? ` · ${t("bid_chelem")}` : "";
         const dup = s.duplicate;
         if (isDupView) {
           const played = dup?.roundsPlayed ?? 0;
           const diff = dup?.diffTotal ?? 0;
           const pillCls = diff > 0 ? "win" : diff < 0 ? "loss" : "eq";
-          const pillTxt = played === 0 ? "En cours" : (diff > 0 ? `+${diff}` : diff < 0 ? `${diff}` : "Égalité");
+          const pillTxt = played === 0 ? t("in_progress") : (diff > 0 ? `+${diff}` : diff < 0 ? `${diff}` : t("tie"));
           wrap.innerHTML = `
             <table class="ref-table kv">
               ${kvCols}
-              <thead><tr><th></th><th>Vous</th><th>IA Réf.</th></tr></thead>
+              <thead><tr><th></th><th>${t("you")}</th><th>${t("ref_ai")}</th></tr></thead>
               <tbody>
-                <tr><td>Donnes</td><td>${played}</td><td>${s.maxRounds || DEFAULT_MAX_ROUNDS} max</td></tr>
-                <tr><td>Score cumulé</td><td>${dup?.humanTotal ?? 0}</td><td>${dup?.aiTotal ?? 0}</td></tr>
-                <tr><td>Bilan vs IA</td><td><span class="cell-pill ${pillCls}">${pillTxt}</span></td><td></td></tr>
+                <tr><td>${t("deals")}</td><td>${played}</td><td>${s.maxRounds || DEFAULT_MAX_ROUNDS} max</td></tr>
+                <tr><td>${t("total_score")}</td><td>${dup?.humanTotal ?? 0}</td><td>${dup?.aiTotal ?? 0}</td></tr>
+                <tr><td>${t("vs_ai")}</td><td><span class="cell-pill ${pillCls}">${pillTxt}</span></td><td></td></tr>
               </tbody>
             </table>`;
           renderWoodResultExtras(s, null, perspective);
@@ -3585,12 +4387,12 @@
         wrap.innerHTML = `
           <table class="ref-table kv">
             ${kvCols}
-            <thead><tr><th></th><th>${takerLabel}</th><th>Défense</th></tr></thead>
+            <thead><tr><th></th><th>${takerLabel}</th><th>${t("defense")}</th></tr></thead>
             <tbody>
-              <tr><td>Contrat</td><td>${bidShort}${calledShort}</td><td></td></tr>
-              <tr><td>Points faits</td><td>${formatPts(s.attackPoints)} (${s.contractThreshold})</td><td>${formatPts(s.defensePoints)}</td></tr>
-              <tr><td>Bouts</td><td>${s.attackOudlers}</td><td>${s.defenseOudlers}</td></tr>
-              <tr><td>Pli</td><td>${s.tricksPlayed} / ${s.totalTricksPerRound}</td><td></td></tr>
+              <tr><td>${t("contract")}</td><td>${bidShort}${calledShort}${chelemShort}</td><td></td></tr>
+              <tr><td>${t("points_won")}</td><td>${formatPts(s.attackPoints)} (${s.contractThreshold})</td><td>${formatPts(s.defensePoints)}</td></tr>
+              <tr><td>${t("oudlers")}</td><td>${s.attackOudlers}</td><td>${s.defenseOudlers}</td></tr>
+              <tr><td>${t("trick")}</td><td>${s.tricksPlayed} / ${s.totalTricksPerRound}</td><td></td></tr>
             </tbody>
           </table>`;
         renderWoodResultExtras(s, null, perspective);
@@ -3598,27 +4400,27 @@
       }
 
       // End-of-donne (or Game Over) — 3 fixed columns!
-      setText(titleEl, s.isGameOver ? "Fin de partie" : "Résultat");
+      setText(titleEl, s.isGameOver ? t("game_over") : t("tab_result"));
 
       if (isDupView && sum.duplicate) {
         const d = sum.duplicate;
         const ai = sum.aiRound;
         const pillCls = d.diff > 0 ? "win" : d.diff < 0 ? "loss" : "eq";
-        const pillTxt = d.diff > 0 ? `+${d.diff}` : d.diff < 0 ? `${d.diff}` : "Égalité";
-        const realBid = sum.bidLabel.replace(/ \(.*\)/, "");
-        const aiBid = ai ? (ai.passedOut ? "Passe" : ai.bidLabel.replace(/ \(.*\)/, "")) : "—";
+        const pillTxt = d.diff > 0 ? `+${d.diff}` : d.diff < 0 ? `${d.diff}` : t("tie");
+        const realBid = localizeBid(sum.bidLabel);
+        const aiBid = ai ? (ai.passedOut ? t("bid_pass_pill") : localizeBid(ai.bidLabel)) : "—";
         const realPts = `${formatPts(sum.attackPoints)} / ${sum.threshold}`;
         const aiPts = ai && !ai.passedOut ? `${formatPts(ai.attackPoints)} / ${ai.threshold}` : "—";
         wrap.innerHTML = `
           <table class="ref-table kv">
             ${kvCols}
-            <thead><tr><th></th><th>Vous (Sud)</th><th>IA Réf.</th></tr></thead>
+            <thead><tr><th></th><th>${t("you_south")}</th><th>${t("ref_ai")}</th></tr></thead>
             <tbody>
-              <tr><td>Rôle</td><td>${sum.taker === perspective ? "Preneur" : "Défense"}</td><td>${ai?.passedOut ? "Passe" : ai?.taker === perspective ? "Preneur" : "Défense"}</td></tr>
-              <tr><td>Contrat</td><td>${realBid}</td><td>${aiBid}</td></tr>
-              <tr><td>Pts attaque</td><td>${realPts}</td><td>${aiPts}</td></tr>
-              <tr><td>Score donne</td><td>${d.humanDelta >= 0 ? "+" : ""}${d.humanDelta}</td><td>${d.aiDelta >= 0 ? "+" : ""}${d.aiDelta}</td></tr>
-              <tr><td>Écart vs IA</td><td><span class="cell-pill ${pillCls}">${pillTxt}</span></td><td></td></tr>
+              <tr><td>${t("role")}</td><td>${sum.taker === perspective ? t("taker") : t("defense")}</td><td>${ai?.passedOut ? t("bid_pass_pill") : ai?.taker === perspective ? t("taker") : t("defense")}</td></tr>
+              <tr><td>${t("contract")}</td><td>${realBid}</td><td>${aiBid}</td></tr>
+              <tr><td>${t("attack_pts")}</td><td>${realPts}</td><td>${aiPts}</td></tr>
+              <tr><td>${t("deal_score")}</td><td>${d.humanDelta >= 0 ? "+" : ""}${d.humanDelta}</td><td>${d.aiDelta >= 0 ? "+" : ""}${d.aiDelta}</td></tr>
+              <tr><td>${t("diff_vs_ai")}</td><td><span class="cell-pill ${pillCls}">${pillTxt}</span></td><td></td></tr>
             </tbody>
           </table>`;
         renderWoodResultExtras(s, sum, perspective);
@@ -3629,29 +4431,35 @@
       const partnerStr = sum.partner !== null && sum.partner !== undefined
         ? ` + ${displaySeatName(s, sum.partner, perspective)}`
         : "";
-      const bidShort = (sum.bidLabel || "").replace(/ \(.*\)/, "");
+      const bidShort = localizeBid(sum.bidLabel || "");
       const calledShort = sum.calledCard ? ` · ${formatCalledCardShort(sum.calledCard)}` : "";
+      const chelemShort = sum.chelemDeclared ? ` · ${t("bid_chelem")}` : "";
       const resPill = sum.won
-        ? '<span class="cell-pill win">Réussi</span>'
-        : '<span class="cell-pill loss">Chuté</span>';
+        ? `<span class="cell-pill win">${t("won_pill")}</span>`
+        : `<span class="cell-pill loss">${t("lost_pill")}</span>`;
       const pabAtt = sum.petitAuBoutSide === "attack" ? 10 * (sum.multiplier || 1) : 0;
       const pabDef = sum.petitAuBoutSide === "defense" ? 10 * (sum.multiplier || 1) : 0;
-      const primes = (sum.poigneeBonus || 0) + (sum.chelemBonus || 0);
-      const primesRow = primes > 0
-        ? `<tr><td>Primes</td><td>${primes}</td><td>0</td></tr>`
+      const poigneeBonus = sum.poigneeBonus || 0;
+      const chelemBonus = sum.chelemBonus || 0;
+      const poigneeRow = poigneeBonus > 0
+        ? `<tr><td>${t("bonuses")}</td><td>${sum.won ? `+${poigneeBonus}` : `-${poigneeBonus}`}</td><td>0</td></tr>`
+        : "";
+      const chelemRow = (sum.chelemDeclared || chelemBonus !== 0)
+        ? `<tr><td>${t("chelem_row")}</td><td>${chelemBonus > 0 ? `+${chelemBonus}` : chelemBonus}</td><td>0</td></tr>`
         : "";
 
       wrap.innerHTML = `
         <table class="ref-table kv">
           ${kvCols}
-          <thead><tr><th></th><th>${takerCol}${partnerStr}</th><th>Défense</th></tr></thead>
+          <thead><tr><th></th><th>${takerCol}${partnerStr}</th><th>${t("defense")}</th></tr></thead>
           <tbody>
-            <tr><td>Contrat</td><td>${bidShort}${calledShort}</td><td></td></tr>
-            <tr><td>Points faits</td><td>${formatPts(sum.attackPoints)} (${sum.threshold})</td><td>${formatPts(sum.defensePoints)}</td></tr>
-            <tr><td>Résultat</td><td>${resPill}</td><td></td></tr>
-            <tr><td>Points</td><td>${Math.abs(sum.unitScore)}</td><td></td></tr>
-            <tr><td>Petit au bout</td><td>${pabAtt}</td><td>${pabDef}</td></tr>
-            ${primesRow}
+            <tr><td>${t("contract")}</td><td>${bidShort}${calledShort}${chelemShort}</td><td></td></tr>
+            <tr><td>${t("points_won")}</td><td>${formatPts(sum.attackPoints)} (${sum.threshold})</td><td>${formatPts(sum.defensePoints)}</td></tr>
+            <tr><td>${t("result")}</td><td>${resPill}</td><td></td></tr>
+            <tr><td>${t("points_row")}</td><td>${Math.abs(sum.unitScore)}</td><td></td></tr>
+            <tr><td>${t("petit_au_bout")}</td><td>${pabAtt}</td><td>${pabDef}</td></tr>
+            ${poigneeRow}
+            ${chelemRow}
           </tbody>
         </table>`;
       renderWoodResultExtras(s, sum, perspective);
@@ -3671,7 +4479,7 @@
         const diffTot = dup?.diffTotal ?? 0;
         const dupColGroup = `<colgroup><col class="col-num"/><col/><col/><col/></colgroup>`;
         const rowsHtml = history.length === 0
-          ? `<tr><td colspan="4" class="scores-empty">Aucune donne terminée</td></tr>`
+          ? `<tr><td colspan="4" class="scores-empty">${t("no_deals_done")}</td></tr>`
           : history.map((h) => {
               const hD = h.deltas?.[perspective] ?? 0;
               const aD = h.ai?.deltas?.[perspective] ?? 0;
@@ -3689,7 +4497,7 @@
         wrap.innerHTML = `
           <table class="ref-table scores-grid">
             ${dupColGroup}
-            <thead><tr><th class="col-num">#</th><th>Vous</th><th>IA Réf.</th><th>Écart</th></tr></thead>
+            <thead><tr><th class="col-num">#</th><th>${t("you")}</th><th>${t("ref_ai")}</th><th>${t("diff_col")}</th></tr></thead>
             <tbody>${rowsHtml}</tbody>
           </table>`;
 
@@ -3711,7 +4519,7 @@
       const colGroup = `<colgroup><col class="col-num"/>${colSeats.map(() => "<col/>").join("")}</colgroup>`;
 
       const rowsHtml = history.length === 0
-        ? `<tr><td colspan="${n + 1}" class="scores-empty">En cours — 1re donne</td></tr>`
+        ? `<tr><td colspan="${n + 1}" class="scores-empty">${t("scores_empty_first")}</td></tr>`
         : history.map((h) => {
             const cells = colSeats.map((seatIdx) => {
               const d = h.deltas?.[seatIdx] ?? 0;
@@ -3754,7 +4562,7 @@
         idlePromptShown = true;
         turnPill.style.display = "inline-flex";
         if (turnPill.className !== "turn-pill") turnPill.className = "turn-pill";
-        setText(turnPill, "À vous de jouer");
+        setText(turnPill, t("your_turn"));
       }, INACTIVITY_PROMPT_MS);
     }
 
@@ -3782,7 +4590,6 @@
     }
     chienEl.onclick = dismissChienEarly;
 
-    let lastChienRenderKey = "";
     function renderChien(cards, showClickHint) {
       if (!cards || cards.length === 0) {
         if (lastChienRenderKey !== "") {
@@ -3792,7 +4599,7 @@
         }
         return;
       }
-      const key = `${ui.cardTheme}:${showClickHint ? 1 : 0}:${cards.map(c => c.id).join(",")}`;
+      const key = `${ui.lang}:${ui.cardTheme}:${showClickHint ? 1 : 0}:${cards.map(c => c.id).join(",")}`;
       chienEl.classList.add("visible");
       if (lastChienRenderKey === key) return;
       lastChienRenderKey = key;
@@ -3810,7 +4617,7 @@
       if (showClickHint) {
         const hint = document.createElement("div");
         hint.className = "chien-hint-pill";
-        hint.textContent = "Cliquer pour continuer";
+        hint.textContent = t("chien_click_hint");
         chienEl.appendChild(hint);
       }
     }
@@ -3836,9 +4643,9 @@
       const isMyEcart = s.phase === "discard" && isMyTurn && !activeSummary && !isChienShown;
       appEl.dataset.mode = isMyEcart ? "tarot_ecart" : "tarot_play";
       btnAutoplay.classList.toggle("active", myAutoPlay);
-      if (lastAutoPlayIconState !== myAutoPlay) {
-        lastAutoPlayIconState = myAutoPlay;
-        btnAutoplay.innerHTML = `${myAutoPlay ? ICON_PAUSE : ICON_PLAY}<span>Auto IA</span>`;
+      if (lastAutoPlayIconState !== `${myAutoPlay}:${ui.lang}`) {
+        lastAutoPlayIconState = `${myAutoPlay}:${ui.lang}`;
+        btnAutoplay.innerHTML = `${myAutoPlay ? ICON_PAUSE : ICON_PLAY}<span>${t("btn_autoplay")}</span>`;
       }
       btnAutoplay.disabled = mySeat === null;
 
@@ -3856,8 +4663,10 @@
       // Wooden right panel: only rebuild tables when drawer is open (avoids innerHTML thrashing on every card played!)
       const histLen = Array.isArray(s.roundHistory) ? s.roundHistory.length : 0;
       const fallenLen = Array.isArray(s.fallenTrumps) ? s.fallenTrumps.length : 0;
+      const tricksList = activeSummary ? activeSummary.completedTricks : s.completedTricks;
+      const tricksHistLen = Array.isArray(tricksList) ? tricksList.length : 0;
       const calledKey = s.calledCard ? `${s.calledCard.rank}${s.calledCard.suit}` : "";
-      const woodKey = `${ui.viewMode}:${n}:${s.roundNumber}:${s.tricksPlayed}:${s.phase}:${s.attackPoints}:${s.defensePoints}:${s.highestBidLabel}:${calledKey}:${fallenLen}:${s.excusePlayed ? 1 : 0}:${s.canUndoCard ? 1 : 0}:${histLen}:${activeSummary ? activeSummary.roundNumber : "live"}:${s.isGameOver}:${myAutoPlay}:${perspective}:${ui.cardTheme}`;
+      const woodKey = `${ui.lang}:${ui.viewMode}:${n}:${s.roundNumber}:${s.tricksPlayed}:${tricksHistLen}:${s.phase}:${s.attackPoints}:${s.defensePoints}:${s.highestBidLabel}:${calledKey}:${fallenLen}:${s.excusePlayed ? 1 : 0}:${s.canUndoCard ? 1 : 0}:${histLen}:${activeSummary ? activeSummary.roundNumber : "live"}:${s.isGameOver}:${myAutoPlay}:${perspective}:${ui.cardTheme}`;
       if (lastSummaryKey !== woodKey) {
         lastSummaryKey = woodKey;
         if (!woodDrawer.classList.contains("collapsed")) {
@@ -3893,13 +4702,17 @@
 
         const bidText = s.playerBids?.[idx];
         const showBid = s.phase === "bidding" || (idx === s.taker && bidText && bidText !== "Passe");
-        let pillText = showBid ? bidText : null;
+        const isPassPill = Boolean(showBid && bidText === "Passe");
+        let pillText = showBid ? localizeBid(bidText) : null;
         if (idx === s.taker && pillText && s.calledCard) {
           pillText = `${pillText} · ${formatCalledCardShort(s.calledCard)}`;
         } else if (!pillText && s.phase !== "bidding" && s.knownPartner === idx && idx !== s.taker) {
-          pillText = "Allié";
+          pillText = t("ally_pill");
         }
-        renderPill(seatKey, pillText);
+        if (idx === s.taker && pillText && s.chelemDeclared) {
+          pillText = `${pillText} · ${t("bid_chelem")}`;
+        }
+        renderPill(seatKey, pillText, isPassPill);
       });
 
       // === MODE 1: MY ÉCART (lift selected cards + "Faites votre écart" -> "Chelem | OK") ===
@@ -3932,28 +4745,32 @@
             ecartDock.dataset.modeKey = ecartDockKey;
             ecartDock.innerHTML = "";
             if (isReady) {
-              const submitEcart = () => {
+              const submitEcart = (declareChelem = false) => {
                 if (ui.busy || ui.selectedEcartIds.length !== needed) return;
-                const actions = ui.selectedEcartIds.map(cardId => ({ type: "discard_card", cardId }));
+                const actions = ui.selectedEcartIds.map((cardId, idx, arr) => (
+                  declareChelem && idx === arr.length - 1
+                    ? { type: "discard_card", cardId, declareChelem: true }
+                    : { type: "discard_card", cardId }
+                ));
                 ui.selectedEcartIds = [];
                 sendHumanActions(actions);
               };
               const btnChelem = document.createElement("button");
               btnChelem.className = "bid-choice";
-              btnChelem.textContent = "Chelem";
-              btnChelem.onclick = submitEcart;
+              btnChelem.textContent = t("bid_chelem");
+              btnChelem.onclick = () => submitEcart(true);
 
               const btnOk = document.createElement("button");
               btnOk.className = "bid-choice";
               btnOk.textContent = "OK";
-              btnOk.onclick = submitEcart;
+              btnOk.onclick = () => submitEcart(false);
 
               ecartDock.appendChild(btnChelem);
               ecartDock.appendChild(btnOk);
             } else {
               const prompt = document.createElement("div");
               prompt.className = "ecart-prompt-pill";
-              prompt.textContent = "Faites votre écart";
+              prompt.textContent = t("make_discard");
               ecartDock.appendChild(prompt);
             }
           }
@@ -3968,7 +4785,7 @@
             cardEl.classList.remove("shake");
             void cardEl.offsetWidth;
             cardEl.classList.add("shake");
-            showWarnPill(c.reason || "Carte non écartable");
+            showWarnPill(localizeReason(c.reason, "illegal_discard"));
             return;
           }
           clearTimeout(warnPillTimer);
@@ -4031,11 +4848,11 @@
         idlePromptTimer = null;
         idlePromptShown = false;
         lastIdleTurnKey = "";
-        const waitKey = `wait:${s.currentPlayer}`;
+        const waitKey = `wait:${s.currentPlayer}:${ui.lang}`;
         if (turnPill.dataset.waitKey !== waitKey) {
           turnPill.dataset.waitKey = waitKey;
           const otherName = displaySeatName(s, s.currentPlayer, perspective);
-          turnPill.innerHTML = `<span>En attente de ${otherName}</span><button type="button" class="turn-pill-action" id="btn-yield-other-ai">Passer en IA</button>`;
+          turnPill.innerHTML = `<span>${t("waiting_for", { name: otherName })}</span><button type="button" class="turn-pill-action" id="btn-yield-other-ai">${t("yield_ai")}</button>`;
           const yBtn = document.getElementById("btn-yield-other-ai");
           if (yBtn) {
             const seatToYield = s.currentPlayer;
@@ -4061,24 +4878,26 @@
         turnPill.style.display = idlePromptShown ? "inline-flex" : "none";
         if (idlePromptShown) {
           if (turnPill.className !== "turn-pill") turnPill.className = "turn-pill";
-          setText(turnPill, "À vous de jouer");
+          setText(turnPill, t("your_turn"));
         }
       }
 
       if (showBidDock && s.phase === "call_king") {
         const callActions = s.legalActions.filter(a => a.type === "call_card");
         const callRank = callActions[0]?.rank ?? 14;
-        const rankName = RANK_CALL_LABELS[callRank] || "Roi";
+        const rankMap = RANK_CALL_LABELS_BY_LANG[ui.lang] || RANK_CALL_LABELS_BY_LANG.fr;
+        const rankName = rankMap[callRank] || rankMap[14];
+        const myName = displaySeatName(s, mySeat, perspective);
         setText(
           document.getElementById("bid-dock-title"),
-          myAutoPlay ? `Appel de ${s.playerNames[mySeat]} (IA)...` : `Appelez un ${rankName}`
+          myAutoPlay ? t("call_ai_prompt", { name: myName }) : t("call_prompt", { rank: rankName })
         );
-        const nextBidKey = `call:${s.roundNumber}:${s.stepCount}:${mySeat}:${myAutoPlay}:${callRank}`;
+        const nextBidKey = `call:${ui.lang}:${s.roundNumber}:${s.stepCount}:${mySeat}:${myAutoPlay}:${callRank}`;
         if (lastBidKey !== nextBidKey) {
           lastBidKey = nextBidKey;
           bidChoices.innerHTML = "";
           for (const action of callActions) {
-            const meta = SUIT_META[action.suit] || { sym: "", name: action.suit, red: false };
+            const meta = SUIT_META[action.suit] || { sym: "", red: false };
             const btn = document.createElement("button");
             btn.className = "bid-choice" + (meta.red ? " suit-red" : "");
             btn.textContent = `${rankName} ${meta.sym}`;
@@ -4090,23 +4909,32 @@
           }
         }
       } else if (showBidDock) {
+        const myName = displaySeatName(s, mySeat, perspective);
         setText(
           document.getElementById("bid-dock-title"),
-          myAutoPlay ? `Enchère de ${s.playerNames[mySeat]} (IA)...` : ""
+          myAutoPlay ? t("bid_ai_prompt", { name: myName }) : ""
         );
         const legalBidMap = new Map(
           s.legalActions.filter(a => a.type === "bid").map(a => [a.bid, a])
         );
-        const nextBidKey = `${s.roundNumber}:${s.stepCount}:${mySeat}:${myAutoPlay}:${[...legalBidMap.keys()].join(",")}`;
+        const nextBidKey = `${ui.lang}:${s.roundNumber}:${s.stepCount}:${mySeat}:${myAutoPlay}:${[...legalBidMap.keys()].join(",")}`;
         if (lastBidKey !== nextBidKey) {
           lastBidKey = nextBidKey;
           bidChoices.innerHTML = "";
           for (const opt of FIXED_BID_OPTIONS) {
-            const action = legalBidMap.get(opt.bid) || null;
+            let action = legalBidMap.get(opt.bid) || null;
+            if (opt.bid === "chelem") {
+              const baseBid = legalBidMap.has("garde_sans")
+                ? "garde_sans"
+                : legalBidMap.has("garde_contre")
+                  ? "garde_contre"
+                  : null;
+              if (baseBid) action = { type: "bid", bid: baseBid, declareChelem: true };
+            }
             const btn = document.createElement("button");
             btn.className = "bid-choice" + (action ? "" : " disabled");
             btn.disabled = !action;
-            btn.textContent = opt.label;
+            btn.textContent = t(opt.key);
             if (action) {
               btn.onclick = () => {
                 if (myAutoPlay || ui.busy) return;
@@ -4137,7 +4965,7 @@
           cardEl.classList.remove("shake");
           void cardEl.offsetWidth;
           cardEl.classList.add("shake");
-          showWarnPill(c.reason || "Coup non autorisé");
+          showWarnPill(localizeReason(c.reason, "illegal_move"));
           return;
         }
         clearTimeout(warnPillTimer);
@@ -4180,13 +5008,13 @@
         inp.disabled = Boolean(joined);
       }
       for (const btn of joinButtons) {
-        btn.textContent = joined ? "Quitter" : "Rejoindre";
+        btn.textContent = joined ? t("mp_leave") : t("mp_join");
         btn.classList.toggle("leave", Boolean(joined));
       }
       const label = statusText ?? (
         joined
-          ? `Table « ${ui.tableId} » · ${ui.snap?.humanCount ?? 1}/${ui.snap?.numPlayers ?? 4}`
-          : "Solo local"
+          ? t("mp_table_badge", { table: ui.tableId, humans: ui.snap?.humanCount ?? 1, total: ui.snap?.numPlayers ?? 4 })
+          : t("mp_local_solo")
       );
       for (const el of tableStatusEls) {
         el.textContent = label;
@@ -4232,7 +5060,8 @@
           oldWs.close();
         } catch {}
       }
-      syncTableJoinUi(reasonText || "Solo local", isWarn);
+      syncTableJoinUi(reasonText || t("mp_local_solo"), isWarn);
+      syncUrlState();
       if (!ui.snap || ui.snap.tableId) {
         startNewMatch();
       }
@@ -4241,7 +5070,7 @@
     function joinSharedTable(rawName) {
       const cleaned = String(rawName || "").trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
       if (!cleaned) {
-        syncTableJoinUi("Entrez un nom de table", true);
+        syncTableJoinUi(t("mp_enter_table"), true);
         joinInputs[0]?.focus();
         return;
       }
@@ -4255,7 +5084,8 @@
       ui.mode = "shared";
       ui.tableId = cleaned;
       ui.wsConnectedOnce = false;
-      syncTableJoinUi(`Connexion à « ${cleaned} »…`, false);
+      syncTableJoinUi(t("mp_connecting", { table: cleaned }), false);
+      syncUrlState();
       connectSharedTable();
     }
 
@@ -4269,7 +5099,7 @@
       try {
         ws = new WebSocket(`${proto}//${location.host}/ws/tarot?${qs.toString()}`);
       } catch {
-        leaveSharedTable("Serveur requis (mode solo)", true);
+        leaveSharedTable(t("mp_server_required"), true);
         return;
       }
       ui.ws = ws;
@@ -4296,6 +5126,7 @@
             }
             syncTableJoinUi();
             render();
+            syncUrlState();
           } else if (msg.type === "error" && msg.message) {
             turnPill.style.display = "inline-flex";
             turnPill.className = "turn-pill warn";
@@ -4309,10 +5140,10 @@
         if (ui.mode !== "shared") return;
         if (!ui.wsConnectedOnce) {
           // Static host (e.g., GitHub Pages) without WebSocket backend: cleanly return to local Solo!
-          leaveSharedTable("Serveur requis (mode solo)", true);
+          leaveSharedTable(t("mp_server_required"), true);
           return;
         }
-        syncTableJoinUi(`Reconnexion « ${ui.tableId} »…`, true);
+        syncTableJoinUi(t("mp_reconnecting", { table: ui.tableId }), true);
         ui.reconnectTimer = setTimeout(connectSharedTable, 1200);
       };
 
@@ -4333,6 +5164,123 @@
     }
     syncTableJoinUi();
 
+    // === ACTIVE SOLO SESSION AUTO-SAVE / RESUME (localStorage) ===
+    const ACTIVE_SESSION_KEY = "tarot_active_session_v1";
+
+    function clearActiveSession() {
+      try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch {}
+    }
+
+    function saveActiveSession() {
+      if (ui.mode !== "solo" || !window.TarotLocalEngine?.exportSession) return;
+      try {
+        const exported = window.TarotLocalEngine.exportSession();
+        if (!exported) return;
+        const payload = {
+          v: 1,
+          savedAt: Date.now(),
+          session: exported,
+          currentMatchId: ui.currentMatchId,
+          currentMatchStartedAt: ui.currentMatchStartedAt,
+          currentMatchRounds: ui.currentMatchRounds,
+          hasSummary: Boolean(ui.showingSummary),
+        };
+        localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(payload));
+      } catch {}
+    }
+
+    function tryRestoreActiveSession() {
+      if (ui.mode !== "solo" || stopAfterRound > 0 || !window.TarotLocalEngine?.importSession) return false;
+      try {
+        const raw = localStorage.getItem(ACTIVE_SESSION_KEY);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (!saved || saved.v !== 1 || !saved.session?.state) return false;
+        const st = saved.session.state;
+        // Respect explicit URL overrides when they point to a different match/seed/player count
+        if (urlSeed !== null && st.seed !== urlSeed) return false;
+        if (params.get("players") && st.config?.numPlayers !== initialNumPlayers) return false;
+        if (params.get("rounds") && st.config?.maxRounds !== urlRounds) return false;
+        // Do not auto-restore a finished game_over match unless its seed was explicitly requested
+        if (st.phase === "game_over" && urlSeed === null) return false;
+
+        const snap = window.TarotLocalEngine.importSession(saved.session);
+        if (!snap) return false;
+        ui.sessionId = snap.sessionId;
+        ui.numPlayers = snap.numPlayers;
+        ui.difficulty = snap.difficulty || ui.difficulty;
+        syncNumPlayersUi(ui.numPlayers);
+        syncDifficultyUi(ui.difficulty);
+        ui.currentMatchId = saved.currentMatchId || `m_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+        ui.currentMatchStartedAt = saved.currentMatchStartedAt || Date.now();
+        ui.currentMatchRounds = Array.isArray(saved.currentMatchRounds) ? saved.currentMatchRounds : [];
+        ui.snap = snap;
+        ui.showingSummary = saved.hasSummary && snap.roundSummary ? snap.roundSummary : null;
+        lastSummaryKey = "";
+        render();
+        syncUrlState();
+        scheduleNextAiStep();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function buildShareUrl() {
+      const sp = new URLSearchParams();
+      if (ui.mode === "shared" && ui.tableId) {
+        sp.set("table", ui.tableId);
+      } else if (typeof ui.snap?.seed === "number" && Number.isFinite(ui.snap.seed)) {
+        sp.set("seed", String(ui.snap.seed));
+      }
+      if (ui.numPlayers !== 4) sp.set("players", String(ui.numPlayers));
+      if (ui.difficulty !== "normal") sp.set("difficulty", ui.difficulty);
+      if (urlRounds !== DEFAULT_MAX_ROUNDS) sp.set("rounds", String(urlRounds));
+      if (ui.lang !== browserDefaultLang) sp.set("lang", ui.lang);
+      const qs = sp.toString();
+      return `${window.location.origin}${window.location.pathname}${qs ? `?${qs}` : ""}`;
+    }
+
+    async function copyShareLink(btnEl) {
+      const url = buildShareUrl();
+      let copied = false;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(url);
+          copied = true;
+        }
+      } catch {}
+      if (!copied) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = url;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          copied = document.execCommand("copy");
+          ta.remove();
+        } catch {}
+      }
+      if (!copied) {
+        window.prompt(t("btn_share"), url);
+        return;
+      }
+      if (btnEl) {
+        const span = btnEl.querySelector("span");
+        const prevText = span ? span.textContent : null;
+        btnEl.classList.add("copied");
+        if (span) span.textContent = t("btn_copied");
+        else btnEl.title = t("btn_copied");
+        clearTimeout(btnEl._copyTimer);
+        btnEl._copyTimer = setTimeout(() => {
+          btnEl.classList.remove("copied");
+          if (span && prevText !== null) span.textContent = t("btn_share");
+          else btnEl.title = t("btn_share");
+        }, 1800);
+      }
+    }
+
     // === SOLO / RECORDING REST TRANSPORT ===
     async function handleServerUpdate(nextSnap, epoch = ui.actionEpoch) {
       if (epoch !== ui.actionEpoch) return;
@@ -4341,6 +5289,7 @@
       const roundSummary = nextSnap.roundSummary;
 
       ui.snap = nextSnap;
+      saveActiveSession();
 
       const zeroHolds = speedParam === "x100" && !ui.animations;
       const effChienHold = zeroHolds ? 0 : timing.chienHold;
@@ -4378,6 +5327,7 @@
       if (roundSummary) {
         recordCompletedRoundInStats(nextSnap, roundSummary);
         ui.showingSummary = roundSummary;
+        saveActiveSession();
         render();
 
         if (stopAfterRound > 0 && roundSummary.roundNumber >= stopAfterRound) {
@@ -4397,6 +5347,7 @@
           if (window.TarotLocalEngine?.clearPendingSummary) {
             ui.snap = window.TarotLocalEngine.clearPendingSummary();
           }
+          saveActiveSession();
           render();
         } else {
           return;
@@ -4501,7 +5452,7 @@
       ui.showingTrickHold = null;
       ui.showingSummary = null;
       ui.recordingFinished = false;
-      setWoodOpen(false);
+      if (!opts.keepPanel) setWoodOpen(false);
       try {
         const seed = customSeed ?? Math.floor(Math.random() * 100000);
         const snap = window.TarotLocalEngine
@@ -4530,6 +5481,8 @@
         ui.snap = snap;
         lastSummaryKey = "";
         render();
+        syncUrlState();
+        saveActiveSession();
         scheduleNextAiStep();
       } finally {
         ui.busy = false;
@@ -4592,6 +5545,8 @@
         ui.snap = snap;
         lastSummaryKey = "";
         render();
+        syncUrlState();
+        saveActiveSession();
         scheduleNextAiStep();
       } finally {
         ui.busy = false;
@@ -4623,6 +5578,8 @@
         ui.snap = snap;
         lastSummaryKey = "";
         render();
+        syncUrlState();
+        saveActiveSession();
         scheduleNextAiStep();
       } finally {
         ui.busy = false;
@@ -4654,6 +5611,7 @@
         ui.snap = snap;
         lastSummaryKey = "";
         render();
+        saveActiveSession();
         scheduleNextAiStep();
       } finally {
         ui.busy = false;
@@ -4662,6 +5620,7 @@
 
     // Release shared seat immediately when closing/reloading tab so other devices aren't blocked
     window.addEventListener("pagehide", () => {
+      saveActiveSession();
       if (ui.mode === "shared") sendWs({ type: "leave" });
     });
 
@@ -4676,27 +5635,38 @@
     const btnReplayOpt = document.getElementById("btn-replay-options");
     if (btnReplayOpt) btnReplayOpt.onclick = () => replayCurrentRound();
     document.querySelectorAll(".mode-switch-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.view === ui.viewMode);
       btn.onclick = () => setSummaryViewMode(btn.dataset.view);
     });
     document.querySelectorAll(".stats-filter-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.statsFilter === ui.statsFilter);
       btn.onclick = () => {
         ui.statsFilter = btn.dataset.statsFilter || "all";
         document.querySelectorAll(".stats-filter-btn").forEach(b => {
           b.classList.toggle("active", b.dataset.statsFilter === ui.statsFilter);
         });
         renderStatsTab();
+        syncUrlState();
       };
     });
     const btnClearStats = document.getElementById("btn-clear-stats");
     if (btnClearStats) {
       btnClearStats.onclick = () => {
-        if (confirm("Effacer tout l'historique des parties ?")) {
+        if (confirm(t("stats_confirm_clear"))) {
           saveSavedMatches([]);
           ui.selectedStatsMatchId = null;
           renderStatsTab();
+          syncUrlState();
         }
       };
     }
+    document.querySelectorAll("[data-lang-opt]").forEach((btn) => {
+      btn.onclick = () => applyLanguage(btn.dataset.langOpt);
+    });
+    const btnShareResult = document.getElementById("btn-share-result");
+    if (btnShareResult) btnShareResult.onclick = () => copyShareLink(btnShareResult);
+    const btnShareOptions = document.getElementById("btn-share-options");
+    if (btnShareOptions) btnShareOptions.onclick = () => copyShareLink(btnShareOptions);
 
     function advanceFromRoundSummary() {
       if (ui.mode === "shared") {
@@ -4712,6 +5682,7 @@
         if (window.TarotLocalEngine?.clearPendingSummary) {
           ui.snap = window.TarotLocalEngine.clearPendingSummary();
         }
+        saveActiveSession();
         setWoodOpen(false);
         lastSummaryKey = "";
         render();
@@ -4726,6 +5697,7 @@
       }
       ui.autoPlay = !ui.autoPlay;
       render();
+      syncUrlState();
       if (ui.autoPlay) {
         if (ui.chienDismissResolve) dismissChienEarly();
         if (ui.showingSummary && !ui.snap?.isGameOver) {
@@ -4768,7 +5740,8 @@
     });
 
     const toggleWoodDrawer = () => {
-      setWoodOpen(woodDrawer.classList.contains("collapsed"));
+      const opening = woodDrawer.classList.contains("collapsed");
+      setWoodOpen(opening, { push: opening });
     };
     woodToggle.onclick = toggleWoodDrawer;
     woodBackdrop.onclick = () => setWoodOpen(false);
@@ -4782,10 +5755,43 @@
       }
     };
     document.getElementById("wood-panel-clip").onclick = () => {
-      if (woodDrawer.classList.contains("collapsed")) setWoodOpen(true);
+      if (woodDrawer.classList.contains("collapsed")) setWoodOpen(true, { push: true });
     };
     document.querySelectorAll(".wood-tab").forEach(tab => {
       tab.onclick = () => setWoodTab(tab.dataset.tab);
+    });
+
+    window.addEventListener("popstate", () => {
+      isApplyingPopstate = true;
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const targetTab = URL_PANEL_TO_TAB[sp.get("panel") || ""] || null;
+        const targetView = sp.get("view") === "duplicate" ? "duplicate" : "real";
+        const targetFilter = VALID_STATS_FILTERS.has(sp.get("statsFilter") || "") ? sp.get("statsFilter") : "all";
+        const targetMatch = (sp.get("match") || "").trim() || null;
+        const rawPopLang = (sp.get("lang") || "").toLowerCase().slice(0, 2);
+        if (VALID_LANGS.has(rawPopLang) && rawPopLang !== ui.lang) {
+          applyLanguage(rawPopLang, { persist: false, syncUrl: false });
+        }
+
+        if (ui.viewMode !== targetView) {
+          setSummaryViewMode(targetView, { syncUrl: false });
+        }
+        ui.statsFilter = targetFilter;
+        document.querySelectorAll(".stats-filter-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.statsFilter === ui.statsFilter);
+        });
+        ui.selectedStatsMatchId = targetTab === "stats" ? targetMatch : null;
+
+        if (targetTab) {
+          setWoodTab(targetTab, { syncUrl: false, resetStatsSelection: false });
+          setWoodOpen(true, { syncUrl: false });
+        } else {
+          setWoodOpen(false, { syncUrl: false });
+        }
+      } finally {
+        isApplyingPopstate = false;
+      }
     });
 
     const settingsModal = document.getElementById("settings-modal");
@@ -4806,16 +5812,21 @@
       btn.onclick = () => applyAnimations(btn.dataset.animOpt === "1");
     });
 
-    document.getElementById("seg-hint-on").onclick = (e) => {
+    const syncHintsUi = (enabled) => {
+      document.getElementById("seg-hint-on")?.classList.toggle("active", enabled);
+      document.getElementById("seg-hint-off")?.classList.toggle("active", !enabled);
+    };
+    syncHintsUi(ui.showHints);
+    document.getElementById("seg-hint-on").onclick = () => {
       ui.showHints = true;
-      e.target.classList.add("active");
-      document.getElementById("seg-hint-off").classList.remove("active");
+      try { localStorage.setItem("tarot_hints", "1"); } catch {}
+      syncHintsUi(true);
       render();
     };
-    document.getElementById("seg-hint-off").onclick = (e) => {
+    document.getElementById("seg-hint-off").onclick = () => {
       ui.showHints = false;
-      e.target.classList.add("active");
-      document.getElementById("seg-hint-on").classList.remove("active");
+      try { localStorage.setItem("tarot_hints", "0"); } catch {}
+      syncHintsUi(false);
       render();
     };
     const syncDifficultyUi = (diff) => {
@@ -4830,12 +5841,14 @@
         ui.difficulty = nextDiff;
         syncDifficultyUi(nextDiff);
         try { localStorage.setItem("tarot_difficulty", nextDiff); } catch {}
+        syncUrlState();
         if (ui.mode === "shared") {
           sendWs({ type: "set_difficulty", difficulty: nextDiff });
         } else if (window.TarotLocalEngine) {
           const snap = window.TarotLocalEngine.setDifficulty(nextDiff);
           if (snap) {
             ui.snap = snap;
+            saveActiveSession();
             render();
           }
         } else if (ui.sessionId) {
@@ -4870,11 +5883,19 @@
       }).observe(handEl.parentElement);
     }
 
-    // Boot live Tarot match! (Solo local by default — manual join via Options or ?table=<name>)
+    applyLanguage(ui.lang, { persist: false, syncUrl: false });
+
+    // Apply initial deep-linked panel state from URL if present (?panel=result|scores|stats|options)
+    if (initialPanelTab) {
+      setWoodTab(initialPanelTab, { syncUrl: false, resetStatsSelection: false });
+      setWoodOpen(true, { syncUrl: false });
+    }
+
+    // Boot live Tarot match! (Solo local by default — auto-resumes active solo session on F5/reload)
     if (ui.mode === "shared" && ui.tableId) {
       connectSharedTable();
-    } else {
-      startNewMatch(urlSeed ?? undefined);
+    } else if (!tryRestoreActiveSession()) {
+      startNewMatch(urlSeed ?? undefined, { keepPanel: Boolean(initialPanelTab) });
     }
   </script>
 </body>

@@ -85,9 +85,9 @@ export interface TarotConfig {
 }
 
 export type TarotAction =
-  | { readonly type: "bid"; readonly bid: TarotBidType }
+  | { readonly type: "bid"; readonly bid: TarotBidType; readonly declareChelem?: boolean }
   | { readonly type: "call_card"; readonly suit: Suit; readonly rank: TarotSuitRank }
-  | { readonly type: "discard_card"; readonly cardId: string }
+  | { readonly type: "discard_card"; readonly cardId: string; readonly declareChelem?: boolean }
   | { readonly type: "play_card"; readonly cardId: string };
 
 export interface TarotRoundResult {
@@ -106,6 +106,7 @@ export interface TarotRoundResult {
   readonly unitScore: number;
   readonly petitAuBoutSide: "attack" | "defense" | null;
   readonly poigneeBonus: number;
+  readonly chelemDeclared?: boolean;
   readonly chelemBonus: number;
   readonly deltas: readonly number[];
   readonly scores: readonly number[];
@@ -144,6 +145,7 @@ export interface TarotState extends BaseGameState {
   readonly excuseWonBySameSide: boolean | null;
   readonly petitAuBoutSide: "attack" | "defense" | null;
   readonly poigneeBonus: number;
+  readonly chelemDeclared?: boolean;
   readonly scores: readonly number[];
   readonly lastRoundResult: TarotRoundResult | null;
 }
@@ -238,6 +240,7 @@ function dealTarotRound(
     excuseWonBySameSide: null,
     petitAuBoutSide: null,
     poigneeBonus: 0,
+    chelemDeclared: false,
     scores,
     lastRoundResult,
     history,
@@ -372,7 +375,7 @@ function transitionToPlayOrDiscard(state: TarotState): { state: TarotState; even
         attackCards: [...state.chien],
         chien: [],
         poigneeBonus: poignee.bonus,
-        currentPlayer: (state.dealer + 1) % state.config.numPlayers,
+        currentPlayer: state.chelemDeclared ? taker : (state.dealer + 1) % state.config.numPlayers,
       },
       events: [...events, ...poignee.events],
     };
@@ -387,7 +390,7 @@ function transitionToPlayOrDiscard(state: TarotState): { state: TarotState; even
         defenseCards: [...state.chien],
         chien: [],
         poigneeBonus: poignee.bonus,
-        currentPlayer: (state.dealer + 1) % state.config.numPlayers,
+        currentPlayer: state.chelemDeclared ? taker : (state.dealer + 1) % state.config.numPlayers,
       },
       events: [...events, ...poignee.events],
     };
@@ -506,14 +509,20 @@ export const TarotEngine: GameEngine<TarotState, TarotAction, TarotConfig, Tarot
       if (action.type !== "bid") throw new Error("Expected bid action");
       let highestBid = state.highestBid;
       let taker = state.taker;
+      let chelemDeclared = Boolean(state.chelemDeclared);
       const passedPlayers = [...state.passedPlayers];
       if (action.bid === "pass") {
         passedPlayers[p] = true;
       } else {
         highestBid = action.bid;
         taker = p;
+        chelemDeclared = Boolean(action.declareChelem);
       }
-      events.push({ type: "bid", playerId: p, message: `${pName} : ${TAROT_BID_LABEL[action.bid]}` });
+      events.push({
+        type: "bid",
+        playerId: p,
+        message: `${pName} : ${TAROT_BID_LABEL[action.bid]}${action.declareChelem && action.bid !== "pass" ? " + Chelem" : ""}`,
+      });
       const bidsDone = state.bidsDone + 1;
 
       // Find next player clockwise who has not passed and is not already the current highest bidder.
@@ -536,6 +545,7 @@ export const TarotEngine: GameEngine<TarotState, TarotAction, TarotConfig, Tarot
             ...state,
             highestBid,
             taker,
+            chelemDeclared,
             bidsDone,
             passedPlayers,
             currentPlayer: nextBidder,
@@ -567,6 +577,7 @@ export const TarotEngine: GameEngine<TarotState, TarotAction, TarotConfig, Tarot
         ...state,
         highestBid,
         taker,
+        chelemDeclared,
         bidsDone,
         passedPlayers,
       };
@@ -626,6 +637,7 @@ export const TarotEngine: GameEngine<TarotState, TarotAction, TarotConfig, Tarot
       if (!card) throw new Error(`Discard card ${action.cardId} not in hand`);
       const newHands = state.hands.map((h, i) => (i === p ? removeCardById(h, card.id) : h));
       const newEcart = [...state.ecart, card];
+      const chelemDeclared = Boolean(state.chelemDeclared || action.declareChelem);
 
       if (newEcart.length < state.chienSize) {
         return {
@@ -633,6 +645,7 @@ export const TarotEngine: GameEngine<TarotState, TarotAction, TarotConfig, Tarot
             ...state,
             hands: newHands,
             ecart: newEcart,
+            chelemDeclared,
           },
           events,
         };
@@ -644,6 +657,13 @@ export const TarotEngine: GameEngine<TarotState, TarotAction, TarotConfig, Tarot
         playerId: p,
         message: `${pName} termine son écart (${newEcart.length} cartes).`,
       });
+      if (chelemDeclared) {
+        events.push({
+          type: "chelem",
+          playerId: p,
+          message: `${pName} annonce un CHELEM !`,
+        });
+      }
       const poignee = detectPoigneeBonus(newHands, n);
       const all = [...events, ...poignee.events];
       return {
@@ -655,7 +675,8 @@ export const TarotEngine: GameEngine<TarotState, TarotAction, TarotConfig, Tarot
           committedEcart: newEcart,
           attackCards: [...state.attackCards, ...newEcart],
           poigneeBonus: poignee.bonus,
-          currentPlayer: (state.dealer + 1) % n,
+          chelemDeclared,
+          currentPlayer: chelemDeclared ? p : (state.dealer + 1) % n,
           history: [...state.history, ...all],
         },
         events: all,
@@ -806,7 +827,15 @@ export const TarotEngine: GameEngine<TarotState, TarotAction, TarotConfig, Tarot
     const petitPts =
       petitAuBoutSide === "attack" ? 10 * mult : petitAuBoutSide === "defense" ? -10 * mult : 0;
     const signedPoignee = won ? state.poigneeBonus : -state.poigneeBonus;
-    const chelemBonus = attackTricksWon === state.totalTricksPerRound ? 200 : 0;
+    const attackExcuseLastTrick =
+      attackTricksWon === state.totalTricksPerRound - 1 &&
+      excusePlayedByAttack === true &&
+      excuseWonBySameSide === true &&
+      newTrick.some((tp) => tp.card.kind === "tarot_excuse" && isAttackPlayer(tp.playerId));
+    const attackWonChelem = attackTricksWon === state.totalTricksPerRound || attackExcuseLastTrick;
+    const chelemBonus = state.chelemDeclared
+      ? (attackWonChelem ? 400 : -200)
+      : (attackWonChelem ? 200 : 0);
 
     // Signed score for attack side per defender unit
     const unitScore = Math.round((won ? base : -base) + petitPts + signedPoignee + chelemBonus);
@@ -843,6 +872,7 @@ export const TarotEngine: GameEngine<TarotState, TarotAction, TarotConfig, Tarot
       unitScore,
       petitAuBoutSide,
       poigneeBonus: state.poigneeBonus,
+      chelemDeclared: Boolean(state.chelemDeclared),
       chelemBonus,
       deltas,
       scores: newScores,

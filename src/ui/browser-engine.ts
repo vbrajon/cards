@@ -85,6 +85,7 @@ interface AiMirrorRoundInfo {
   unitScore: number;
   petitAuBoutSide: "attack" | "defense" | null;
   poigneeBonus: number;
+  chelemDeclared?: boolean;
   chelemBonus: number;
   deltas: number[];
 }
@@ -132,12 +133,14 @@ interface RoundSummaryInfo {
   unitScore: number;
   petitAuBoutSide: "attack" | "defense" | null;
   poigneeBonus: number;
+  chelemDeclared?: boolean;
   chelemBonus: number;
   deltas: number[];
   message: string;
   scores: number[];
   lastTrick: { seat: string; playerId: number; card: SerializedTarotCard }[];
   lastTrickWinner: number | null;
+  completedTricks: CompletedTrickInfo[];
   fallenTrumps: number[];
   excusePlayed: boolean;
   initialHands: SerializedTarotCard[][];
@@ -251,6 +254,23 @@ function collectFallenTrumps(
   if (extraTrick) scan(extraTrick);
   trumps.sort((a, b) => a - b);
   return { fallenTrumps: trumps, excusePlayed };
+}
+
+function serializeCompletedTricks(
+  completedTricks: readonly (readonly TrickPlay<TarotCard>[])[],
+  numPlayers: 3 | 4 | 5,
+  extraTrick?: readonly TrickPlay<TarotCard>[] | null,
+): CompletedTrickInfo[] {
+  const all = extraTrick ? [...completedTricks, extraTrick] : completedTricks;
+  return all.map((trick, idx) => ({
+    trickNumber: idx + 1,
+    winnerId: trick.length > 0 ? evaluateTarotTrickWinner(trick).playerId : 0,
+    cards: trick.map((tp) => ({
+      seat: seatKeyFor(tp.playerId, numPlayers),
+      playerId: tp.playerId,
+      card: cardToAsset(tp.card, false),
+    })),
+  }));
 }
 
 function buildDuplicateStats(history: readonly RoundHistoryEntry[]): DuplicateStats {
@@ -455,12 +475,14 @@ function applyAction(session: LocalSession, action: TarotAction) {
       unitScore: res?.unitScore ?? 0,
       petitAuBoutSide: res?.petitAuBoutSide ?? null,
       poigneeBonus: res?.poigneeBonus ?? 0,
+      chelemDeclared: Boolean(res?.chelemDeclared ?? prev.chelemDeclared),
       chelemBonus: res?.chelemBonus ?? 0,
       deltas: roundDeltas,
       message: stripAnsi(roundEndEv.message),
       scores: [...next.scores],
       lastTrick: session.justCompletedTrick?.cards ?? [],
       lastTrickWinner: session.justCompletedTrick?.winnerId ?? null,
+      completedTricks: serializeCompletedTricks(prev.completedTricks, n, fullCompletedTrickRaw),
       fallenTrumps: fallen.fallenTrumps,
       excusePlayed: fallen.excusePlayed,
       initialHands: roundStart.hands.map((h) => h.map((c) => cardToAsset(c, false))),
@@ -597,6 +619,7 @@ function serialize(session: LocalSession) {
     knownPartner: s.partnerRevealed || s.partner === 0 ? s.partner : null,
     highestBid: s.highestBid,
     highestBidLabel: s.highestBid ? TAROT_BID_LABEL[s.highestBid] : null,
+    chelemDeclared: Boolean(s.chelemDeclared),
     playerNames: s.playerNames,
     scores: s.scores,
     handSizes: s.hands.map((h) => h.length),
@@ -608,6 +631,7 @@ function serialize(session: LocalSession) {
     justCompletedTrick: session.justCompletedTrick,
     lastTrick: liveLastTrick,
     lastTrickWinner: liveLastTrickWinner,
+    completedTricks: serializeCompletedTricks(s.completedTricks, n),
     fallenTrumps: fallen.fallenTrumps,
     excusePlayed: fallen.excusePlayed,
     revealedChien: session.revealedChien,
@@ -740,6 +764,7 @@ const TarotLocalEngine = {
       excuseWonBySameSide: null,
       petitAuBoutSide: null,
       poigneeBonus: 0,
+      chelemDeclared: false,
       scores,
       lastRoundResult: null,
       history: [{ type: "match_start", message: `Rejeu de la donne #${round.roundNumber}` }],
@@ -867,6 +892,71 @@ const TarotLocalEngine = {
     const norm = normalizeDifficulty(difficulty);
     activeSession.difficulty = norm;
     activeSession.ais = Array.from({ length: n }, () => new TarotAI(norm));
+    return serialize(activeSession);
+  },
+
+  exportSession() {
+    if (!activeSession) return null;
+    const slimState = (st: TarotState): TarotState => ({ ...st, history: [] });
+    return {
+      v: 1,
+      id: activeSession.id,
+      state: slimState(activeSession.state),
+      difficulty: activeSession.difficulty,
+      rngState: activeSession.rng.getState(),
+      playerBids: [...activeSession.playerBids],
+      lastEvent: activeSession.lastEvent,
+      pendingRoundSummary: activeSession.pendingRoundSummary,
+      roundHistory: activeSession.roundHistory,
+      stepCount: activeSession.stepCount,
+      roundStartState: slimState(activeSession.roundStartState),
+      roundStartRngState: activeSession.roundStartRngState,
+      lastCompletedRoundStartState: activeSession.lastCompletedRoundStartState
+        ? slimState(activeSession.lastCompletedRoundStartState)
+        : null,
+      lastCompletedRoundStartRngState: activeSession.lastCompletedRoundStartRngState,
+      undoStack: activeSession.undoStack.slice(-24).map((u) => ({
+        state: slimState(u.state),
+        rngState: u.rngState,
+        playerBids: [...u.playerBids],
+        actor: u.actor,
+      })),
+    };
+  },
+
+  importSession(saved: Record<string, unknown> | null | undefined) {
+    if (!saved || saved.v !== 1 || !saved.state || typeof saved.state !== "object") return null;
+    const st = saved.state as TarotState;
+    const n = normalizeNumPlayers(st.config?.numPlayers);
+    if (!Array.isArray(st.hands) || st.hands.length !== n || !Array.isArray(st.scores)) return null;
+    const difficulty = normalizeDifficulty(saved.difficulty);
+    const rngState = typeof saved.rngState === "number" ? saved.rngState : st.rngState;
+    const roundHistory = Array.isArray(saved.roundHistory) ? (saved.roundHistory as RoundHistoryEntry[]) : [];
+    const roundStartState = (saved.roundStartState as TarotState | undefined) ?? st;
+    const roundStartRngState = typeof saved.roundStartRngState === "number" ? saved.roundStartRngState : rngState;
+    activeSession = {
+      id: typeof saved.id === "string" ? saved.id : `restored_${Date.now().toString(36)}`,
+      state: st,
+      difficulty,
+      ais: Array.from({ length: n }, () => new TarotAI(difficulty)),
+      rng: SeededRNG.fromState(rngState),
+      playerBids: Array.isArray(saved.playerBids) && saved.playerBids.length === n
+        ? (saved.playerBids as (string | null)[])
+        : Array(n).fill(null),
+      lastEvent: (saved.lastEvent as LocalSession["lastEvent"]) ?? null,
+      justCompletedTrick: null,
+      revealedChien: null,
+      pendingRoundSummary: (saved.pendingRoundSummary as RoundSummaryInfo | null) ?? null,
+      roundHistory,
+      stepCount: typeof saved.stepCount === "number" ? saved.stepCount : 0,
+      duplicate: buildDuplicateStats(roundHistory),
+      roundStartState,
+      roundStartRngState,
+      lastCompletedRoundStartState: (saved.lastCompletedRoundStartState as TarotState | null) ?? null,
+      lastCompletedRoundStartRngState:
+        typeof saved.lastCompletedRoundStartRngState === "number" ? saved.lastCompletedRoundStartRngState : null,
+      undoStack: Array.isArray(saved.undoStack) ? (saved.undoStack as UndoEntry[]) : [],
+    };
     return serialize(activeSession);
   },
 };

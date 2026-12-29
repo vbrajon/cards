@@ -59,7 +59,16 @@
     10: [[72, 64, 0], [128, 64, 0], [100, 102, 0], [72, 140, 0], [128, 140, 0], [72, 214, 1], [128, 214, 1], [100, 252, 1], [72, 290, 1], [128, 290, 1]],
   };
 
-  function rankLabel(rank) {
+  let currentLang = "fr";
+
+  function rankLabel(rank, lang = currentLang) {
+    if (lang === "en") {
+      if (rank === 14) return "K";
+      if (rank === 13) return "Q";
+      if (rank === 12) return "N";
+      if (rank === 11) return "J";
+      return String(rank);
+    }
     if (rank === 14) return "R";
     if (rank === 13) return "D";
     if (rank === 12) return "C";
@@ -433,22 +442,24 @@
 
   const svgCache = new Map();
 
-  function renderCardSvg(card, themeId) {
+  function renderCardSvg(card, themeId, lang = "fr") {
     const theme = RENDERERS[themeId] ? themeId : DEFAULT_THEME;
+    const normLang = lang === "en" ? "en" : "fr";
     const parsed = parseCard(card);
-    const key = `${theme}:${parsed.id}`;
+    const key = `${theme}:${normLang}:${parsed.id}`;
     const cached = svgCache.get(key);
     if (cached) return cached;
 
+    currentLang = normLang;
     const inner = RENDERERS[theme](parsed);
     const svg = `<svg class="tarot-svg" viewBox="0 0 200 354" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
     svgCache.set(key, svg);
     return svg;
   }
 
-  function renderThemePreviewHtml(themeId) {
-    const c1 = renderCardSvg("t-atout-21", themeId);
-    const c2 = renderCardSvg("t-14-hearts", themeId);
+  function renderThemePreviewHtml(themeId, lang = "fr") {
+    const c1 = renderCardSvg("t-atout-21", themeId, lang);
+    const c2 = renderCardSvg("t-14-hearts", themeId, lang);
     return `<div class="deck-thumb"><span class="deck-thumb-c1">${c1}</span><span class="deck-thumb-c2">${c2}</span></div>`;
   }
 
